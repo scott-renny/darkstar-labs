@@ -29,3 +29,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 The program foundation is established; inherited COC procedures are still being reconciled. Planned capabilities are not represented as operational. No mandatory phase sequence or unnecessary infrastructure.
 
 [MIT License](LICENSE) · Scott Renny
+
+## Redesigned COC labs
+
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 YubiKey authentication.
