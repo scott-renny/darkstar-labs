@@ -10,7 +10,7 @@ These are proposed implementation and validation projects derived from historica
 | DS-04 | Phase 4 remote access | DARKSTAR-NET NetBird migration pilot | Test authorized paths, denied paths, fallback and reboot; preserve Tailscale until accepted |
 | DS-05 | Phase 4 DNS and firewall | DARKSTAR-NET segmentation and DNS resilience | Validate household continuity, permitted and denied flows, rollback |
 | DS-06 | Phase 5 Restic and SMB | DARKSTAR-GRC recovery validation | Restore representative data in sandbox, compare hashes, measure RTO/RPO; independent backup implementation waits for DRP |
-| DS-07 | Phase 6 NET-WATCH | Reassess network visibility and profile controls | Confirm actual need, current dependencies and safe enforcement; no automatic redeployment |
+| DS-07 | Phase 6 NET-WATCH | Reassess network visibility and profile controls in DARKSTAR-NOSTROMO | Confirm actual need, current dependencies, inherited findings and safe enforcement; no automatic redeployment |
 | DS-08 | Phase 7 telemetry | Right-sized DARKSTAR observability | Measure resource use, prove collection and alert delivery, avoid duplicate platforms |
 | DS-09 | Phase 8 endpoint security | MAIN-01 and LT-01 endpoint assurance | Verify platform-specific controls and exceptions; avoid duplicate agents |
 | DS-10 | Phase 9 Nextcloud | HOST-01 private cloud migration | Test TLS trust, sync, antivirus failure handling, database restore and reboot |
