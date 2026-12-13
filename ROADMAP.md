@@ -9,6 +9,7 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 | Now | GRC disaster recovery planning | Essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost; feasibility not yet established |
 | Next | HOST-01 consolidation | Hardware, migration and recovery readiness |
 | Conditional | AUTO-01, network changes, NetBird | Demonstrated need and safe rollback |
+| Conditional | DARKSTAR-NOSTROMO modernization | Resolve inherited findings; isolated validation before deployment |
 | Deferred | ARES | Training complete and Network+ obtained |
 | Conditional | MAKER-01, BISHOP expansion | Approved scope, resources and safety |
 
