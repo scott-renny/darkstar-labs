@@ -5,3 +5,5 @@
 - Established DARKSTAR-LABS as a separate engineering program succeeding COC.
 - Added scope, architecture, requirements-driven roadmap, engineering standards and capability register.
 - Recorded initial COC disposition without modifying its historical records or claiming new validation.
+
+- Added planned lab catalogue and confirmed DARKSTAR-NET as the successor name to OLYMPUS.
