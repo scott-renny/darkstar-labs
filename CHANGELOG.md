@@ -9,3 +9,5 @@
 - Added planned lab catalogue and confirmed DARKSTAR-NET as the successor name to OLYMPUS.
 
 - Indexed historical COC evidence and added 12 implementation-focused redesigns, including approved DS-01. Recorded partial hardware detection and library verification; functional testing pending.
+
+- Reconciled DARKSTAR-CLOUDS identity, learning-lab scope, project navigation and architecture naming; clarified partial lab progress without claiming new validation.
