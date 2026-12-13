@@ -10,6 +10,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 | HOST-01 | Consolidated household hosting | Planned |
 | AUTO-01 | Dedicated automation | Planned; justify before deployment |
 | DARKSTAR-NET | Networking and network security; successor name to OLYMPUS | Existing project; changes conditional |
+| DARKSTAR-NOSTROMO | Network visibility and household DNS policy application; DARKSTAR-NET owns network boundaries | Planned modernization; no deployment claimed |
 | ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
 | MAKER-01 | Fabrication and embedded research | Planned |
 | DARKSTAR-CLOUDS | Live cloud engineering and local Floci learning lab | Scoped AWS and local validation; further work planned |
