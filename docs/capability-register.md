@@ -1,0 +1,17 @@
+# Capability register
+
+| Capability | State | Authoritative destination |
+|---|---|---|
+| Linux workstation, encryption, SSH, KVM | Operational; scoped tests | MAIN-01 |
+| Four-cloud Floci storage lifecycle and remote access | Validated locally | MAIN-01 / cloud portfolio |
+| AWS live learning projects | Historical completed scoped projects | Cloud portfolio |
+| Household services and Nextcloud | Operational on Atlas; migration planned | Atlas / HOST-01 |
+| Recovery | Historical COC restores; current DRP open | GRC |
+| Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
+| Wazuh and observability | Partial current operation; reassess coverage | Security operations / GRC |
+| NET-WATCH | Historical implementation; inactive | Existing project |
+| Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
+| USB diagnostics and DFIR | Existing toolkits; scoped acceptance | USB-01 / USB-02 |
+| Automation, AI, fabrication | Planned or in development | AUTO-01 / BISHOP / MAKER-01 |
+
+No blanket acceptance or service deployment is implied. Update only with evidence.
