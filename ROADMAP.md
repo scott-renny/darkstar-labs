@@ -13,3 +13,5 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 | Conditional | MAKER-01, BISHOP expansion | Approved scope, resources and safety |
 
 Cloud learning continues according to need; Floci is a local emulator, not proof of live provider parity. Do not deploy inherited tools solely because they appeared in COC plans.
+
+See the [planned lab catalogue](docs/lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
