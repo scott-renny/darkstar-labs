@@ -28,6 +28,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 - [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
 - [DARKSTAR-USB-01](https://github.com/scott-renny/darkstar-usb-01): IT diagnostics and recovery toolkit; scoped acceptance.
 - [DARKSTAR-USB-02](https://github.com/scott-renny/darkstar-usb-02): DFIR toolkit; scoped acceptance.
+- [Governance methodology](https://scott-renny.github.io/governance/): sanitized public GRC showcase; operational records remain private.
 - [Engineering dashboard](https://scott-renny.github.io/dashboard/): public engineering status snapshot.
 - [Portfolio and journal](https://scott-renny.github.io/): engineering outcomes and lessons learned.
 
