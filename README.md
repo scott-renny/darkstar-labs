@@ -17,6 +17,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 | [Capability register](docs/capability-register.md) | Current and historical capabilities |
 | [COC inheritance](docs/coc-transition.md) | Review and transfer of relevant knowledge |
 | [Planned lab catalogue](docs/lab-catalogue.md) | Engineering exercises and execution gates |
+| [Historical lab evidence](docs/historical-labs.md) | Completed COC work and partial identity baseline |
 | [Changelog](CHANGELOG.md) | Program history |
 
 ## Engineering evidence
