@@ -9,6 +9,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 | Atlas v1 | Legacy household and security services | Operational; transition planned |
 | HOST-01 | Consolidated household hosting | Planned |
 | AUTO-01 | Dedicated automation | Planned; justify before deployment |
+| DARKSTAR-NET | Networking and network security; successor name to OLYMPUS | Existing project; changes conditional |
 | ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
 | MAKER-01 | Fabrication and embedded research | Planned |
 | OLYMPUS | Network engineering and segmentation | Existing project identity; changes requirements-dependent |
