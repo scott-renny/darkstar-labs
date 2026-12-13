@@ -1,10 +1,10 @@
 # Redesigned COC labs — DARKSTAR implementation
 
-These are proposed implementation and validation projects derived from historical COC outcomes. They have not been executed under this programme. Use the smallest useful scope, existing equipment and authoritative system repositories. No automatic deployment.
+These are proposed implementation and validation projects derived from historical COC outcomes. Execution status is recorded below where evidence exists; other entries remain proposed. Use the smallest useful scope, existing equipment and authoritative system repositories. No automatic deployment.
 
 | ID | COC foundation | DARKSTAR implementation | Acceptance |
 |---|---|---|---|
-| DS-01 | Phase 8 hardware security keys | MAIN-01 hardware security key hardware-backed authentication | Inventory key model and supported interfaces; verify supported FIDO2/WebAuthn accounts; test recovery and spare/fallback before enforcing; evaluate Linux PAM or SSH hardware-backed keys separately |
+| DS-01 | Phase 8 hardware security keys | MAIN-01 hardware-backed authentication | Inventory key model and supported interfaces; verify supported FIDO2/WebAuthn accounts; test recovery and spare/fallback before enforcing; evaluate Linux PAM or SSH hardware-backed keys separately |
 | DS-02 | Phases 1–2 Ubuntu baseline | MAIN-01 Linux Mint hardening review | Verify existing encryption, Secure Boot, firewall, SSH and patch controls; document gaps without repeating passed tests |
 | DS-03 | Phase 3 Compose platform | HOST-01 service migration and recovery | Validate persistent volumes, restricted listeners, bounded logs, restart and rollback |
 | DS-04 | Phase 4 remote access | DARKSTAR-NET NetBird migration pilot | Test authorized paths, denied paths, fallback and reboot; preserve Tailscale until accepted |
