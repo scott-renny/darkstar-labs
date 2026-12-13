@@ -39,3 +39,7 @@ The program foundation is established; inherited COC procedures are still being 
 ## Redesigned COC labs
 
 [Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 hardware security key authentication.
+
+## Household media engineering
+
+[DARKSTAR-MEDIA](https://github.com/scott-renny/darkstar-media) documents the household media service domain (formerly Project Hestia), portable infrastructure and active custom viewing application development. HOST-01 migration remains planned.
