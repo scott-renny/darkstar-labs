@@ -12,7 +12,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 | DARKSTAR-NET | Networking and network security; successor name to OLYMPUS | Existing project; changes conditional |
 | ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
 | MAKER-01 | Fabrication and embedded research | Planned |
-| OLYMPUS | Network engineering and segmentation | Existing project identity; changes requirements-dependent |
+| DARKSTAR-CLOUDS | Live cloud engineering and local Floci learning lab | Scoped AWS and local validation; further work planned |
 | BISHOP | AI engineering | In development |
 
-Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains interim; NetBird migration requires validation. See [MAIN-01](https://github.com/scott-renny/darkstar-main-01) and [cloud portfolio](https://github.com/scott-renny/cloud-engineering-portfolio).
+Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains interim; NetBird migration requires validation. See [MAIN-01](https://github.com/scott-renny/darkstar-main-01) and [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).
