@@ -30,7 +30,7 @@ Execution boundary: MAIN-01 isolated virtual networks; physical changes conditio
 | NET-04 | Firewall policy and rollback | Scoped test record, expected vs actual result, limitations and cleanup |
 | NET-05 | VLAN segmentation and access validation | Scoped test record, expected vs actual result, limitations and cleanup |
 | NET-06 | Tailscale access review and future NetBird pilot | Scoped test record, expected vs actual result, limitations and cleanup |
-| NET-07 | Network visibility and NET-WATCH feasibility | Scoped test record, expected vs actual result, limitations and cleanup |
+| NET-07 | Network visibility and DARKSTAR-NOSTROMO feasibility (NET-WATCH successor) | Scoped test record, expected vs actual result, limitations and cleanup |
 
 ## Security operations
 
