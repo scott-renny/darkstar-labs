@@ -24,7 +24,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 ## Engineering evidence
 
 - [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
-- [Cloud Engineering Portfolio](https://github.com/scott-renny/cloud-engineering-portfolio): live AWS learning projects and local four-cloud Floci validation.
+- [Cloud Engineering Portfolio](https://github.com/scott-renny/darkstar-clouds): live AWS learning projects and local four-cloud Floci validation.
 - [Portfolio and journal](https://scott-renny.github.io/): engineering outcomes and lessons learned.
 
 The program foundation is established; inherited COC procedures are still being reconciled. Planned capabilities are not represented as operational. No mandatory phase sequence or unnecessary infrastructure.
