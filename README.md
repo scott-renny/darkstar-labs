@@ -1,2 +1,29 @@
-# darkstar-labs
-DARKSTAR-LABS — practical engineering and research in cybersecurity, infrastructure, multi-cloud, automation, digital forensics and artificial intelligence.
+# DARKSTAR-LABS
+
+**Practical engineering · Cybersecurity · Infrastructure · Multi-cloud · Automation · Digital forensics · AI**
+
+DARKSTAR-LABS is my hands-on engineering and research program. I build, secure, test and document systems, including failures and the decisions behind their resolution. It succeeds the [Cyber Operations Center](https://github.com/scott-renny/cyber-operations-center-engineering-program), which remains a separate historical record.
+
+DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governance and assurance. This repository coordinates engineering work without duplicating individual project records.
+
+## Start here
+
+| Resource | Purpose |
+|---|---|
+| [Scope](docs/program-scope.md) | Objectives and boundaries |
+| [Architecture](ARCHITECTURE.md) | System roles and deployment status |
+| [Roadmap](ROADMAP.md) | Requirements-driven priorities |
+| [Engineering standards](docs/engineering-standards.md) | KISS, security, licensing and evidence |
+| [Capability register](docs/capability-register.md) | Current and historical capabilities |
+| [COC inheritance](docs/coc-transition.md) | Review and transfer of relevant knowledge |
+| [Changelog](CHANGELOG.md) | Program history |
+
+## Engineering evidence
+
+- [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
+- [Cloud Engineering Portfolio](https://github.com/scott-renny/cloud-engineering-portfolio): live AWS learning projects and local four-cloud Floci validation.
+- [Portfolio and journal](https://scott-renny.github.io/): engineering outcomes and lessons learned.
+
+The program foundation is established; inherited COC procedures are still being reconciled. Planned capabilities are not represented as operational. No mandatory phase sequence or unnecessary infrastructure.
+
+[MIT License](LICENSE) · Scott Renny
