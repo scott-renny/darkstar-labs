@@ -9,7 +9,8 @@
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
 | Wazuh and observability | Partial current operation; reassess coverage | Security operations / GRC |
-| NET-WATCH | Historical implementation; inactive | Existing project |
+| NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
+| DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
 | USB diagnostics and DFIR | Existing toolkits; scoped acceptance | USB-01 / USB-02 |
 | Automation, AI, fabrication | Planned or in development | AUTO-01 / BISHOP / MAKER-01 |
