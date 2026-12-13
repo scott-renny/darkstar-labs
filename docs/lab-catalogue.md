@@ -79,9 +79,9 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 | DFIR-07 | Backup compromise tabletop | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-08 | Incident reporting and lessons learned | Scoped test record, expected vs actual result, limitations and cleanup |
 
-## Cloud engineering
+## Cloud engineering — DARKSTAR-CLOUDS
 
-Execution boundary: MAIN-01 Floci and LT-01 SSH tunnel; live cloud only with approved budget.
+Execution boundary: MAIN-01 Floci for local learning and lab work, LT-01 SSH tunnel; live cloud only with approved budget. Record emulator and live-provider evidence separately in [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
