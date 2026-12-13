@@ -18,6 +18,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 | [COC inheritance](docs/coc-transition.md) | Review and transfer of relevant knowledge |
 | [Planned lab catalogue](docs/lab-catalogue.md) | Engineering exercises and execution gates |
 | [Historical lab evidence](docs/historical-labs.md) | Completed COC work and partial identity baseline |
+| [Redesigned implementation labs](docs/redesigned-labs.md) | Adapted exercises and current progress |
 | [Changelog](CHANGELOG.md) | Program history |
 
 ## Engineering evidence
@@ -32,4 +33,4 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Redesigned COC labs
 
-[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 YubiKey authentication.
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 hardware security key authentication.
