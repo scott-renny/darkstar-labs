@@ -21,10 +21,14 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 | [Redesigned implementation labs](docs/redesigned-labs.md) | Adapted exercises and current progress |
 | [Changelog](CHANGELOG.md) | Program history |
 
-## Engineering evidence
+## Engineering evidence and project navigation
 
 - [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
-- [Cloud Engineering Portfolio](https://github.com/scott-renny/darkstar-clouds): live AWS learning projects and local four-cloud Floci validation.
+- [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds): live AWS engineering projects and Floci local lab work and learning.
+- [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
+- [DARKSTAR-USB-01](https://github.com/scott-renny/darkstar-usb-01): IT diagnostics and recovery toolkit; scoped acceptance.
+- [DARKSTAR-USB-02](https://github.com/scott-renny/darkstar-usb-02): DFIR toolkit; scoped acceptance.
+- [Engineering dashboard](https://scott-renny.github.io/dashboard/): public engineering status snapshot.
 - [Portfolio and journal](https://scott-renny.github.io/): engineering outcomes and lessons learned.
 
 The program foundation is established; inherited COC procedures are still being reconciled. Planned capabilities are not represented as operational. No mandatory phase sequence or unnecessary infrastructure.
