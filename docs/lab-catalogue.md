@@ -161,3 +161,7 @@ Execution boundary: Design/simulation now; hardware work conditional on acquisit
 ## Source and scope notes
 
 COC phases 1–10 inform infrastructure, networking, telemetry, recovery and identity labs. Original planned phases 11–25 inform detection, visualization, intelligence, response, SOAR, endpoint management, DFIR, purple team, integration, network and cloud work. Dedicated VPS VPN, attack maps and additional platforms are optional research, not deployment requirements. Media services belong to HOST-01 acceptance, not an adversary target. Velociraptor, MISP, TheHive and similar tools require a distinct need and license review before adoption.
+
+## Implementation-focused redesigns
+
+See [redesigned COC labs](redesigned-labs.md) for system-specific implementation and validation, including MAIN-01 YubiKey authentication. These cross-cutting projects may satisfy multiple catalogue entries; do not count overlapping work twice.
