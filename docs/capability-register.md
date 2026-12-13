@@ -3,8 +3,8 @@
 | Capability | State | Authoritative destination |
 |---|---|---|
 | Linux workstation, encryption, SSH, KVM | Operational; scoped tests | MAIN-01 |
-| Four-cloud Floci storage lifecycle and remote access | Validated locally | MAIN-01 / cloud portfolio |
-| AWS live learning projects | Historical completed scoped projects | Cloud portfolio |
+| Floci local learning lab: four-cloud storage lifecycle and remote access | Validated locally | MAIN-01 / DARKSTAR-CLOUDS |
+| AWS live learning projects | Historical completed scoped projects | DARKSTAR-CLOUDS |
 | Household services and Nextcloud | Operational on Atlas; migration planned | Atlas / HOST-01 |
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
