@@ -4,7 +4,7 @@ These are proposed implementation and validation projects derived from historica
 
 | ID | COC foundation | DARKSTAR implementation | Acceptance |
 |---|---|---|---|
-| DS-01 | Phase 8 hardware security keys | MAIN-01 YubiKey hardware-backed authentication | Inventory key model and supported interfaces; verify supported FIDO2/WebAuthn accounts; test recovery and spare/fallback before enforcing; evaluate Linux PAM or SSH hardware-backed keys separately |
+| DS-01 | Phase 8 hardware security keys | MAIN-01 hardware security key hardware-backed authentication | Inventory key model and supported interfaces; verify supported FIDO2/WebAuthn accounts; test recovery and spare/fallback before enforcing; evaluate Linux PAM or SSH hardware-backed keys separately |
 | DS-02 | Phases 1–2 Ubuntu baseline | MAIN-01 Linux Mint hardening review | Verify existing encryption, Secure Boot, firewall, SSH and patch controls; document gaps without repeating passed tests |
 | DS-03 | Phase 3 Compose platform | HOST-01 service migration and recovery | Validate persistent volumes, restricted listeners, bounded logs, restart and rollback |
 | DS-04 | Phase 4 remote access | DARKSTAR-NET NetBird migration pilot | Test authorized paths, denied paths, fallback and reboot; preserve Tailscale until accepted |
@@ -17,7 +17,7 @@ These are proposed implementation and validation projects derived from historica
 | DS-11 | Phase 10 identity baseline | ARES isolated AD lab redesign | Rebuild privilege separation and audit baseline, then authorized defensive validation; deferred until training and Network+ |
 | DS-12 | Phase 0 governance | GRC control and evidence reconciliation | Map existing evidence to NIST CSF and CIS IG1, record gaps and avoid duplicate records |
 
-## DS-01 — YubiKey on DARKSTAR-MAIN-01
+## DS-01 — hardware security key on DARKSTAR-MAIN-01
 
 Objective: improve account and administrative authentication without creating a workstation lockout or compromising recovery.
 
@@ -29,3 +29,7 @@ Objective: improve account and administrative authentication without creating a 
 6. Record positive and negative tests, removal/recovery behavior, residual risks and rollback in MAIN-01. Use existing keys before considering purchases.
 
 Source: [COC endpoint engineering](https://github.com/scott-renny/cyber-operations-center-engineering-program/tree/main/phases/phase-08-endpoint-engineering). See [historical evidence](historical-labs.md) and [planned catalogue](lab-catalogue.md).
+
+## DS-01 progress — 2026-12-13
+
+Approved; paused for repository work. TrustKey T110 USB detection and installed libfido2 library verified. Functional FIDO2 communication, enrollment and recovery testing remain open. No authentication changes made. Resume with diagnostic utilities and normal-user token enumeration. Historical workstation-associated key strategy: [ADR-009](https://github.com/scott-renny/cyber-operations-center-engineering-program/blob/main/docs/decisions/ADR-009-workstation-associated-hardware-security-keys.md).
