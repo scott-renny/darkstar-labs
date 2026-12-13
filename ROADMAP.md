@@ -1,0 +1,15 @@
+# Requirements-driven roadmap
+
+No mandatory sequential phases. Prioritize safety, actual need, cost and learning value.
+
+| Priority | Work | Gate |
+|---|---|---|
+| Now | Reconcile inherited COC material | Compare source and destination; preserve evidence |
+| Now | MAIN-01 acceptance and legacy migration | Actual validation and documented closure |
+| Now | GRC disaster recovery planning | Essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost; feasibility not yet established |
+| Next | HOST-01 consolidation | Hardware, migration and recovery readiness |
+| Conditional | AUTO-01, network changes, NetBird | Demonstrated need and safe rollback |
+| Deferred | ARES | Training complete and Network+ obtained |
+| Conditional | MAKER-01, BISHOP expansion | Approved scope, resources and safety |
+
+Cloud learning continues according to need; Floci is a local emulator, not proof of live provider parity. Do not deploy inherited tools solely because they appeared in COC plans.
