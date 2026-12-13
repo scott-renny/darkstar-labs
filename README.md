@@ -40,6 +40,10 @@ The program foundation is established; inherited COC procedures are still being 
 
 [Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 hardware security key authentication.
 
+## Network application engineering
+
+[DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) is the planned successor to [NET-WATCH](https://github.com/scott-renny/netwatch), whose complete historical repository is retained. Modernization and validation precede redeployment.
+
 ## Household media engineering
 
 [DARKSTAR-MEDIA](https://github.com/scott-renny/darkstar-media) documents the household media service domain (formerly Project Hestia), portable infrastructure and active custom viewing application development. HOST-01 migration remains planned.
