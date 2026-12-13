@@ -18,7 +18,7 @@ Execution boundary: MAIN-01 disposable KVM guests; Atlas read-only checks.
 | INF-06 | Nextcloud disposable restore and antivirus failure recovery | Scoped test record, expected vs actual result, limitations and cleanup |
 | INF-07 | Service monitoring and capacity baseline | Scoped test record, expected vs actual result, limitations and cleanup |
 
-## Networking — OLYMPUS
+## Networking — DARKSTAR-NET
 
 Execution boundary: MAIN-01 isolated virtual networks; physical changes conditional.
 
