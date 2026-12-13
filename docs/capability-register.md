@@ -15,3 +15,5 @@
 | Automation, AI, fabrication | Planned or in development | AUTO-01 / BISHOP / MAKER-01 |
 
 No blanket acceptance or service deployment is implied. Update only with evidence.
+
+See the [planned lab catalogue](lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
