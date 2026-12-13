@@ -18,3 +18,5 @@ Source: [retired COC repository](https://github.com/scott-renny/cyber-operations
 | Phases 11–25 | Retire mandatory sequence | Reassess individually by need, cost and capacity |
 
 For each actual transfer record source, destination, owner, changes, validation and residual risk. Do not copy private data into this public repository. No individual procedure has been promoted by this register.
+
+See the [planned lab catalogue](lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
