@@ -23,6 +23,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 
 ## Engineering evidence and project navigation
 
+- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering, PowerShell auditing and Hermes integration; acceptance pending.
 - [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
 - [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds): live AWS engineering projects and Floci local lab work and learning.
 - [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
