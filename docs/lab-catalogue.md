@@ -81,20 +81,7 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 
 ## Cloud engineering — DARKSTAR-CLOUDS
 
-Execution boundary: MAIN-01 Floci for local learning and lab work, LT-01 SSH tunnel; live cloud only with approved budget. Record emulator and live-provider evidence separately in [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).
-
-| ID | Planned lab | Acceptance evidence |
-|---|---|---|
-| CLD-01 | AWS IAM and storage policy concepts | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-02 | Azure Blob and resource lifecycle | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-03 | GCP storage and project lifecycle | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-04 | OCI storage and namespace lifecycle | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-05 | Multi-cloud API contract comparison | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-06 | Infrastructure as code with Terraform or OpenTofu evaluation | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-07 | Serverless and event-driven local prototypes | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-08 | Cloud logging and cost controls | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-09 | Cloud account compromise tabletop | Scoped test record, expected vs actual result, limitations and cleanup |
-| CLD-10 | Live cloud scoped validation with teardown | Scoped test record, expected vs actual result, limitations and cleanup |
+The earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) and [lab specifications and tracker](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-PLANS.md). AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
 
 ## Automation and software engineering
 
