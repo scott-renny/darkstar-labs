@@ -1,0 +1,34 @@
+# Engineering workstreams and priorities
+
+Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-catalogue.md) is a reference library, not a mandatory checklist. [Cloud curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) remains the authoritative cloud module register. No new repositories, hardware or spending authorized.
+
+| Workstream | Reference exercises | Priority / gate |
+|---|---|---|
+| Workstation engineering | INF-01–07; MAIN-01/LT-01 commissioning | Essential: finish outstanding scoped tasks |
+| Network engineering | NET-01–07; CLD-05 | Essential / career: Network+ aligned; physical changes approved separately |
+| Multi-cloud foundations | CLD-01–04 | Career: tooling, storage, identity, secrets |
+| Multi-cloud infrastructure | CLD-05–07, CLD-11 | Career: Terraform, networking, compute, databases |
+| Cloud application engineering | CLD-08–10 | Career / advanced: extend existing ticket application where appropriate |
+| Security operations | SOC-01–09; CLD-13–14 | Career: synthetic telemetry first |
+| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; AUTO-01 hardware conditional |
+| Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: DRP design before independent workstation backup |
+| Digital forensics | DFIR-01–08 | Career: disposable evidence and USB-02 |
+| Adversary simulation | ARES-01–09 | Advanced: deferred until classes and Network+ complete |
+| AI engineering | AI-01–08; CLD-18 | Career / advanced: Azure AI aligned; bounded local experiments |
+| Fabrication and IoT | MAKE-01–08 | Optional: design now, hardware conditional |
+
+Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstreams; do not create duplicate projects. Formal live GRC audits remain deferred until after Christmas. Preserve existing media, NOSTROMO and other application projects in their owning repositories; this is a lab consolidation, not a replacement project inventory.
+
+## Execution rules
+
+- Essential: required for existing infrastructure or recovery. Career: directly relevant to certifications or employment. Advanced: dependent on foundations. Optional: exploratory, only when justified.
+- Select a small number of deliverables each session across workstreams; finish and verify before adding scope. No rigid weekend quota.
+- Reuse existing evidence and combine overlapping exercises into one implementation. Cross-reference IDs rather than counting the same evidence twice.
+- Compare all four cloud providers where applicable; repeat only where the provider difference or learning objective warrants it. Unsupported emulator behavior is documented, not passed. Live deployments require explicit approval.
+- Terraform is the approved learning exception; OpenTofu preferred for production. KISS, FOSS, synthetic data, least privilege, near-zero recurring costs.
+- Record objective, relevant lab IDs, certification relevance, acceptance criteria, evidence, limitations and cleanup in the owning repository. Update public portfolio only for meaningful, verified outcomes; keep operational GRC evidence private.
+- The six cloud capstones are integration targets, not six mandatory new platforms. Reuse deliverables from earlier exercises.
+
+## Next session — December 19–20
+
+Review current blockers and choose a mix of essential infrastructure work and career-aligned cloud/lab exercises. CLD-01 tooling audit is ready; DRP planning and existing system maintenance remain candidates. No runtime work is claimed here.
