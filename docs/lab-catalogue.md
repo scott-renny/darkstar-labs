@@ -152,3 +152,7 @@ COC phases 1–10 inform infrastructure, networking, telemetry, recovery and ide
 ## Implementation-focused redesigns
 
 See [redesigned COC labs](redesigned-labs.md) for system-specific implementation and validation, including MAIN-01 YubiKey authentication. These cross-cutting projects may satisfy multiple catalogue entries; do not count overlapping work twice.
+
+## Execution priority
+
+This catalogue is retained as a reference library. The [engineering workstreams](engineering-workstreams.md) guide selection and consolidation. Cross-reference overlapping IDs without duplicating implementations or evidence.
