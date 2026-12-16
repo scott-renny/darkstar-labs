@@ -47,3 +47,7 @@ The program foundation is established; inherited COC procedures are still being 
 ## Household media engineering
 
 [DARKSTAR-MEDIA](https://github.com/scott-renny/darkstar-media) documents the household media service domain (formerly Project Hestia), portable infrastructure and active custom viewing application development. HOST-01 migration remains planned.
+
+## Engineering workstreams
+
+Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md) as the execution guide. The catalogue is a reference library, not a mandatory checklist. Reuse evidence across overlapping exercises and select deliverables by need, career relevance and dependencies.
