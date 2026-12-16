@@ -16,3 +16,5 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 Cloud learning continues according to need; Floci is a local emulator, not proof of live provider parity. Do not deploy inherited tools solely because they appeared in COC plans.
 
 See the [planned lab catalogue](docs/lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
+
+Use the [12 engineering workstreams](docs/engineering-workstreams.md) to prioritize and consolidate laboratory work. The catalogue is reference material, not a mandatory sequence.
