@@ -6,7 +6,7 @@ Before each lab define objective, prerequisites, authorized scope, resource ceil
 
 ## Infrastructure and platform
 
-Execution boundary: MAIN-01 disposable KVM guests; Atlas read-only checks.
+Execution boundary: MAIN-01 disposable KVM guests; LT-01 benign diagnostics and isolated testing; Atlas read-only checks. Preserve LT-01 school readiness; no destructive host tests or reprovisioning.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -17,10 +17,13 @@ Execution boundary: MAIN-01 disposable KVM guests; Atlas read-only checks.
 | INF-05 | Private HTTPS and certificate trust | Scoped test record, expected vs actual result, limitations and cleanup |
 | INF-06 | Nextcloud disposable restore and antivirus failure recovery | Scoped test record, expected vs actual result, limitations and cleanup |
 | INF-07 | Service monitoring and capacity baseline | Scoped test record, expected vs actual result, limitations and cleanup |
+| INF-08 | Windows diagnostics and root cause analysis (LT-01) | Reproduce a benign fault in a disposable environment; correlate Event Viewer, Reliability Monitor and Sysinternals evidence; verify resolution |
+| INF-09 | WSL2 engineering and interoperability (LT-01) | Validate distribution setup, filesystem permissions, networking, resource limits and recovery; WSL is not a malware sandbox |
+| INF-10 | Windows Sandbox and isolated application testing (LT-01) | Verify edition and feature support; test benign application with restricted networking and clipboard; verify disposal; use disposable VM if unsupported |
 
 ## Networking — DARKSTAR-NET
 
-Execution boundary: MAIN-01 isolated virtual networks; physical changes conditional.
+Execution boundary: MAIN-01 isolated virtual networks; LT-01 authorized SSH, DNS and connectivity diagnostics under NET-02/03/04/06; physical changes conditional.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -39,7 +42,7 @@ Execution boundary: Synthetic logs now; ARES for adversary exercises.
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
 | SOC-01 | Wazuh agent health and synthetic alert triage | Scoped test record, expected vs actual result, limitations and cleanup |
-| SOC-02 | Sysmon and Windows event analysis | Scoped test record, expected vs actual result, limitations and cleanup |
+| SOC-02 | Sysmon, PowerShell logging and Windows event analysis (LT-01; synthetic events) | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-03 | Zeek and Suricata offline PCAP analysis | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-04 | Prometheus and Grafana health metrics | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-05 | Graylog pipeline and retention evaluation | Scoped test record, expected vs actual result, limitations and cleanup |
@@ -73,7 +76,7 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 | DFIR-01 | Evidence hashing and chain of custody | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-02 | Disk image and filesystem analysis | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-03 | Memory analysis using training images | Scoped test record, expected vs actual result, limitations and cleanup |
-| DFIR-04 | Timeline reconstruction | Scoped test record, expected vs actual result, limitations and cleanup |
+| DFIR-04 | Timeline reconstruction including Windows Registry, Prefetch and Amcache in disposable evidence | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-05 | Malware investigation using benign simulators or approved training artifacts | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-06 | Ransomware tabletop | Scoped test record, expected vs actual result, limitations and cleanup |
 | DFIR-07 | Backup compromise tabletop | Scoped test record, expected vs actual result, limitations and cleanup |
@@ -97,7 +100,7 @@ Execution boundary: MAIN-01 Git, Docker, VS Code; AUTO-01 conditional.
 | AUTO-06 | Database schema migration and restore | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-07 | Health-check and alert automation | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-08 | Reproducible lab provisioning and cleanup | Scoped test record, expected vs actual result, limitations and cleanup |
-| AUTO-09 | Dependency and software supply-chain review | Scoped test record, expected vs actual result, limitations and cleanup |
+| AUTO-09 | Dependency and software supply-chain review, container SBOM and vulnerability scanning (MAIN-01/LT-01) | Scoped test record, expected vs actual result, limitations and cleanup |
 
 ## AI engineering — BISHOP
 
@@ -144,6 +147,10 @@ Execution boundary: Design/simulation now; hardware work conditional on acquisit
 | MAKE-06 | Robotics control simulation | Scoped test record, expected vs actual result, limitations and cleanup |
 | MAKE-07 | Edge computer vision evaluation | Scoped test record, expected vs actual result, limitations and cleanup |
 | MAKE-08 | Physical asset tracking prototype | Scoped test record, expected vs actual result, limitations and cleanup |
+
+## LT-01 cross-cutting coverage
+
+Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privilege assurance; map evidence to GRC-02. Use INF-02 and GRC-05/06/08 for Windows recovery rehearsal subject to DRP approval; do not duplicate Hermes provisioning. Use INF-04 for Docker Desktop validation where applicable. Keep telemetry synthetic and forensic evidence disposable; no live malware on LT-01.
 
 ## Source and scope notes
 
