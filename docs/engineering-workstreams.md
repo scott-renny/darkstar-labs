@@ -4,7 +4,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 
 | Workstream | Reference exercises | Priority / gate |
 |---|---|---|
-| Workstation engineering | INF-01–07; MAIN-01/LT-01 commissioning | Essential: finish outstanding scoped tasks |
+| Workstation engineering | INF-01–10; DS-09; MAIN-01/LT-01 commissioning | Essential: finish outstanding scoped tasks |
 | Network engineering | NET-01–07; CLD-05 | Essential / career: Network+ aligned; physical changes approved separately |
 | Multi-cloud foundations | CLD-01–04 | Career: tooling, storage, identity, secrets |
 | Multi-cloud infrastructure | CLD-05–07, CLD-11 | Career: Terraform, networking, compute, databases |
@@ -18,6 +18,10 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 | Fabrication and IoT | MAKE-01–08 | Optional: design now, hardware conditional |
 
 Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstreams; do not create duplicate projects. Formal live GRC audits remain deferred until after Christmas. Preserve existing media, NOSTROMO and other application projects in their owning repositories; this is a lab consolidation, not a replacement project inventory.
+
+## Catalogue count and LT-01 scope
+
+95 reference labs: 77 non-cloud entries plus 18 cloud modules, across the existing 12 workstreams. Redesigned DS projects and cloud capstones are overlapping integration targets, not additional reference labs. LT-01 diagnostics, WSL2 and isolated application testing are INF-08–10; other Windows exercises reuse existing IDs. Preserve school readiness and existing customization.
 
 ## Execution rules
 
