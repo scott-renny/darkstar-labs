@@ -16,3 +16,9 @@
 
 - Established [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) as the separate successor to NET-WATCH.
 - Preserved historical Phase 6 evidence; updated future lab references and modernization gates.
+
+## 2026-12-18 — LT-01 and automation direction
+
+- Scoped LT-01 maintenance, development tooling, Wazuh migration, FIM and controlled private-overlay alert delivery documented; genuine off-site and formal assurance remain open.
+- Kestra Core OSS recommended for new AUTO-01 workflows; n8n remains in use; historical Daedalus evidence retained; implementation after commissioning.
+- AI SOC planned across DARKSTAR, advisory reporting to BISHOP (in development); platform and host undecided. No added lab IDs, deployment or spending.
