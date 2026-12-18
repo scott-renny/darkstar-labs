@@ -22,7 +22,7 @@ The earlier candidate (MSI Codex R2 AI, 32 GB RAM, 2 TB NVMe, staged 20 TB media
 2. Define service isolation, scoped identities, least privilege, approved private management and household-facing interfaces. No new public exposure by default. Verify denied paths and sensor/agent routing.
 3. Establish independent, app-consistent backups, protected credential recovery and representative restores under DARKSTAR-GRC before cutover. Consolidation creates a shared failure domain; document the risk and prove recovery, including SOC continuity.
 4. Commission and baseline the host, then migrate approved workloads individually with validation, dependency ordering, operator rollback and retained legacy source. Verify availability, data integrity, access controls, monitoring and representative end-to-end SOC event delivery. Validate household playback and cloud data separately.
-5. Record actual evidence and remaining gaps. Do not retire Atlas or claim production readiness until approved acceptance and recovery gates pass.
+5. Record actual evidence and remaining gaps. Do not retire the Atlas legacy service role or claim production readiness until approved acceptance, independent restoration and rollback gates pass. Hardware reuse for the future recovery role is conditional on approved role retirement and health/secure commissioning. See the [synthetic recovery pilot](recovery-pilot.md).
 
 See [architecture](../ARCHITECTURE.md), [roadmap](../ROADMAP.md), [AI-assisted SOC](ai-assisted-soc.md) and [automation platform](automation-platform.md). Protected operational inventory and risk records belong in DARKSTAR-GRC, not public architecture documentation.
 

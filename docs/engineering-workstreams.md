@@ -11,7 +11,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 | Cloud application engineering | CLD-08–10 | Career / advanced: extend existing ticket application where appropriate |
 | Security operations | SOC-01–09; CLD-13–14 | Career: synthetic telemetry first |
 | DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS selected; private AUTO-01 repo foundation with offline starter tests, runtime not deployed |
-| Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: DRP design before independent workstation backup |
+| Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: design direction documented; [synthetic recovery pilot](recovery-pilot.md); capacity, independent restore and authorized deployment before migration |
 | Digital forensics | DFIR-01–08 | Career: disposable evidence and USB-02 |
 | Adversary simulation | ARES-01–09 | Advanced: deferred until classes and Network+ complete |
 | AI engineering | AI-01–08; CLD-18 | Career / advanced: Azure AI aligned; bounded local experiments |

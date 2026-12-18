@@ -127,7 +127,7 @@ Execution boundary: Tabletops and disposable restores now; independent backup de
 | GRC-02 | NIST CSF and CIS IG1 evidence mapping | Scoped test record, expected vs actual result, limitations and cleanup |
 | GRC-03 | Risk and change assessment | Scoped test record, expected vs actual result, limitations and cleanup |
 | GRC-04 | Business impact analysis and RTO/RPO feasibility | Scoped test record, expected vs actual result, limitations and cleanup |
-| GRC-05 | Restic representative restore in sandbox | Scoped test record, expected vs actual result, limitations and cleanup |
+| GRC-05 | [Restic representative restore in sandbox](recovery-pilot.md) | Scoped test record, expected vs actual result, limitations and cleanup |
 | GRC-06 | Backup integrity and mount guard validation | Scoped test record, expected vs actual result, limitations and cleanup |
 | GRC-07 | Full environment recovery tabletop | Scoped test record, expected vs actual result, limitations and cleanup |
 | GRC-08 | Recovery credential and key custody review | Scoped test record, expected vs actual result, limitations and cleanup |

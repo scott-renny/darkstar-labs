@@ -6,7 +6,7 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 |---|---|---|
 | Now | Reconcile inherited COC material | Compare source and destination; preserve evidence |
 | Now | MAIN-01 acceptance, LT-01 follow-up and legacy migration | Actual validation and documented closure; scoped LT-01 maintenance passed |
-| Now | GRC disaster recovery planning | Essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost; feasibility not yet established |
+| Now | GRC disaster recovery design and [synthetic pilot](docs/recovery-pilot.md) | Design direction recorded; essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost. Capacity, implementation and measured feasibility open; verify local recovery before migrations. |
 | Next | [HOST-01](docs/host-01-scope.md) consolidated homelab services and centralized SOC/security hosting | Hardware, service inventory, recovery, sizing and migration readiness |
 | Repository foundation now; deployment after acquisition/commissioning | AUTO-01 (Kestra Core OSS selected), centralized patching | Offline starter tests passed; platform and security pilot, recovery and safe rollback remain pending |
 | Conditional | Network changes, NetBird | Demonstrated need and safe rollback |

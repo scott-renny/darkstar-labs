@@ -67,3 +67,7 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 ## Resident automation labs
 
 [21 AUTO-01 resident sub-labs](docs/resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for AUTO-01; Ubuntu Server 26.04.1 LTS is selected for HOST-01.
+
+## Disaster recovery design baseline
+
+A requirements-driven recovery design has been documented privately in DARKSTAR-GRC. Local independent protection precedes service migration; Atlas hardware reuse for a future recovery role is planned only after accepted HOST-01 cutover and legacy-role retirement. [Synthetic recovery pilot](docs/recovery-pilot.md) maps existing exercises to testable acceptance. No storage purchase, deployment, recovery measurement or lab completion is claimed.

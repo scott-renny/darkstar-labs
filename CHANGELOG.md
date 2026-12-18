@@ -31,3 +31,8 @@
 
 - Transferred the 18-module curriculum, planned specification/tracker and prepared CLD-01 procedure from DARKSTAR-CLOUDS with pinned source references. CLOUDS remains the implementation and operational commissioning owner. No new lab IDs, runtime execution or cloud spend; 95 reference IDs across 12 workstreams remain unchanged.
 - Clarified the retired Hermes Windows framework successor and the selected Kestra platform; retained HOST-01 as the planned consolidated services and centralized SOC host.
+
+## 2026-12-18 — Recovery design planning
+
+- Linked the private GRC recovery design direction and conditional Atlas hardware reuse following accepted service-role retirement.
+- Added an integrated synthetic recovery pilot under existing GRC-04–08 and related reference IDs; no new lab or operational deployment.
