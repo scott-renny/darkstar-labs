@@ -154,7 +154,7 @@ Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privileg
 
 ## Source and scope notes
 
-COC phases 1–10 inform infrastructure, networking, telemetry, recovery and identity labs. Original planned phases 11–25 inform detection, visualization, intelligence, response, SOAR, endpoint management, DFIR, purple team, integration, network and cloud work. Dedicated VPS VPN, attack maps and additional platforms are optional research, not deployment requirements. Media services belong to HOST-01 acceptance, not an adversary target. Velociraptor, MISP, TheHive and similar tools require a distinct need and license review before adoption.
+COC phases 1–10 inform infrastructure, networking, telemetry, recovery and identity labs. Original planned phases 11–25 inform detection, visualization, intelligence, response, SOAR, endpoint management, DFIR, purple team, integration, network and cloud work. Dedicated VPS VPN, attack maps and additional platforms are optional research, not deployment requirements. Shared homelab services and centralized SOC/security belong to [HOST-01 acceptance](host-01-scope.md), not an adversary target. Velociraptor, MISP, TheHive and similar tools require a distinct need and license review before adoption.
 
 ## Implementation-focused redesigns
 

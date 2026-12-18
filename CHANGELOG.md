@@ -20,5 +20,5 @@
 ## 2026-12-18 — LT-01 and automation direction
 
 - Scoped LT-01 maintenance, development tooling, Wazuh migration, FIM and controlled private-overlay alert delivery documented; genuine off-site and formal assurance remain open.
-- Kestra Core OSS recommended for new AUTO-01 workflows; n8n remains in use; historical Daedalus evidence retained; implementation after commissioning.
+- Kestra Core OSS recommended for new AUTO-01 workflows; private repository foundation established with tested offline health logic and manual synthetic flow definitions; hardware not acquired, runtime not deployed. n8n remains in use pending controlled retirement; report of current workflow issues is owner-provided; historical Daedalus evidence retained. HOST-01 clarified as consolidated shared homelab and centralized SOC/security host.
 - AI SOC planned across DARKSTAR, advisory reporting to BISHOP (in development); platform and host undecided. No added lab IDs, deployment or spending.

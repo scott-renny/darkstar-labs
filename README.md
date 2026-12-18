@@ -55,8 +55,10 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 
 ## AI-assisted security operations — planned
 
-[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. A separate AI-assisted SOC capability reporting to BISHOP (in development) is intended for the whole environment; platform and hosting undecided. No new lab IDs, hardware or implementation claim.
+[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. A separate AI-assisted SOC capability reporting to BISHOP (in development) is intended for the whole environment; HOST-01 is the intended centralized SOC and security host; exact AI SOC product and sizing remain undecided. No new lab IDs, hardware or implementation claim.
 
 ## December 18 orchestration direction
 
-[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS recommended for new greenfield workflows after commissioning; n8n remains in use until retirement; preserve historical Daedalus evidence. No implementation, parallel platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, with no existing repository or deployed integration.
+[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS recommended for greenfield workflows. The private DARKSTAR-AUTO-01 repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. n8n remains in use pending controlled retirement (owner reports workflows not fully functioning); preserve historical Daedalus evidence. HOST-01 is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, with no existing repository or deployed integration.
+
+[HOST-01 consolidated hosting scope](docs/host-01-scope.md) defines the planned shared service and centralized SOC/security host; deployment remains pending.
