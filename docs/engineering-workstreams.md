@@ -1,6 +1,6 @@
 # Engineering workstreams and priorities
 
-Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-catalogue.md) is a reference library, not a mandatory checklist. [Cloud curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) remains the authoritative cloud module register. No new repositories, hardware or spending authorized.
+Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-catalogue.md) is a reference library, not a mandatory checklist. [Cloud curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) is the existing cloud module register pending centralization into DARKSTAR-LABS; cloud implementation artifacts remain in CLOUDS. No new repositories, hardware or spending authorized.
 
 | Workstream | Reference exercises | Priority / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 | Multi-cloud infrastructure | CLD-05–07, CLD-11 | Career: Terraform, networking, compute, databases |
 | Cloud application engineering | CLD-08–10 | Career / advanced: extend existing ticket application where appropriate |
 | Security operations | SOC-01–09; CLD-13–14 | Career: synthetic telemetry first |
-| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS recommended; private AUTO-01 repo foundation with offline starter tests, runtime not deployed |
+| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS selected; private AUTO-01 repo foundation with offline starter tests, runtime not deployed |
 | Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: DRP design before independent workstation backup |
 | Digital forensics | DFIR-01–08 | Career: disposable evidence and USB-02 |
 | Adversary simulation | ARES-01–09 | Advanced: deferred until classes and Network+ complete |
@@ -30,7 +30,7 @@ Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstr
 - Reuse existing evidence and combine overlapping exercises into one implementation. Cross-reference IDs rather than counting the same evidence twice.
 - Compare all four cloud providers where applicable; repeat only where the provider difference or learning objective warrants it. Unsupported emulator behavior is documented, not passed. Live deployments require explicit approval.
 - Terraform is the approved learning exception; OpenTofu preferred for production. KISS, FOSS, synthetic data, least privilege, near-zero recurring costs.
-- Record objective, relevant lab IDs, certification relevance, acceptance criteria, evidence, limitations and cleanup in the owning repository. Update public portfolio only for meaningful, verified outcomes; keep operational GRC evidence private.
+- Record objective, relevant lab IDs, certification relevance, acceptance criteria, evidence, limitations and cleanup in DARKSTAR-LABS; link to operational artifacts in the owning system repository. Update public portfolio only for meaningful, verified outcomes; keep operational GRC evidence private.
 - The six cloud capstones are integration targets, not six mandatory new platforms. Reuse deliverables from earlier exercises.
 
 ## Next session — December 19–20
@@ -43,11 +43,11 @@ Use the [integration plan](ai-assisted-soc.md) to combine SOC-01/02/03/06/07/09,
 
 ## December 18 follow-up
 
-LT-01 scoped engineering evidence is recorded in its [baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md): updates, Docker, development tools, private overlay monitoring and controlled Wazuh alert delivery. Reuse evidence for INF-08–10, DS-09 and SOC-01/02 where applicable; do not mark unrelated lab acceptance complete. The [orchestration assessment](automation-platform.md) recommends Kestra Core OSS with new workflows; patch automation follows commissioning. The AI SOC is a planned whole-environment capability reporting to BISHOP (in development), within the planned HOST-01 centralized SOC; exact product, resources and rollout undecided. Retain the synthetic-first acceptance gates and existing 95 labs / 12 workstreams.
+LT-01 scoped engineering evidence is recorded in its [baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md): updates, Docker, development tools, private overlay monitoring and controlled Wazuh alert delivery. Reuse evidence for INF-08–10, DS-09 and SOC-01/02 where applicable; do not mark unrelated lab acceptance complete. The [orchestration assessment](automation-platform.md) records Kestra Core OSS as selected for new and modernized workflows; patch automation follows commissioning. The AI SOC is a planned whole-environment capability reporting to BISHOP (in development), within the planned HOST-01 centralized SOC; exact product, resources and rollout undecided. Retain the synthetic-first acceptance gates and existing 95 labs / 12 workstreams.
 
 ## Automation integration — repository overlap assessment (December 18)
 
-Consolidate five practical projects within the existing 95 reference labs and 12 workstreams, without new IDs. AUTO-01 owns orchestration and evidence correlation; each specialist project retains its code, service-specific validation and authoritative state. Review differentiated learning outcomes instead of recreating existing tools.
+Consolidate five practical projects within the existing 95 reference labs and 12 workstreams, without new IDs. AUTO-01 owns orchestration and evidence correlation; each specialist project retains its code, operational validation and authoritative service state; lab validation and evidence belong in DARKSTAR-LABS. Review differentiated learning outcomes instead of recreating existing tools.
 
 | Sequence | Integration deliverable | Reuse existing lab references |
 |---|---|---|
@@ -57,4 +57,6 @@ Consolidate five practical projects within the existing 95 reference labs and 12
 | 4 | Backup verification and isolated recovery assurance | GRC-04–08, INF-02/06, AUTO-06/07, CLD-16, DS-06 |
 | 5 | SOC alert workflow and analyst-reviewed reporting | SOC-01/02/06/07/09, AUTO-05/07/09, AI-03/04/05/08, DFIR-08, GRC-03 |
 
-Reuse Hermes' independent Windows framework where appropriate, existing endpoint baselines/runbooks, native monitoring and backup tools, CLOUDS IaC/CI artifacts, and ARES scenario automation. Do not duplicate USB technician/DFIR workflows, introduce another SIEM, backup engine, dashboard, or recreate every Daedalus module. Begin with synthetic health inputs in the established AUTO-01 repository, before Kestra runtime/host commissioning; no live schedule or mutation. Cloud provisioning remains in CLOUDS; ARES retains the school and Network+ gate. Recovery implementation remains DRP-gated. SOC remains authoritative on HOST-01 after migration acceptance, with BISHOP advisory reporting separately gated. Existing historical records are not current assurance.
+Reuse Hermes' independent Windows framework where appropriate, existing endpoint baselines/runbooks, native monitoring and backup tools, CLOUDS IaC/CI artifacts, and ARES scenario automation. Do not duplicate USB technician/DFIR workflows, introduce another SIEM, backup engine, dashboard, or recreate every Daedalus module. Begin with synthetic health inputs in the established AUTO-01 repository, before Kestra runtime/host commissioning; no live schedule or mutation. Cloud provisioning artifacts remain in CLOUDS; lab definitions and evidence belong in DARKSTAR-LABS; ARES retains the school and Network+ gate. Recovery implementation remains DRP-gated. SOC remains authoritative on HOST-01 after migration acceptance, with BISHOP advisory reporting separately gated. Existing historical records are not current assurance.
+
+See [21 resident automation sub-labs](resident-automation-labs.md). Daedalus and n8n are retired; physical shutdown unverified.
