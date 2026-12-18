@@ -14,10 +14,10 @@
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
 | USB diagnostics and DFIR | Existing toolkits; scoped acceptance | USB-01 / USB-02 |
 | Windows endpoint tooling | Dec 18 scoped maintenance and development validation recorded; formal control and recovery acceptance open | LT-01 |
-| Automation orchestration | Kestra Core OSS recommended; private AUTO-01 repo foundation established; hardware not acquired, no deployment | AUTO-01 / [assessment](automation-platform.md) |
+| Automation orchestration | Kestra Core OSS selected on planned Debian 13 AUTO-01; private AUTO-01 repo foundation established; hardware not acquired, no deployment | AUTO-01 / [assessment](automation-platform.md) |
 | AI-assisted SOC and BISHOP | Future SOC reporting; BISHOP in development; planned centralized SOC on HOST-01; exact AI SOC product and resources undecided | [integration plan](ai-assisted-soc.md) |
 | Fabrication | Planned | MAKER-01 |
 
 No blanket acceptance or service deployment is implied. Update only with evidence.
 
-See the [planned lab catalogue](lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
+Lab definitions and sanitized lab evidence are centralized in DARKSTAR-LABS; the destinations above own operational implementation and records. See the [planned lab catalogue](lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
