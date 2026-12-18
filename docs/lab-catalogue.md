@@ -84,7 +84,7 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 
 ## Cloud engineering — DARKSTAR-CLOUDS
 
-The earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) and [lab specifications and tracker](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-PLANS.md). AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
+DARKSTAR-LABS owns the cloud lab definitions, procedures, validation and sanitized evidence. Pending transfer of existing module material during CLOUDS reconciliation, the earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) and [lab specifications and tracker](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-PLANS.md). AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
 
 ## Automation and software engineering
 
