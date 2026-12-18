@@ -8,7 +8,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 | LT-01 | Education, Windows and remote administration | Operational; scoped Dec 18 maintenance and Wazuh overlay telemetry verified |
 | Atlas v1 | Legacy household and security services | Operational; transition planned |
 | [HOST-01](docs/host-01-scope.md) | Consolidated shared homelab hosting, media/private cloud, centralized SOC and security services | Planned; recovery, capacity and service migration required |
-| AUTO-01 | Dedicated orchestration; Kestra Core OSS recommended | Private repository foundation established; hardware not acquired; pilot runtime and commissioning pending |
+| AUTO-01 | Dedicated orchestration; Kestra Core OSS selected | Private repository foundation established; hardware not acquired; pilot runtime and commissioning pending |
 | DARKSTAR-NET | Networking and network security; successor name to OLYMPUS | Existing project; changes conditional |
 | DARKSTAR-NOSTROMO | Network visibility and household DNS policy application; DARKSTAR-NET owns network boundaries | Planned modernization; no deployment claimed |
 | ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
