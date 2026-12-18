@@ -10,7 +10,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 | Multi-cloud infrastructure | CLD-05–07, CLD-11 | Career: Terraform, networking, compute, databases |
 | Cloud application engineering | CLD-08–10 | Career / advanced: extend existing ticket application where appropriate |
 | Security operations | SOC-01–09; CLD-13–14 | Career: synthetic telemetry first |
-| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; AUTO-01 hardware conditional |
+| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS recommended for AUTO-01 after commissioning; no deployment |
 | Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: DRP design before independent workstation backup |
 | Digital forensics | DFIR-01–08 | Career: disposable evidence and USB-02 |
 | Adversary simulation | ARES-01–09 | Advanced: deferred until classes and Network+ complete |
@@ -40,3 +40,7 @@ Review current blockers and choose a mix of essential infrastructure work and ca
 ## Cross-workstream integration — AI-assisted SOC (2026-12-17)
 
 Use the [integration plan](ai-assisted-soc.md) to combine SOC-01/02/03/06/07/09, AUTO-05/07/09, AI-01/03/04/05/08, DFIR-08 and GRC-03 into one synthetic case exercise. Later ARES-06/08/09 validation follows the existing class and Network+ gate. Keep deterministic triage authoritative and compare optional local AI against the manual baseline. No added reference labs (95) or workstreams (12); no new deployment, hardware or spending.
+
+## December 18 follow-up
+
+LT-01 scoped engineering evidence is recorded in its [baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md): updates, Docker, development tools, private overlay monitoring and controlled Wazuh alert delivery. Reuse evidence for INF-08–10, DS-09 and SOC-01/02 where applicable; do not mark unrelated lab acceptance complete. The [orchestration assessment](automation-platform.md) recommends Kestra Core OSS with new workflows; patch automation follows commissioning. The AI SOC is a planned whole-environment capability reporting to BISHOP (in development), with platform/hosting undecided. Retain the synthetic-first acceptance gates and existing 95 labs / 12 workstreams.
