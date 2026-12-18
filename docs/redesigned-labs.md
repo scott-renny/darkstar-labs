@@ -26,7 +26,7 @@ Objective: improve account and administrative authentication without creating a 
 3. Evaluate FIDO2-backed OpenSSH keys separately from existing Bitwarden SSH agent keys. Do not replace working keys until a fresh authorized connection and fallback are tested.
 4. Evaluate Linux login/sudo PAM integration only if it provides a clear benefit and is supported by the key. Test in a disposable VM first, preserve an administrative recovery path, and avoid mandatory enforcement until approved.
 5. Keep LUKS recovery independent. Hardware-token disk unlock is optional, requires separate compatibility and recovery assessment, and is not authorized by this lab plan.
-6. Record positive and negative tests, removal/recovery behavior, residual risks and rollback in MAIN-01. Use existing keys before considering purchases.
+6. Record positive and negative tests, removal/recovery behavior, residual risks and rollback in DARKSTAR-LABS; link to MAIN-01 operational records. Use existing keys before considering purchases.
 
 Source: [COC endpoint engineering](https://github.com/scott-renny/cyber-operations-center-engineering-program/tree/main/phases/phase-08-endpoint-engineering). See [historical evidence](historical-labs.md) and [planned catalogue](lab-catalogue.md).
 
