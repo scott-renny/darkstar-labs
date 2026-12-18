@@ -1,18 +1,18 @@
 # AI-assisted security operations — integration plan
 
-**2026-12-17 · Planned / evaluation only.** A cross-workstream engineering deliverable, not a new project, platform, lab ID, purchase or deployment approval.
+**2026-12-17 assessment; updated 2026-12-18 · Planned / evaluation only.** The owner intends a separate AI-assisted SOC capability for the whole DARKSTAR environment, not just ARES, reporting to BISHOP (in development). No product, hosting placement, lab ID, purchase or deployment approved.
 
 ## Assessment and scope
 
 - Security operations: reuse Wazuh as source of alerts and Suricata offline PCAP/events; reconcile reported runtime during existing audit. Never replace deterministic detections with a language model.
-- Infrastructure: start with synthetic fixtures on MAIN-01, no live feed, dedicated inference hardware, new SIEM or production dependency. HOST-01 is the intended future consolidated SIEM host subject to recovery/capacity/migration acceptance; Atlas v1 remains legacy. MAIN-01 local inference is optional and benchmarked on existing hardware. AUTO-01 remains conditional; ARES deployment remains deferred until class completion and Network+.
-- Automation: deterministic Python/standard-library CLI, fixtures and manual case records first. Existing Daedalus n8n workflows are preserved; expansion requires GRC licensing review and explicit exception. Consider Shuffle only if a documented orchestration gap justifies it; never deploy both just to demonstrate them.
-- AI: reuse existing local runtime and BISHOP interface direction if available and appropriate; no autonomous agent, new dashboard, vector database, external provider or RAG requirement. Model output assists a human; it cannot change rules, severity, containment, DNS or incident state.
+- Infrastructure: start with synthetic fixtures on MAIN-01, no live feed, dedicated inference hardware, new SIEM or production dependency. HOST-01 is the intended future consolidated SIEM host subject to recovery/capacity/migration acceptance; Atlas v1 remains legacy. MAIN-01 local inference is optional and benchmarked on existing hardware. AUTO-01 is intended for orchestration, not automatically for AI inference; assess actual AI SOC resource needs against existing hosts; no extra hardware by default.  ARES deployment remains deferred until class completion and Network+.
+- Automation: deterministic Python/standard-library CLI, fixtures and manual case records first. Existing Daedalus n8n workflows remain in operational use until retirement; preserve their records and necessary data. [Kestra Core OSS](automation-platform.md) is now recommended for greenfield AUTO-01 workflows after commissioning, subject to acceptance. No new n8n SOC use without explicit exception; do not add Shuffle or another orchestrator without a demonstrated gap and separate assessment.
+- AI: reuse existing local runtime if appropriate; BISHOP is in owner-led development, with no existing repository or implemented reporting interface. Plan a read-only outbound report contract for sanitized analyst-reviewed summaries; no autonomous agent, new dashboard, vector database, external provider or RAG requirement. Model output assists a human; it cannot change rules, severity, containment, DNS or incident state.
 - Portfolio: retain historical HomeSOC, COC and NET-WATCH evidence without transferring assurance; NOSTROMO is optional read-only visibility, not a SOC/case platform. Keep public evidence synthetic and sanitized.
 
 ## Minimal data flow
 
-Synthetic alert fixture (later scoped Wazuh/Suricata read-only event) → deterministic parsing, deduplication, provenance and redaction → optional local Ollama inference on minimized fields → schema/grounding checks → analyst validates against original event → manual case note and approved response. A failure or timeout returns the original alert for manual triage; the SIEM remains authoritative. Use a separate authorized export or replay mechanism for isolated ARES telemetry; never bridge the range into household or management networks.
+Synthetic alert fixture (later scoped Wazuh/Suricata read-only event) → deterministic parsing, deduplication, provenance and redaction → optional local Ollama inference on minimized fields → schema/grounding checks → analyst validates against original event → manual case note, sanitized advisory report to BISHOP (in development), and separately approved deterministic Kestra response request if warranted. A failure or timeout returns the original alert for manual triage; the SIEM remains authoritative. Use a separate authorized export or replay mechanism for isolated ARES telemetry; never bridge the range into household or management networks.
 
 ## Licensing screen (upstream sources reviewed 2026-12-17)
 
@@ -22,7 +22,8 @@ Synthetic alert fixture (later scoped Wazuh/Suricata read-only event) → determ
 | [Suricata](https://github.com/OISF/suricata) | GPL-2.0; rules/feeds separate | Retain; no claim that sensor is running |
 | [Ollama](https://github.com/ollama/ollama/blob/main/LICENSE) | MIT runtime, not model license | Reuse if present, local-only; verify version/dependencies and disable external inference |
 | [n8n Community](https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md) | Sustainable Use License, source-available/fair-code, not OSI open source | Existing workflows preserved; explicit exception and exit plan needed before new infrastructure SOC use; no exception granted here |
-| [Shuffle](https://github.com/Shuffle/Shuffle) | AGPL-3.0 core; apps/integrations individually reviewed | FOSS candidate only if simple scripting is insufficient |
+| [Kestra Core](https://github.com/kestra-io/kestra/blob/develop/LICENSE) | Apache-2.0 core; exact release and plugins separately reviewed | Recommended orchestration platform; deployment pending |
+| [Shuffle](https://github.com/Shuffle/Shuffle) | AGPL-3.0 core; apps/integrations individually reviewed | Historical alternative; not a parallel platform or default addition |
 | [pySigma](https://github.com/SigmaHQ/pySigma/blob/main/LICENSE) / [rule licensing](https://github.com/SigmaHQ/Detection-Rule-License) | LGPL-2.1 parser; DRL-1.1 rule attribution including match displays; backends/rules vary | Existing ARES direction; verify target semantics and attribution; no new rule service |
 | [YARA](https://github.com/VirusTotal/yara/blob/master/COPYING) | BSD-3-Clause engine; rules separate | Existing ARES direction |
 | [MISP](https://github.com/MISP/MISP) | AGPL-3.0 core; feeds separate | Conditional IOC-management candidate, not prerequisite |
@@ -55,3 +56,7 @@ A permissive weights license alone is not proof of open-source AI: see [OSI Open
 5. ARES capstone only after standing training, hardware, isolation and telemetry gates; demonstrate detection → enrichment → human investigation → authorized remediation and verified retest/reset. Live operational control acceptance, DRP and post-Christmas audit hold remain unchanged.
 
 No implementation, live audit, hardware purchase, release, paid subscription or new lab count is claimed.
+
+## December 18 scope clarification
+
+A self-hosted AI SOC is intended, with Wazuh/Suricata as source systems and NOSTROMO optional read-only visibility. Wazuh LT-01 overlay delivery is verified locally; neither broader sensor coverage nor AI integration is established. The SOC must provide advisory triage, correlation, provenance, confidence/limitations and analyst dispositions to BISHOP; no raw household data or unrestricted command authority. Evaluate FOSS product, runtime/model/license, hardware and integration before selecting the host. Keep deterministic/manual handling if the model or orchestrator is unavailable. No autonomous remediation; never pass alert/LLM strings as executable commands.
