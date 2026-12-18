@@ -8,12 +8,15 @@
 | Household services and Nextcloud | Operational on Atlas; migration planned | Atlas / HOST-01 |
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
-| Wazuh and observability | Partial current operation; reassess coverage | Security operations / GRC |
+| Wazuh and observability | Scoped LT-01 agent migration, private overlay delivery and FIM verified; broader coverage unassessed | LT-01 / Security operations / GRC |
 | NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
 | DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
 | USB diagnostics and DFIR | Existing toolkits; scoped acceptance | USB-01 / USB-02 |
-| Automation, AI, fabrication | Planned or in development | AUTO-01 / BISHOP / MAKER-01 |
+| Windows endpoint tooling | Dec 18 scoped maintenance and development validation recorded; formal control and recovery acceptance open | LT-01 |
+| Automation orchestration | Kestra Core OSS recommended; no deployment | AUTO-01 / [assessment](automation-platform.md) |
+| AI-assisted SOC and BISHOP | Future SOC reporting; BISHOP in development, no repository; SOC platform and host undecided | [integration plan](ai-assisted-soc.md) |
+| Fabrication | Planned | MAKER-01 |
 
 No blanket acceptance or service deployment is implied. Update only with evidence.
 
