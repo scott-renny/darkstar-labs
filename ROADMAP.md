@@ -18,3 +18,5 @@ Cloud learning continues according to need; Floci is a local emulator, not proof
 See the [planned lab catalogue](docs/lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
 
 Use the [12 engineering workstreams](docs/engineering-workstreams.md) to prioritize and consolidate laboratory work. The catalogue is reference material, not a mandatory sequence.
+
+AI-assisted SOC: bounded synthetic triage evaluation within existing workstreams; [integration plan](docs/ai-assisted-soc.md). No new platform. ARES capstone remains deferred, and live telemetry, model licensing and orchestration expansion require separate governance acceptance.
