@@ -20,3 +20,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains interim; NetBird migration requires validation. See [MAIN-01](https://github.com/scott-renny/darkstar-main-01) and [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).
 
 See [orchestration assessment](docs/automation-platform.md) and [AI-assisted SOC plan](docs/ai-assisted-soc.md). Wazuh remains authoritative; no auto-remediation from model output. LT-01 monitoring uses the interim private overlay; actual off-site behavior remains unverified.
+
+## Confirmed platform and lab ownership
+
+AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs.
