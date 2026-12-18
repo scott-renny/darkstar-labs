@@ -52,3 +52,7 @@ The program foundation is established; inherited COC procedures are still being 
 ## Engineering workstreams
 
 Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md) as the execution guide. The catalogue is a reference library, not a mandatory checklist. Reuse evidence across overlapping exercises and select deliverables by need, career relevance and dependencies.
+
+## AI-assisted security operations — planned
+
+[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. No new lab IDs, platform, hardware or implementation claim.
