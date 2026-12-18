@@ -23,7 +23,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 
 ## Engineering evidence and project navigation
 
-- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering, PowerShell auditing and maintenance; acceptance pending. Existing customization retained.
+- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering and maintenance; December 18 scoped software, development and end-to-end Wazuh monitoring validation passed; formal assurance and recovery open.
 - [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
 - [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds): live AWS engineering projects and Floci local lab work and learning.
 - [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
@@ -55,4 +55,8 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 
 ## AI-assisted security operations — planned
 
-[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. No new lab IDs, platform, hardware or implementation claim.
+[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. A separate AI-assisted SOC capability reporting to BISHOP (in development) is intended for the whole environment; platform and hosting undecided. No new lab IDs, hardware or implementation claim.
+
+## December 18 orchestration direction
+
+[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS recommended for new greenfield workflows after commissioning; n8n remains in use until retirement; preserve historical Daedalus evidence. No implementation, parallel platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, with no existing repository or deployed integration.
