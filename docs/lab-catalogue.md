@@ -2,7 +2,7 @@
 
 All entries below are proposed exercises, not completed deployments. Select bounded deliverables by need and available resources; a deliverable may cover multiple catalogue entries. Historical COC outcomes are referenced in [inheritance register](coc-transition.md). New exercises reflect MAIN-01 KVM/Docker, Floci, existing toolkits, cloud learning and approved future systems. No new purchases or live cloud spend are authorized.
 
-Before each lab define objective, prerequisites, authorized scope, resource ceiling, isolation, expected positive and negative tests, rollback and evidence. Use synthetic data and disposable guests; default libvirt NAT is not an isolated adversary range. Never expose vulnerable services to household networks or the internet. ARES offensive exercises remain deferred. Verify licenses and current capabilities before selecting tools. Record results in the owning project and link here; do not duplicate evidence.
+Before each lab define objective, prerequisites, authorized scope, resource ceiling, isolation, expected positive and negative tests, rollback and evidence. Use synthetic data and disposable guests; default libvirt NAT is not an isolated adversary range. Never expose vulnerable services to household networks or the internet. ARES offensive exercises remain deferred. Verify licenses and current capabilities before selecting tools. Record lab results and sanitized evidence in DARKSTAR-LABS; system repositories link here and retain operational records.
 
 ## Infrastructure and platform
 
@@ -170,8 +170,8 @@ See [AI-assisted SOC](ai-assisted-soc.md) for the existing-ID mapping and accept
 
 ## December 18 scoped endpoint and orchestration update
 
-The [LT-01 baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records observed tooling, Docker and controlled Sysmon/Wazuh monitoring validation. Reuse relevant INF and SOC evidence; no automatic lab completion or new IDs. A separate WSL Linux distribution is not necessary for the endpoint's current role; INF-09 remains an optional learning exercise, not a commissioning blocker. [Kestra Core OSS assessment](automation-platform.md) is the proposed future AUTO-01 platform after commissioning; no deployed workflows. AI SOC and BISHOP integration remain separately gated.
+The [LT-01 baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records observed tooling, Docker and controlled Sysmon/Wazuh monitoring validation. Reuse relevant INF and SOC evidence; no automatic lab completion or new IDs. A separate WSL Linux distribution is not necessary for the endpoint's current role; INF-09 remains an optional learning exercise, not a commissioning blocker. [Kestra Core OSS assessment](automation-platform.md) is the selected AUTO-01 platform after commissioning; no deployed workflows. AI SOC and BISHOP integration remain separately gated.
 
 ## Resident automation labs
 
-[21 AUTO-01 resident sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 is recommended for HOST-01; AUTO-01 OS remains undecided.
+[21 AUTO-01 resident sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for AUTO-01; Ubuntu Server 26.04.1 LTS is selected for HOST-01.
