@@ -25,3 +25,7 @@ AI-assisted SOC: plan a self-hosted capability for the whole environment reporti
 ## Confirmed platform and lab ownership
 
 AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs.
+
+## Confirmed platform and lab ownership
+
+AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs. See [resident automation labs](docs/resident-automation-labs.md).
