@@ -12,7 +12,7 @@ HOST-01 is the central host for shared DARKSTAR homelab services, including the 
 | SOC and security | Centralized security monitoring, SIEM, alert analysis and security management, including the intended Wazuh manager/indexer/dashboard and planned AI-assisted SOC. Existing tooling is assessed for reuse; not every historic component is automatically selected. |
 | AI-assisted SOC | Whole-environment advisory triage and analyst-reviewed reporting to BISHOP (owner-led development). Product, model, interface, deployment and resource requirements TBD. No autonomous response or new AI hardware assumed. |
  
-Endpoint agents, network sensors and collection points remain where needed to observe their sources. ARES is an isolated future range; use only approved telemetry exports and management paths. No production/lab bridging. AUTO-01 is the dedicated automation/orchestration system, not a second SOC or general-purpose application host. MAIN-01 is the engineering workstation; LT-01 is the education and remote administration endpoint. BISHOP runtime placement is not decided. Atlas v1 remains operational legacy infrastructure pending approved service-by-service migration; existing n8n remains in use until controlled retirement, not a target HOST-01 workload.
+Endpoint agents, network sensors and collection points remain where needed to observe their sources. ARES is an isolated future range; use only approved telemetry exports and management paths. No production/lab bridging. AUTO-01 is the dedicated automation/orchestration system, not a second SOC or general-purpose application host. MAIN-01 is the engineering workstation; LT-01 is the education and remote administration endpoint. BISHOP runtime placement is not decided. Atlas v1 remains operational legacy infrastructure pending approved service-by-service migration; n8n is retired by owner decision; physical decommissioning remains unverified and it is not a target HOST-01 workload.
 
 ## Capacity and commissioning
 
@@ -25,3 +25,7 @@ The earlier candidate (MSI Codex R2 AI, 32 GB RAM, 2 TB NVMe, staged 20 TB media
 5. Record actual evidence and remaining gaps. Do not retire Atlas or claim production readiness until approved acceptance and recovery gates pass.
 
 See [architecture](../ARCHITECTURE.md), [roadmap](../ROADMAP.md), [AI-assisted SOC](ai-assisted-soc.md) and [automation platform](automation-platform.md). Protected operational inventory and risk records belong in DARKSTAR-GRC, not public architecture documentation.
+
+## Confirmed platform and lab ownership
+
+AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs.
