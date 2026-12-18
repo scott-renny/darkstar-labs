@@ -36,3 +36,7 @@ Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstr
 ## Next session — December 19–20
 
 Review current blockers and choose a mix of essential infrastructure work and career-aligned cloud/lab exercises. CLD-01 tooling audit is ready; DRP planning and existing system maintenance remain candidates. No runtime work is claimed here.
+
+## Cross-workstream integration — AI-assisted SOC (2026-12-17)
+
+Use the [integration plan](ai-assisted-soc.md) to combine SOC-01/02/03/06/07/09, AUTO-05/07/09, AI-01/03/04/05/08, DFIR-08 and GRC-03 into one synthetic case exercise. Later ARES-06/08/09 validation follows the existing class and Network+ gate. Keep deterministic triage authoritative and compare optional local AI against the manual baseline. No added reference labs (95) or workstreams (12); no new deployment, hardware or spending.
