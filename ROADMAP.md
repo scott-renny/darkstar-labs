@@ -8,7 +8,7 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 | Now | MAIN-01 acceptance, LT-01 follow-up and legacy migration | Actual validation and documented closure; scoped LT-01 maintenance passed |
 | Now | GRC disaster recovery planning | Essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost; feasibility not yet established |
 | Next | [HOST-01](docs/host-01-scope.md) consolidated homelab services and centralized SOC/security hosting | Hardware, service inventory, recovery, sizing and migration readiness |
-| Repository foundation now; deployment after acquisition/commissioning | AUTO-01 (Kestra Core OSS recommended), centralized patching | Offline starter tests passed; platform and security pilot, recovery and safe rollback remain pending |
+| Repository foundation now; deployment after acquisition/commissioning | AUTO-01 (Kestra Core OSS selected), centralized patching | Offline starter tests passed; platform and security pilot, recovery and safe rollback remain pending |
 | Conditional | Network changes, NetBird | Demonstrated need and safe rollback |
 | Conditional | DARKSTAR-NOSTROMO modernization | Resolve inherited findings; isolated validation before deployment |
 | Deferred | ARES | Training complete and Network+ obtained |
@@ -21,9 +21,6 @@ See the [planned lab catalogue](docs/lab-catalogue.md). DARKSTAR-NET is the appr
 Use the [12 engineering workstreams](docs/engineering-workstreams.md) to prioritize and consolidate laboratory work. The catalogue is reference material, not a mandatory sequence.
 
 AI-assisted SOC: plan a self-hosted capability for the whole environment reporting to BISHOP (in development); HOST-01 is intended to host the centralized SOC and security stack; exact AI SOC product, sizing and deployment remain unresolved. Begin with bounded synthetic triage within existing workstreams; [integration plan](docs/ai-assisted-soc.md). [AUTO-01 assessment](docs/automation-platform.md) records Kestra as selected for new and modernized workflows. ARES capstone remains deferred; live telemetry, model licensing, runtime and orchestration require separate acceptance.
-
-## Confirmed platform and lab ownership
-
 
 ## Confirmed platform and lab ownership
 

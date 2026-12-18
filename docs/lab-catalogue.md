@@ -84,7 +84,7 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 
 ## Cloud engineering — DARKSTAR-CLOUDS
 
-DARKSTAR-LABS owns the cloud lab definitions, procedures, validation and sanitized evidence. Pending transfer of existing module material during CLOUDS reconciliation, the earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) and [lab specifications and tracker](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-PLANS.md). AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
+DARKSTAR-LABS owns the cloud lab definitions, procedures, validation and sanitized evidence. The earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](cloud/LAB-CURRICULUM.md), [lab specifications and tracker](cloud/LAB-PLANS.md) and [CLD-01 procedure](cloud/labs/CLD-01/README.md), transferred from CLOUDS with source provenance on December 18. Operational implementation and commissioning records remain in CLOUDS. AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
 
 ## Automation and software engineering
 
@@ -150,7 +150,7 @@ Execution boundary: Design/simulation now; hardware work conditional on acquisit
 
 ## LT-01 cross-cutting coverage
 
-Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privilege assurance; map evidence to GRC-02. Use INF-02 and GRC-05/06/08 for Windows recovery rehearsal subject to DRP approval; do not duplicate Hermes provisioning. Use INF-04 for Docker Desktop validation where applicable. Keep telemetry synthetic and forensic evidence disposable; no live malware on LT-01.
+Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privilege assurance; map evidence to GRC-02. Use INF-02 and GRC-05/06/08 for Windows recovery rehearsal subject to DRP approval; do not duplicate reusable Windows provisioning being migrated from retired Project Hermes to LT-01. Use INF-04 for Docker Desktop validation where applicable. Keep telemetry synthetic and forensic evidence disposable; no live malware on LT-01.
 
 ## Source and scope notes
 

@@ -26,3 +26,8 @@
 ## 2026-12-18 — Confirmed architecture and lab ownership
 
 - Supersedes earlier platform direction: Daedalus and n8n retired by owner decision; physical shutdown unverified. Kestra Core OSS selected on Debian 13 Stable AUTO-01; Ubuntu Server 26.04.1 LTS selected for HOST-01, including planned centralized AI SOC. All lab definitions and sanitized evidence belong in DARKSTAR-LABS; 21 resident sub-labs supplement 95 reference IDs without increasing the reference count.
+
+## 2026-12-18 — Cloud curriculum ownership reconciliation
+
+- Transferred the 18-module curriculum, planned specification/tracker and prepared CLD-01 procedure from DARKSTAR-CLOUDS with pinned source references. CLOUDS remains the implementation and operational commissioning owner. No new lab IDs, runtime execution or cloud spend; 95 reference IDs across 12 workstreams remain unchanged.
+- Clarified the retired Hermes Windows framework successor and the selected Kestra platform; retained HOST-01 as the planned consolidated services and centralized SOC host.
