@@ -1,6 +1,6 @@
 # Engineering workstreams and priorities
 
-Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-catalogue.md) is a reference library, not a mandatory checklist. [Cloud curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) is the existing cloud module register pending centralization into DARKSTAR-LABS; cloud implementation artifacts remain in CLOUDS. No new repositories, hardware or spending authorized.
+Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-catalogue.md) is a reference library, not a mandatory checklist. [Cloud curriculum](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/LAB-CURRICULUM.md) is the historical source register for cloud modules. DARKSTAR-LABS owns lab definitions, procedures, validation and sanitized evidence; migration of the existing module material is tracked as a separate CLOUDS reconciliation dependency. Cloud implementation artifacts remain in CLOUDS. No new repositories, hardware or spending authorized.
 
 | Workstream | Reference exercises | Priority / gate |
 |---|---|---|
