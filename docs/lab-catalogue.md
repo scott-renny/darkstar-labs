@@ -167,3 +167,7 @@ This catalogue is retained as a reference library. The [engineering workstreams]
 ## AI-assisted SOC integration target (2026-12-17)
 
 See [AI-assisted SOC](ai-assisted-soc.md) for the existing-ID mapping and acceptance gates. This is an integration target, not an additional counted exercise. Synthetic telemetry and manual analysis first; use only license-cleared local inference and non-privileged tools. ARES detection/capstone validation remains deferred.
+
+## December 18 scoped endpoint and orchestration update
+
+The [LT-01 baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records observed tooling, Docker and controlled Sysmon/Wazuh monitoring validation. Reuse relevant INF and SOC evidence; no automatic lab completion or new IDs. A separate WSL Linux distribution is not necessary for the endpoint's current role; INF-09 remains an optional learning exercise, not a commissioning blocker. [Kestra Core OSS assessment](automation-platform.md) is the proposed future AUTO-01 platform after commissioning; no deployed workflows. AI SOC and BISHOP integration remain separately gated.
