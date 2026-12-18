@@ -4,7 +4,7 @@
 
 DARKSTAR-LABS is my hands-on engineering and research program. I build, secure, test and document systems, including failures and the decisions behind their resolution. It succeeds the [Cyber Operations Center](https://github.com/scott-renny/cyber-operations-center-engineering-program), which remains a separate historical record.
 
-DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governance and assurance. This repository coordinates engineering work without duplicating individual project records.
+DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governance and assurance. This repository is the authoritative home for all lab definitions, procedures, validation and lab evidence. System repositories own architecture, commissioning, configuration and operations and link to relevant labs.
 
 ## Start here
 
@@ -59,6 +59,10 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 
 ## December 18 orchestration direction
 
-[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS recommended for greenfield workflows. The private DARKSTAR-AUTO-01 repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. n8n remains in use pending controlled retirement (owner reports workflows not fully functioning); preserve historical Daedalus evidence. HOST-01 is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, with no existing repository or deployed integration.
+[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS recommended for greenfield workflows. The private DARKSTAR-AUTO-01 repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. Project Daedalus and n8n are retired by owner decision effective December 18, 2026; physical decommissioning is not verified. Preserve historical evidence. HOST-01 is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, in the owner's darkstar-bishop-ai repository; no deployed integration.
 
 [HOST-01 consolidated hosting scope](docs/host-01-scope.md) defines the planned shared service and centralized SOC/security host; deployment remains pending.
+
+## Resident automation labs
+
+[21 AUTO-01 resident sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 is recommended for HOST-01; AUTO-01 OS remains undecided.
