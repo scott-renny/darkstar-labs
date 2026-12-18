@@ -163,3 +163,7 @@ See [redesigned COC labs](redesigned-labs.md) for system-specific implementation
 ## Execution priority
 
 This catalogue is retained as a reference library. The [engineering workstreams](engineering-workstreams.md) guide selection and consolidation. Cross-reference overlapping IDs without duplicating implementations or evidence.
+
+## AI-assisted SOC integration target (2026-12-17)
+
+See [AI-assisted SOC](ai-assisted-soc.md) for the existing-ID mapping and acceptance gates. This is an integration target, not an additional counted exercise. Synthetic telemetry and manual analysis first; use only license-cleared local inference and non-privileged tools. ARES detection/capstone validation remains deferred.
