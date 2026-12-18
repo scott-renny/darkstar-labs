@@ -2,17 +2,15 @@
 
 **Status: Kestra Core OSS selected; deployment and practical acceptance pending.** The owner confirmed new automation workflows may start from scratch. Centralized patch management follows system commissioning. Daedalus and n8n are retired by owner decision; preserve records and data. Physical decommissioning is unverified. No runtime retirement or migration has been performed. The owner created the private DARKSTAR-AUTO-01 successor repository. Initial architecture, deployment candidate, manual synthetic flows and offline health utility are established; hardware has not been acquired and Kestra runtime validation is pending. Owner reports existing n8n workflows are not fully functioning. Retirement is decided; no service shutdown or repository archive verified.
 
-## Requirements and alternatives
+## Selected platform and requirements
 
 FOSS is a hard gate. Prefer one orchestration platform, no extra hardware or subscription, versioned deterministic workflows, bounded retries, auditable outcomes, explicit human approval and recoverable state. AUTO-01 candidate hardware is the previously specified 16 GB/256 GB mini PC; not yet acquired, no benchmark. HOST-01 is the planned consolidated shared homelab host including centralized SOC/security services, not an alternative automation host.
 
-| Platform | License assessment | Workload fit | Result |
-|---|---|---|---|
-| [Kestra Core](https://github.com/kestra-io/kestra/blob/develop/LICENSE) | Apache-2.0 core; exact release/plugins require review | YAML workflows, native execution history, retries, flow concurrency, approvals | Recommended |
-| [Node-RED](https://github.com/node-red/node-red/blob/main/LICENSE) | Apache-2.0; added nodes separately reviewed | Lightweight event routing; durable job state and approval logic require extra design | Runner-up; do not install in parallel |
-| [Windmill](https://github.com/windmill-labs/windmill/blob/main/LICENSE) | Non-enterprise source build AGPLv3; distributed Community Edition includes proprietary code and restrictions | Strong engineering automation; source-build maintenance conflicts with KISS | Standard distribution excluded under FOSS gate |
+Kestra Core OSS is the sole selected orchestration platform. Its core is Apache-2.0 licensed; verify the exact release and plugins before deployment. YAML workflows, execution history, retries and concurrency support the intended workload. Validate approval controls in the selected edition before use.
 
-Research basis: [Kestra edition matrix](https://kestra.io/pricing.html), [hardware requirements](https://kestra.io/docs/administrator-guide/requirements), [approvals](https://kestra.io/docs/workflow-components/approvals), [concurrency](https://kestra.io/docs/workflow-components/concurrency), [Node-RED error handling](https://nodered.org/docs/user-guide/handling-errors), [Node-RED persisted context](https://nodered.org/docs/api/context/store/localfilesystem). No practical comparative performance test conducted. Core licensing is zero additional license cost, not zero operating cost.
+Historical decision record: Node-RED was evaluated but not selected because durable job state and approval logic would require additional design. Windmill was evaluated but not selected because its standard distribution did not satisfy the FOSS gate and maintaining a separate source build conflicts with KISS. Neither is planned for installation. No comparative performance test was conducted.
+
+Selected-platform references: [Kestra Core license](https://github.com/kestra-io/kestra/blob/develop/LICENSE), [edition matrix](https://kestra.io/pricing.html), [hardware requirements](https://kestra.io/docs/administrator-guide/requirements), [approvals](https://kestra.io/docs/workflow-components/approvals), [concurrency](https://kestra.io/docs/workflow-components/concurrency). Core licensing is zero additional license cost, not zero operating cost.
 
 ## Boundaries and initial priorities
 
