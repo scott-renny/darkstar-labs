@@ -14,7 +14,7 @@ DARKSTAR-LABS is a logical engineering program, not a separate physical environm
 | ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
 | MAKER-01 | Fabrication and embedded research | Planned |
 | DARKSTAR-CLOUDS | Live cloud engineering and local Floci learning lab | Scoped AWS and local validation; further work planned |
-| BISHOP | Private AI analysis and operational reporting | Owner-led development; no repository or operational integration |
+| BISHOP | Private AI analysis and operational reporting | Owner-led development; no operational integration |
 | AI-assisted SOC | Whole-environment alert triage, enrichment and analyst reporting to BISHOP (in development) | Planned on HOST-01 centralized SOC; exact product and resources undecided |
 
 Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains interim; NetBird migration requires validation. See [MAIN-01](https://github.com/scott-renny/darkstar-main-01) and [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).

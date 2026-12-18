@@ -44,3 +44,17 @@ Use the [integration plan](ai-assisted-soc.md) to combine SOC-01/02/03/06/07/09,
 ## December 18 follow-up
 
 LT-01 scoped engineering evidence is recorded in its [baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md): updates, Docker, development tools, private overlay monitoring and controlled Wazuh alert delivery. Reuse evidence for INF-08–10, DS-09 and SOC-01/02 where applicable; do not mark unrelated lab acceptance complete. The [orchestration assessment](automation-platform.md) recommends Kestra Core OSS with new workflows; patch automation follows commissioning. The AI SOC is a planned whole-environment capability reporting to BISHOP (in development), within the planned HOST-01 centralized SOC; exact product, resources and rollout undecided. Retain the synthetic-first acceptance gates and existing 95 labs / 12 workstreams.
+
+## Automation integration — repository overlap assessment (December 18)
+
+Consolidate five practical projects within the existing 95 reference labs and 12 workstreams, without new IDs. AUTO-01 owns orchestration and evidence correlation; each specialist project retains its code, service-specific validation and authoritative state. Review differentiated learning outcomes instead of recreating existing tools.
+
+| Sequence | Integration deliverable | Reuse existing lab references |
+|---|---|---|
+| 1 | Read-only cross-platform health and availability, including missing/stale evidence and bounded failure handling | AUTO-05/07, INF-04/05/07, SOC-01/04, GRC-01 |
+| 2 | Patch assessment, then explicit canary approval and verified maintenance | INF-01/08, AUTO-03/04/07, GRC-03 |
+| 3 | Baseline drift and security evidence review | AUTO-01/02/04/09, GRC-01/02/03/09, DS-09/12 |
+| 4 | Backup verification and isolated recovery assurance | GRC-04–08, INF-02/06, AUTO-06/07, CLD-16, DS-06 |
+| 5 | SOC alert workflow and analyst-reviewed reporting | SOC-01/02/06/07/09, AUTO-05/07/09, AI-03/04/05/08, DFIR-08, GRC-03 |
+
+Reuse Hermes' independent Windows framework where appropriate, existing endpoint baselines/runbooks, native monitoring and backup tools, CLOUDS IaC/CI artifacts, and ARES scenario automation. Do not duplicate USB technician/DFIR workflows, introduce another SIEM, backup engine, dashboard, or recreate every Daedalus module. Begin with synthetic health inputs in the established AUTO-01 repository, before Kestra runtime/host commissioning; no live schedule or mutation. Cloud provisioning remains in CLOUDS; ARES retains the school and Network+ gate. Recovery implementation remains DRP-gated. SOC remains authoritative on HOST-01 after migration acceptance, with BISHOP advisory reporting separately gated. Existing historical records are not current assurance.

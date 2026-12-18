@@ -16,7 +16,7 @@ Research basis: [Kestra edition matrix](https://kestra.io/pricing.html), [hardwa
 
 ## Boundaries and initial priorities
 
-Kestra orchestrates; Ansible performs approved Linux maintenance, Project Hermes remains independent and may supply approved Windows entrypoints when validated, Terraform/OpenTofu provisioning remains separate, Wazuh is authoritative for detection, and the future AI SOC reports sanitized advisory summaries to BISHOP. BISHOP is in owner-led development; no repository or operational integration has been established. Use endpoint-local Windows execution initially rather than opening inbound management solely for the orchestrator. No new lab IDs.
+Kestra orchestrates; Ansible performs approved Linux maintenance, Project Hermes remains independent and may supply approved Windows entrypoints when validated, Terraform/OpenTofu provisioning remains separate, Wazuh is authoritative for detection, and the future AI SOC reports sanitized advisory summaries to BISHOP. BISHOP is in owner-led development; no operational integration has been established. Use endpoint-local Windows execution initially rather than opening inbound management solely for the orchestrator. No new lab IDs.
 
 Initial workflows: read-only inventory and service checks; update assessment; manual approval and canary maintenance with post-validation; backup verification and reporting; then selected security, education and career workflows based on actual need. Offline targets are pending, not successful.
 
