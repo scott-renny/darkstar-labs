@@ -20,4 +20,8 @@ See the [planned lab catalogue](docs/lab-catalogue.md). DARKSTAR-NET is the appr
 
 Use the [12 engineering workstreams](docs/engineering-workstreams.md) to prioritize and consolidate laboratory work. The catalogue is reference material, not a mandatory sequence.
 
-AI-assisted SOC: plan a self-hosted capability for the whole environment reporting to BISHOP (in development); HOST-01 is intended to host the centralized SOC and security stack; exact AI SOC product, sizing and deployment remain unresolved. Begin with bounded synthetic triage within existing workstreams; [integration plan](docs/ai-assisted-soc.md). [AUTO-01 assessment](docs/automation-platform.md) recommends Kestra for greenfield workflows. ARES capstone remains deferred; live telemetry, model licensing, runtime and orchestration require separate acceptance.
+AI-assisted SOC: plan a self-hosted capability for the whole environment reporting to BISHOP (in development); HOST-01 is intended to host the centralized SOC and security stack; exact AI SOC product, sizing and deployment remain unresolved. Begin with bounded synthetic triage within existing workstreams; [integration plan](docs/ai-assisted-soc.md). [AUTO-01 assessment](docs/automation-platform.md) records Kestra as selected for new and modernized workflows. ARES capstone remains deferred; live telemetry, model licensing, runtime and orchestration require separate acceptance.
+
+## Confirmed platform and lab ownership
+
+AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs.
