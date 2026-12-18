@@ -1,6 +1,6 @@
 # Redesigned COC labs — DARKSTAR implementation
 
-These are proposed implementation and validation projects derived from historical COC outcomes. Execution status is recorded below where evidence exists; other entries remain proposed. Use the smallest useful scope, existing equipment and authoritative system repositories. No automatic deployment.
+These are proposed implementation and validation projects derived from historical COC outcomes. Execution status is recorded below where evidence exists; other entries remain proposed. Use the smallest useful scope, existing equipment and authoritative system repositories for operational implementation. Lab definitions, procedures, validation and sanitized evidence belong in DARKSTAR-LABS. No automatic deployment.
 
 | ID | COC foundation | DARKSTAR implementation | Acceptance |
 |---|---|---|---|
