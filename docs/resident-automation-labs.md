@@ -2,7 +2,7 @@
 
 Status: planned; no hardware acquisition, deployment, migration or live execution claimed.
 
-The selected implementation host is GMKtec NucBox G10 (Ryzen 5 3500U, 16 GB RAM, 256 GB SSD, 2.5 GbE). Kestra Core OSS is selected; AUTO-01 OS remains undecided. DARKSTAR-LABS owns all lab definitions and evidence; AUTO-01 owns deployment and operations. All accepted resident workflows execute on AUTO-01; MAIN/LT may be used for offline development only. HOST-01 remains the authoritative shared services and SOC host.
+The selected implementation host is GMKtec NucBox G10 (Ryzen 5 3500U, 16 GB RAM, 256 GB SSD, 2.5 GbE). Kestra Core OSS is selected; Debian 13 Stable is selected for AUTO-01. DARKSTAR-LABS owns all lab definitions and evidence; AUTO-01 owns deployment and operations. All accepted resident workflows execute on AUTO-01; MAIN/LT may be used for offline development only. HOST-01 remains the authoritative shared services and SOC host.
 
 ## Small lab backlog
 
