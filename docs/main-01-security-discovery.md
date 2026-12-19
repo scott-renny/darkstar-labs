@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–6 observed and reviewed (scoped); Step 7 manager-side discovery prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–7 observed and reviewed (scoped); Step 8 shared policy scope and response review prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -351,7 +351,7 @@ fi
 
 **Step 6 result:** Scoped observations captured. No package, profile, clock or update-policy changes. Linux Mint-specific update mechanism and actual update history require verification; no blanket AppArmor enforcement, unhold or additional endpoint stack authorized. Detailed inventory is retained privately.
 
-## Step 7 — Central monitoring and group policy readiness (prepared)
+## Step 7 — Central monitoring and group policy readiness (observed)
 
 **Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. On LT-01, keep the existing MAIN-01 SSH session open and use a separate PowerShell window to run `ssh atlas-v1`. Confirm the prompt is Atlas v1 (legacy hostname coc-srv-01). This is a local manager read-only observation, not a manager change or event-generation test. Compare installed central versions and active status, status of manager processes, existing MAIN-01 agent identity/status, group membership and shared-file sync. Agent 005 is the previously recorded identity; stop and review if identity does not match. See the version-specific [agent_control](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html) and [agent_groups](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-groups.html) references (in 4.14 lowercase -s shows groups, uppercase -S shows shared-file sync). Do not paste keys, private addresses, unrelated agents, raw event records or shared configuration contents; use only status output. No restarts, scans, group edits, agent enrollment or active response.
 
@@ -383,8 +383,74 @@ fi
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-31 central components | Installed versions and service/process health recorded | Pending | Planned |
-| P1-32 workstation agent | Prior agent identity confirmed and manager-reported connection/version captured | Pending | Planned |
-| P1-33 centrally managed policy | Group membership and synchronization status captured; exact applicable policy review separate | Pending | Planned |
+| P1-31 central components | Installed versions and service/process health recorded | All three central services active and versions aligned; manager processes reported | Observed (scoped) |
+| P1-32 workstation agent | Prior agent identity confirmed and manager-reported connection/version captured | MAIN-01 identity confirmed; active connection and matching agent version | Observed (scoped) |
+| P1-33 centrally managed policy | Group membership and synchronization status captured; exact applicable policy review separate | Existing group membership recorded; shared-file sync reported | Observed (scoped) |
 
 **Acceptance:** scoped status captured or blocker recorded, no policy change/no interruption. Connected and synchronized does not prove receipt of all events; explicit benign-event delivery and workload safety tests remain subsequent acceptance gates. Stop for review before any further action.
+
+**Step 7 result:** Atlas v1 confirmed version alignment, central service health, intended enrolled agent active and shared configuration synchronized. Optional manager processes not running are not by themselves faults; feature applicability must be assessed separately. No new audit events, end-to-end delivery, active response or service changes tested. Retain detailed group/agent metadata privately.
+
+## Step 8 — Shared policy scope and automatic response review (prepared)
+
+**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. Stay in the separate authorized Atlas v1 SSH session; leave MAIN-01 session open. The observed MAIN-01 agent is assigned to the default group. Determine potential group-wide change scope from the member count without printing other agent identities. Inspect the existing shared agent.conf and manager ossec.conf read-only; parse XML fragments (ignoring commented-out elements) and report only counts of selectors/localfile/active-response blocks, exact audit log source/format matches and bounded response fields. See [4.14 shared configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html) and [4.14 active response](https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/active-response.html). Parsed file summaries do not establish effective active settings, selector matching, duplicate wildcard coverage, runtime response risk or event delivery; a parsing failure or absent count is a review blocker, not absence of controls. No raw config, credential, unrelated agent name or log output. No group edits, restarts, enrollment, scans, events or automated response. Never enable audit collection by changing a shared default policy for unrelated endpoints; favor a narrowly scoped local workstation change or dedicated policy if justified and approved.
+
+```bash
+if [ "$(hostname -s)" = "coc-srv-01" ]; then
+    echo "=== DEFAULT GROUP SCOPE (COUNT ONLY) ==="
+    sudo /var/ossec/bin/agent_groups -l -g default |
+        awk '/agent\(s\) in group/{print; found=1} END{if (!found) print "Group count not reported; review locally."}'
+
+    echo "=== SHARED POLICY AND ACTIVE RESPONSE SUMMARY ==="
+    sudo python3 - <<'PY'
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+def read_config(path):
+    try:
+        content = Path(path).read_text()
+        content = re.sub(r"^\s*<\?xml[^?]*\?>", "", content, count=1)
+        return ET.fromstring("<root>" + content + "</root>")
+    except (OSError, UnicodeError, ET.ParseError):
+        print(path + ": unavailable or XML parsing failed; review locally")
+        return None
+
+group = read_config("/var/ossec/etc/shared/default/agent.conf")
+if group is not None:
+    blocks = group.findall("agent_config")
+    localfiles = group.findall(".//localfile")
+    audit = [b for b in localfiles
+             if (b.findtext("location") or "").strip() == "/var/log/audit/audit.log"]
+    print("Shared agent_config blocks:", len(blocks))
+    print("Blocks with selectors:", sum(bool(b.attrib) for b in blocks))
+    print("Shared localfile entries:", len(localfiles))
+    print("Exact audit log localfile entries:", len(audit))
+    print("Matching entries using audit format:",
+          sum((b.findtext("log_format") or "").strip() == "audit" for b in audit))
+    print("Shared active-response sections:", len(group.findall(".//active-response")))
+
+manager = read_config("/var/ossec/etc/ossec.conf")
+if manager is not None:
+    responses = manager.findall(".//active-response")
+    print("Manager active-response sections:", len(responses))
+    for number, response in enumerate(responses, 1):
+        disabled = (response.findtext("disabled") or "").strip().lower()
+        location = (response.findtext("location") or "").strip()
+        disabled = disabled if disabled in {"yes", "no"} else "unspecified/other"
+        location = location if location in {"local", "server", "all", "defined-agent"} else "unspecified/other"
+        command = bool((response.findtext("command") or "").strip())
+        print(f"Section {number}: disabled={disabled}, location={location}, command_configured={command}")
+PY
+else
+    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+fi
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-34 shared group scope | Count group members without identifying unrelated agents; limit future change blast radius | Pending | Planned |
+| P1-35 shared audit collection | Record configured exact audit localfile and format counts plus selector presence; confirm inspection limitations | Pending | Planned |
+| P1-36 automatic response | Summarize configured manager response and shared blocks before benign-event tests; no invocation | Pending | Planned |
+
+**Acceptance:** scoped outputs or documented blockers; no system changes. Stop for review. Workstation-local rollback/recovery preconditions and owner approval are required before the first actual security configuration change.

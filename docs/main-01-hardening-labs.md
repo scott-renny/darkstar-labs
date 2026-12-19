@@ -1,6 +1,6 @@
 # MAIN-01 security hardening — integrated lab validation plan
 
-**Prepared:** 2026-12-19 · **Status:** planning / Phase 1 discovery procedure prepared, not executed. This is an integration of existing lab references, not a new lab, new platform or completed assessment. Catalogue remains 95 reference IDs and 12 workstreams.
+**Prepared:** 2026-12-19 · **Status:** planning / Phase 1 scoped discovery steps 1–7 observed; subsequent inspection and implementation gates remain pending. This is an integration of existing lab references, not a new lab, new platform or completed assessment. Catalogue remains 95 reference IDs and 12 workstreams.
 
 ## Purpose and ownership
 
