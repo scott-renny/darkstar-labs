@@ -5,10 +5,11 @@
 | Linux workstation, encryption, SSH, KVM | Operational; scoped tests; Dec 19 SSH recovery after Tailscale restart and full reboot passed | MAIN-01 |
 | Floci local learning lab: four-cloud storage lifecycle and remote access | Validated locally | MAIN-01 / DARKSTAR-CLOUDS |
 | AWS live learning projects | Historical completed scoped projects | DARKSTAR-CLOUDS |
-| Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; planned service-by-service migration and recovery verification | Atlas / HOST-01 |
+| Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; Dec 19 ext4 recovery, Docker/Hestia restoration and ~213 GiB capacity reclaimed; planned service-by-service migration and independent recovery verification | Atlas / HOST-01 |
 | Recovery | Historical COC restores; current DRP open | GRC |
-| Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
+| Network segmentation and remote access | Interim Tailscale; Atlas wired primary and Wi-Fi link-loss fallback/timed restoration verified Dec 19; segmentation and future changes planned | DARKSTAR-NET |
 | Wazuh and observability | Scoped LT-01 and MAIN-01 private-overlay telemetry and FIM verified; broader coverage unassessed | LT-01 / MAIN-01 / Atlas (interim) / GRC |
+| Suricata passive network IDS | Atlas Ethernet capture restored and enabled Dec 19; scoped packet capture/connectivity only; reduced coverage on Wi-Fi fallback | [Atlas evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wired-network-and-storage-recovery-2026-12-19.md) |
 | NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
 | DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |

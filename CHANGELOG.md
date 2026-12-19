@@ -36,3 +36,8 @@
 
 - Linked the private GRC recovery design direction and conditional Atlas hardware reuse following accepted service-role retirement.
 - Added an integrated synthetic recovery pilot under existing GRC-04–08 and related reference IDs; no new lab or operational deployment.
+
+## 2026-12-19 — Atlas scoped acceptance
+
+- Linked wired networking, controlled filesystem recovery, restored legacy services and passive IDS evidence to the capability register. No new lab deployment or formal assurance claimed.
+- Recorded owner direction to retire and modernize legacy COC dashboards while preserving historical records.
