@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** ready for owner-controlled execution, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Step 1 observed and reviewed (scoped); Step 2 SSH policy inspection prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -14,7 +14,7 @@ Record current observed platform, hardware trust, health, listeners, firewall st
 
 ## Step 1 — Initial status capture
 
-On the authorized **LT-01** PowerShell terminal, use the existing alias if not already connected: `ssh darkstar-main-01`. Verify the destination before running the following single block on **MAIN-01**, in Bash. Wait for operator/reviewer assessment after this block; no subsequent procedure is authorized by this page.
+On the authorized **LT-01** PowerShell terminal, use the existing alias if not already connected: `ssh darkstar-main-01`. Verify the destination before running the following single block on **MAIN-01**, in Bash. Wait for operator/reviewer assessment after this block before selecting the next procedure.
 
 ```bash
 echo "=== SYSTEM BASELINE ==="
@@ -68,16 +68,16 @@ Complete the actual/result columns only after the real command output is reviewe
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-01 host/OS/kernel | Intended host; OS and kernel identifiable; compare against recorded scope | Pending | Planned |
-| P1-02 uptime and root space | Recorded uptime and available filesystem capacity; review unexpected pressure or changes | Pending | Planned |
-| P1-03 Secure Boot | State reported and consistent with approved baseline; unknown is not a pass | Pending | Planned |
-| P1-04 failed units | No unexplained failures, or identify and record deviations | Pending | Planned |
-| P1-05 core service state | Compare active and enabled state individually against the approved service baseline; intentionally static/indirect unit states require context | Pending | Planned |
-| P1-06 SSH syntax | Validation succeeds; effective policy and denial tests still separate | Pending | Planned |
-| P1-07 UFW and listeners | Status/policies and listener inventory recorded; expected/restricted bindings checked privately; not proof of complete network filtering | Pending | Planned |
-| P1-08 container engine/workloads | Actual engine version, container health where defined, published bindings and recognized workloads captured; running does not prove application health | Pending | Planned |
-| P1-09 audit status | Status returned; review enabled state, backlog, failure mode and lost counters; rules and central delivery still separate | Pending | Planned |
-| P1-10 AppArmor | Enabled state reported; profile coverage/enforcement still separate | Pending | Planned |
+| P1-01 host/OS/kernel | Intended host; OS and kernel identifiable; compare against recorded scope | Intended workstation; recorded Linux Mint release and kernel matched | Observed (scoped) |
+| P1-02 uptime and root space | Recorded uptime and available filesystem capacity; review unexpected pressure or changes | Uptime and root capacity recorded; no immediate storage pressure observed | Observed (scoped) |
+| P1-03 Secure Boot | State reported and consistent with approved baseline; unknown is not a pass | Enabled | Observed (scoped) |
+| P1-04 failed units | No unexplained failures, or identify and record deviations | Zero failed units | Observed (scoped) |
+| P1-05 core service state | Compare active and enabled state individually against the approved service baseline; intentionally static/indirect unit states require context | Six core services active and enabled | Observed (scoped) |
+| P1-06 SSH syntax | Validation succeeds; effective policy and denial tests still separate | Syntax passed | Observed (scoped) |
+| P1-07 UFW and listeners | Status/policies and listener inventory recorded; expected/restricted bindings checked privately; not proof of complete network filtering | Policy and listener inventory captured; effective filtering review pending | Observed (scoped) |
+| P1-08 container engine/workloads | Actual engine version, container health where defined, published bindings and recognized workloads captured; running does not prove application health | Engine version recorded; five containers running, four provider health checks healthy; bindings consistent with recorded scope | Observed (scoped) |
+| P1-09 audit status | Status returned; review enabled state, backlog, failure mode and lost counters; rules and central delivery still separate | Enabled; zero lost events and zero backlog at observation | Observed (scoped) |
+| P1-10 AppArmor | Enabled state reported; profile coverage/enforcement still separate | Enabled; profile review pending | Observed (scoped) |
 
 **Acceptance for this initial observation:** the intended host was identified, each required check produced usable evidence or a documented blocker, the existing authorized session remained available, anomalies were classified for follow-up, the output was protected, and no configuration change occurred. A specific control can fail without invalidating the observation itself. There are intentionally no active negative-path tests during Step 1; those tests are separately gated in Phase 2 and later work packages. Do not treat missing or incomplete output as compliant.
 
@@ -88,3 +88,39 @@ Record observation time (include time zone), authorized scope, commands/results,
 Map this one result to relevant catalogue references and existing private GRC evidence/assessment records; do not create new formal evidence or control closure solely on procedure preparation. There is no test fixture to clean up and no reconfiguration to roll back. Normal sudo/audit logs must not be deleted.
 
 The next reviewed steps will be selected from: effective SSH/access and rule-set review; targeted package/security version and trust review; audit rules/log collection inspection; current posture assessment; recovery readiness. Each is read-only initially, with scoped output redaction and separate approvals before changes. No formal benchmark, penetration test, EDR, antivirus, IDS, credential change, lab completion or recovery acceptance is implied by this status capture.
+
+## December 19 — Step 1 observed result
+
+Owner-provided terminal transcript, observed workstation clock 15:11:45 (UTC offset not captured). All ten observation rows returned usable output. Existing session remained available; no configuration change was requested. The prior scoped engineering baseline was consistent with these observations. Acceptance is for the status capture only, not blanket compliance, delivery of new manager alerts, a lab completion, or a full posture assessment. Operational discussion and further risk review remain in the private GRC evidence record. The next review is authorized to remain read-only; no service changes, negative access probes or reboot.
+
+## Step 2 — Read-only SSH effective policy (prepared)
+
+**Existing references:** DS-02, DS-09, NET-06, NET-04, GRC-01/03. Stay in the original authorized SSH session on MAIN-01. Inspect the service launch information and selected effective daemon directives using the current connection context, without connecting again or editing files. `sshd -T -C` evaluates configuration and applicable conditional settings; it is not proof of live enforcement or the effective running daemon if service arguments differ. The numeric remote address is passed for the host context; if hostname-based matching or DNS resolution matters, inspect that condition separately. See [OpenSSH daemon manual](https://man.openbsd.org/sshd.8) and [configuration manual](https://man.openbsd.org/sshd_config.5). Redact private user/group names, peer addresses, paths or destinations consistently before sharing beyond the approved operational boundary; preserve directive names, yes/no values, loopback distinctions and port numbers. No keys, key file contents or full daemon config are requested.
+
+```bash
+echo "=== SSH SERVICE AND SOCKET CONFIGURATION ==="
+systemctl show ssh.service -p FragmentPath -p DropInPaths -p ExecStart
+systemctl show ssh.socket -p LoadState -p ActiveState -p UnitFileState
+
+echo "=== SSH POLICY FOR CURRENT CONNECTION ==="
+if [ -n "${SSH_CONNECTION:-}" ]; then
+    read -r client_addr client_port server_addr server_port <<< "$SSH_CONNECTION"
+    if policy=$(sudo /usr/sbin/sshd -T -C "user=$(id -un),addr=$client_addr,host=$client_addr,laddr=$server_addr,lport=$server_port"); then
+        printf '%s\n' "$policy" | grep -Ei '^(port|listenaddress|addressfamily|usedns|permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|authenticationmethods|permitemptypasswords|allowusers|allowgroups|denyusers|denygroups|authorizedkeysfile|authorizedkeyscommand|allowtcpforwarding|permitopen|permitlisten|gatewayports|allowagentforwarding|allowstreamlocalforwarding|x11forwarding|disableforwarding|permittty|maxauthtries|maxsessions|logingracetime|loglevel|clientaliveinterval|clientalivecountmax) '
+    fi
+else
+    echo "STOP: current SSH connection context unavailable."
+fi
+
+echo "=== CONDITIONAL SSH CONFIGURATION ==="
+sudo grep -HiE '^[[:space:]]*(Match|Include)[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null || true
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-11 service/socket provenance | Launch arguments, fragment/drop-in and socket state reported; compare to recorded startup design, no change | Pending | Planned |
+| P1-12 authentication policy | Selected effective auth, root, user/group restrictions, session and logging values available for current source context | Pending | Planned |
+| P1-13 forwarding policy | Local/remote forwarding and permit restrictions evaluated against required workloads | Pending | Planned |
+| P1-14 conditional settings | Active Match/Include scope identified (additional paths if present need separate review); context limitations noted | Pending | Planned |
+
+**Acceptance:** capture the selected policy and service information, note mismatches/unknowns and preserve the existing connection. Do not equate configured policy with successful or denied access tests. Stop after output and await review. If a command is missing or exits unexpectedly, report it instead of installing, restarting or modifying anything. One sequential pass, no new load or active network probing. No test fixtures or configuration changes to clean up or roll back.
