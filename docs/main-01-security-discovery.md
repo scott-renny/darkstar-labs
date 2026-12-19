@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–3 observed and reviewed (scoped); Step 4 native hook and overlay/workload scope inspection prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–4 observed and reviewed (scoped); Step 5 audit and agent discovery prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -174,7 +174,7 @@ sudo ip6tables-save
 
 The owner returned the complete IPv4/IPv6 compatibility rules, native table inventory, interface/forwarding status and untruncated SSH launch metadata. The approved session remained available. The inventory confirms layered host-managed and workload-managed filtering. The observed rule design supports intended scoped bindings, but full native hook precedence, overlay access grants, workload routing and denied-path tests are separate. A private provisional rule matrix and review limitations are recorded under the existing GRC evidence reference. No rules, routes, forwarding or service configuration changed.
 
-## Step 4 — Native hook, bridge and overlay scope (prepared)
+## Step 4 — Native hook, bridge and overlay scope (observed)
 
 **Existing references:** NET-04, NET-06, INF-04, DS-02, DS-09, GRC-01/03. Review only base-chain hook metadata from nftables, expected bridge mode/IPv6 and trusted-interface options from Docker, a filtered Tailscale node summary and existing Serve/Funnel status. See [nftables JSON schema](https://manpages.ubuntu.com/manpages/noble/man5/libnftables-json.5.html), [Docker network inspection](https://docs.docker.com/reference/cli/docker/network/inspect/), [port publication](https://docs.docker.com/engine/network/port-publishing/), [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve), [Funnel](https://tailscale.com/docs/reference/tailscale-cli/funnel) and [access controls](https://tailscale.com/docs/features/access-control). The JSON pipelines deliberately emit only selected fields, not full rules or peer/device identifiers. Missing Docker option values mean not explicitly shown by this inspection, not independently verified global daemon defaults. Missing reported primary routes does not prove no routes are advertised or pending. Node status does not prove ACL/grant policy; review current policy through the authorized admin console separately, without saving changes. If Serve/Funnel shows configured paths or hostnames, redact them before sharing. Do not install utilities or change configuration on unexpected errors.
 
@@ -218,9 +218,71 @@ tailscale funnel status
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-19 native base hooks | Inventory family, table, hook, priority and policy; identify unaccounted chain layers | Pending | Planned |
-| P1-20 bridge scope | Record each bridge driver, internal/IPv6 status and selected explicit options; identify direct routing questions | Pending | Planned |
-| P1-21 overlay role | Record filtered local state, reported route/exit-node scope; admin policy review and negative path tests remain separate | Pending | Planned |
-| P1-22 shared endpoint status | Inspect whether local Serve/Funnel reports any configured exposure; no actual external access testing | Pending | Planned |
+| P1-19 native base hooks | Inventory family, table, hook, priority and policy; identify unaccounted chain layers | 19 base hooks reported, consistent with compatibility table families and expected priority stages; no additional base chain observed | Observed (scoped) |
+| P1-20 bridge scope | Record each bridge driver, internal/IPv6 status and selected explicit options; identify direct routing questions | Two bridge networks reported with IPv6 disabled; both non-internal, no explicit selected options returned; daemon defaults and active path tests separate | Observed (scoped) |
+| P1-21 overlay role | Record filtered local state, reported route/exit-node scope; admin policy review and negative path tests remain separate | Node running and online; no exit role or primary subnet route reported; admin policy and pending advertisement state separate | Observed (scoped) |
+| P1-22 shared endpoint status | Inspect whether local Serve/Funnel reports any configured exposure; no actual external access testing | Serve/Funnel status both reported no serve configuration; no active external probing | Observed (scoped) |
 
 **Acceptance:** observation outputs captured or blockers recorded, compare to approved workload roles, preserve active authorized connection. No traffic probes, changes, restarts, service publication or fixtures. One bounded sequential status pass; stop for review. Changes to admin policy, daemon/firewall settings or forwarding require separate approvals and tested rollback.
+
+## December 19 — Step 4 observed result
+
+Owner-provided terminal output from the existing session returned native hook metadata, two bridge network summaries, running local overlay state and local sharing status. Native base-chain families, hooks and priorities are consistent with the compatibility rule inventory; the filter defaults remain consistent across both IP families. No extra base hook is shown in this snapshot. Two bridge networks report IPv6 disabled and are not internal networks; no explicit gateway mode/trusted-interface values were returned. Local overlay status did not report an exit role or primary subnet routes; Serve/Funnel reported no serve configuration. This does not establish daemon-wide routing settings, pending route advertisements, peer authorization or negative reachability. No changes. Authorized admin-console policy review and applicable positive/negative checks remain separately gated before any remote-access modification; no changes to Tailscale or migration to NetBird planned in this exercise. Continue with independent read-only endpoint telemetry discovery.
+
+## Step 5 — Auditd and Wazuh discovery (prepared)
+
+**Existing references:** DS-08, DS-09, SOC-01, SOC-06, INF-07, GRC-01/03. Record installed package versions, effective kernel audit status and loaded rules, persistent rule file inventory/active lines, selected auditd retention and disk failure settings, audit log metadata, Wazuh process status and whether the expected audit log path appears in selected local/received configuration files. See [Ubuntu auditctl](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html), [auditd.conf](https://manpages.ubuntu.com/manpages/noble/en/man5/auditd.conf.5.html), [Wazuh 4.14 audit configuration](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html) and [centralized configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html). Literal matches are configuration clues, not proof that the logcollector actually ingests audit records. A missing literal is not definitive evidence against all possible collection methods; compare manager configuration and validate benign events in a separate approved stage. Do not dump agent environment, enrollment keys, full XML, merged configuration or raw audit log. Redact sensitive paths/user names in rules before sharing, retain syscall/permission/key distinctions. If a file is absent or a command errors, record it and stop for review rather than making adjustments. No audit rules, retention changes, restarts, deletion or tests authorized.
+
+```bash
+echo "=== INSTALLED AUDIT AND MONITORING PACKAGES ==="
+dpkg-query -W -f='${Package}\t${Version}\n' auditd wazuh-agent
+
+echo "=== EFFECTIVE KERNEL AUDIT STATUS ==="
+sudo auditctl -s
+
+echo "=== CURRENTLY LOADED AUDIT RULES ==="
+sudo auditctl -l
+
+echo "=== PERSISTENT AUDIT RULE FILES ==="
+sudo find /etc/audit/rules.d -maxdepth 1 -type f -name '*.rules' -printf '%f\n'
+
+echo "=== PERSISTENT AUDIT RULE CONTENT (ACTIVE LINES) ==="
+sudo find /etc/audit/rules.d -maxdepth 1 -type f -name '*.rules' \
+    -exec grep -HnE '^[[:space:]]*[^[:space:]#]' {} +
+
+echo "=== AUDIT LOG RETENTION AND FAILURE SETTINGS ==="
+sudo grep -Ei '^[[:space:]]*(write_logs|log_file|log_group|log_format|flush|freq|max_log_file|num_logs|max_log_file_action|space_left|space_left_action|admin_space_left|admin_space_left_action|disk_full_action|disk_error_action)[[:space:]]*=' /etc/audit/auditd.conf
+
+echo "=== AUDIT LOG FILE METADATA ==="
+sudo stat -c 'permissions=%a owner=%U:%G bytes=%s' /var/log/audit/audit.log
+
+echo "=== WAZUH AGENT PROCESS STATUS ==="
+sudo /var/ossec/bin/wazuh-control status
+
+echo "=== AUDIT LOG COLLECTION CONFIGURATION CHECK ==="
+for file in /var/ossec/etc/ossec.conf /var/ossec/etc/shared/agent.conf /var/ossec/etc/shared/merged.mg; do
+    if sudo test -f "$file"; then
+        if sudo grep -qF '/var/log/audit/audit.log' "$file"; then
+            printf '%s: audit log path reference found\n' "$file"
+        else
+            rc=$?
+            if [ "$rc" -eq 1 ]; then
+                printf '%s: no literal audit log path found\n' "$file"
+            else
+                printf '%s: inspection failed (exit %s)\n' "$file" "$rc"
+            fi
+        fi
+    else
+        printf '%s: file not present\n' "$file"
+    fi
+done
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-23 audit package and kernel state | Installed versions and current status, lost/backlog, mutable state captured; no config write | Pending | Planned |
+| P1-24 audit rule inventory | Current loaded rules and active persistent rule lines/files compared | Pending | Planned |
+| P1-25 audit log handling | Selected retention and failure actions, log permission/owner/size reviewed; unknowns recorded | Pending | Planned |
+| P1-26 Wazuh collection clues | Process health and literal path-reference status in inspected configuration only; separate manager and delivery validation | Pending | Planned |
+
+**Acceptance:** obtain usable read-only observations or documented blockers; compare current versus prior state and record gaps privately. No audit or Wazuh config changes, active alert tests, load, or service restart. One bounded sequential pass, stop for review. No test fixtures/rollback needed; ordinary authentication log events may be generated.
