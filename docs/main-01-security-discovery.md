@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Step 1 observed and reviewed (scoped); Step 2 SSH policy inspection prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1 and 2 observed and reviewed (scoped); Step 3 firewall inventory prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -93,7 +93,7 @@ The next reviewed steps will be selected from: effective SSH/access and rule-set
 
 Owner-provided terminal transcript, observed workstation clock 15:11:45 (UTC offset not captured). All ten observation rows returned usable output. Existing session remained available; no configuration change was requested. The prior scoped engineering baseline was consistent with these observations. Acceptance is for the status capture only, not blanket compliance, delivery of new manager alerts, a lab completion, or a full posture assessment. Operational discussion and further risk review remain in the private GRC evidence record. The next review is authorized to remain read-only; no service changes, negative access probes or reboot.
 
-## Step 2 — Read-only SSH effective policy (prepared)
+## Step 2 — Read-only SSH effective policy (observed)
 
 **Existing references:** DS-02, DS-09, NET-06, NET-04, GRC-01/03. Stay in the original authorized SSH session on MAIN-01. Inspect the service launch information and selected effective daemon directives using the current connection context, without connecting again or editing files. `sshd -T -C` evaluates configuration and applicable conditional settings; it is not proof of live enforcement or the effective running daemon if service arguments differ. The numeric remote address is passed for the host context; if hostname-based matching or DNS resolution matters, inspect that condition separately. See [OpenSSH daemon manual](https://man.openbsd.org/sshd.8) and [configuration manual](https://man.openbsd.org/sshd_config.5). Redact private user/group names, peer addresses, paths or destinations consistently before sharing beyond the approved operational boundary; preserve directive names, yes/no values, loopback distinctions and port numbers. No keys, key file contents or full daemon config are requested.
 
@@ -118,9 +118,54 @@ sudo grep -HiE '^[[:space:]]*(Match|Include)[[:space:]]' /etc/ssh/sshd_config /e
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-11 service/socket provenance | Launch arguments, fragment/drop-in and socket state reported; compare to recorded startup design, no change | Pending | Planned |
-| P1-12 authentication policy | Selected effective auth, root, user/group restrictions, session and logging values available for current source context | Pending | Planned |
-| P1-13 forwarding policy | Local/remote forwarding and permit restrictions evaluated against required workloads | Pending | Planned |
-| P1-14 conditional settings | Active Match/Include scope identified (additional paths if present need separate review); context limitations noted | Pending | Planned |
+| P1-11 service/socket provenance | Launch arguments, fragment/drop-in and socket state reported; compare to recorded startup design, no change | Service and drop-in information observed, socket masked/inactive; long launch/drop-in fields truncated, supplement needed | Observed (scoped) |
+| P1-12 authentication policy | Selected effective auth, root, user/group restrictions, session and logging values available for current source context | Selected effective policy consistent with intended key-only restricted administrative access; runtime tests separate | Observed (scoped) |
+| P1-13 forwarding policy | Local/remote forwarding and permit restrictions evaluated against required workloads | Selected local-forwarding policy consistent with approved workload scope; no new tunnel or denial test | Observed (scoped) |
+| P1-14 conditional settings | Active Match/Include scope identified (additional paths if present need separate review); context limitations noted | Main Include observed; no Match line returned from inspected paths; nested include/error review not exhaustive | Observed (scoped) |
 
 **Acceptance:** capture the selected policy and service information, note mismatches/unknowns and preserve the existing connection. Do not equate configured policy with successful or denied access tests. Stop after output and await review. If a command is missing or exits unexpectedly, report it instead of installing, restarting or modifying anything. One sequential pass, no new load or active network probing. No test fixtures or configuration changes to clean up or roll back.
+
+## December 19 — Step 2 observed result
+
+Owner-provided terminal output confirms the intended restricted administrative policy for the inspected connection context and scoped local forwarding. The original session was preserved; no reconfiguration or new network probes were performed. Service startup and socket state were observed, but long service fields were truncated. Supplement those fields in Step 3. No conclusion about unrelated connection contexts, authorized-key file inventory, live denial tests, idle-session requirements or all active firewall layers is made. See the private operational evidence for specific review conclusions; no keys, exact addresses or raw policy output are committed.
+
+## Step 3 — Effective firewall backend and rule inventory (prepared)
+
+**Existing references:** NET-04, NET-06, DS-02, DS-09, INF-04, GRC-01/03. Remain in the approved existing SSH session on MAIN-01. Obtain untruncated SSH startup details from Step 2, firewall backend versions, interface names/states, forwarding settings, nftables table inventory, and IPv4/IPv6 iptables rule dumps from all currently available tables. The save commands without a filename write to stdout; omitting a table selector avoids loading otherwise absent table modules solely to inspect them. See [iptables-save manual](https://manpages.ubuntu.com/manpages/noble/en/man8/iptables-save.8.html), [Docker firewall and filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) and [Tailscale netfilter modes](https://tailscale.com/docs/reference/netfilter-modes). This captures existing configuration, not proof of reachability or end-to-end security. Any native nftables rules not represented in iptables output need subsequent scoped inspection before rule-matrix decisions. Do not use restore, flush, policy, forwarding write or service actions.
+
+```bash
+echo "=== SSH STARTUP DETAILS (UNTRUNCATED) ==="
+systemctl --no-pager --full show ssh.service -p ExecStart -p DropInPaths -p EnvironmentFiles
+
+echo "=== FIREWALL BACKENDS ==="
+iptables --version
+ip6tables --version
+if command -v nft >/dev/null; then
+    nft --version
+    echo "=== NFTABLES TABLE INVENTORY ==="
+    sudo nft list tables
+else
+    echo "nft command unavailable"
+fi
+
+echo "=== NETWORK INTERFACES (NAMES AND STATE ONLY) ==="
+ip -br link | awk '{print $1, $2}'
+
+echo "=== FORWARDING STATUS ==="
+sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding
+
+echo "=== IPV4 IPTABLES RULES (ALL CURRENT TABLES) ==="
+sudo iptables-save
+
+echo "=== IPV6 IPTABLES RULES (ALL CURRENT TABLES) ==="
+sudo ip6tables-save
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-15 startup detail | Untruncated fragment startup arguments and drop-in list, identify any remaining override questions | Pending | Planned |
+| P1-16 firewall backends | Record active compatibility frontend versions and available native table inventory; unknowns documented | Pending | Planned |
+| P1-17 interfaces and forwarding | Interface names/states and IPv4/IPv6 global forwarding values; assess role requirements, no write | Pending | Planned |
+| P1-18 firewall rules | Ordered IPv4 and IPv6 available tables, base policies and user/managed chains; identify additional native tables to review | Pending | Planned |
+
+**Acceptance:** obtain usable rule inventory or documented blockers and keep SSH available. Compare UFW, overlay, Docker and libvirt chain order before recommending changes. No configurations written, no probes, no restart, no fixtures to clean up. One sequential observation pass; stop if a command hangs or permission fails. Retain output privately and redact private address ranges consistently, preserving interface names, rule order/action, masks, ports and loopback versus wildcard distinctions; do not publish raw firewall data or sensitive gaps. Stop for review before subsequent commands.
