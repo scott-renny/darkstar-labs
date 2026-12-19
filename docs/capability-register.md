@@ -16,6 +16,8 @@
 | USB diagnostics and DFIR | Existing toolkits; scoped acceptance | USB-01 / USB-02 |
 | Windows endpoint tooling | Dec 18 scoped maintenance and development validation recorded; formal control and recovery acceptance open | LT-01 |
 | Automation orchestration | Kestra Core OSS selected on planned Debian 13 AUTO-01; private AUTO-01 repo foundation established; hardware not acquired, no deployment | AUTO-01 / [assessment](automation-platform.md) |
+| Engineering toolkit / policy as code | Terraform, Ansible, PowerShell and Conftest functional checks completed; no lab or production enforcement claimed | [MAIN-01 owning evidence](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19) |
+| Local AI inference | Ollama/Qwen3 4B synthetic GPU test passed; cloud sign-in linked but HTTP 402 blocked inference | MAIN-01 |
 | AI-assisted SOC and BISHOP | Future SOC reporting; BISHOP in development; planned centralized SOC on HOST-01; exact AI SOC product and resources undecided | [integration plan](ai-assisted-soc.md) |
 | Fabrication | Planned | MAKER-01 |
 
