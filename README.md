@@ -24,8 +24,8 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 
 ## Engineering evidence and project navigation
 
-- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering and maintenance; December 18 scoped software, development, core endpoint protection, repository audit and end-to-end Wazuh monitoring validation passed; formal assurance, off-site validation, MAIN-01 access and recovery open.
-- [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation, scoped commissioning and local cloud lab.
+- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering and maintenance; December 18 scoped software, development, core endpoint protection, repository audit and end-to-end Wazuh monitoring validation passed; MAIN-01 authorized SSH revalidated December 19; formal assurance, off-site validation and recovery open.
+- [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation and local cloud lab; December 19 SSH resilience and Wazuh telemetry validated within scope. Full reboot, hardening and recovery open.
 - [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds): live AWS engineering projects and Floci local lab work and learning.
 - [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
 - [DARKSTAR-USB-01](https://github.com/scott-renny/darkstar-usb-01): IT diagnostics and recovery toolkit; scoped acceptance.

@@ -2,13 +2,13 @@
 
 | Capability | State | Authoritative destination |
 |---|---|---|
-| Linux workstation, encryption, SSH, KVM | Operational; scoped tests | MAIN-01 |
+| Linux workstation, encryption, SSH, KVM | Operational; scoped tests; Dec 19 SSH recovery after Tailscale restart; full reboot pending | MAIN-01 |
 | Floci local learning lab: four-cloud storage lifecycle and remote access | Validated locally | MAIN-01 / DARKSTAR-CLOUDS |
 | AWS live learning projects | Historical completed scoped projects | DARKSTAR-CLOUDS |
 | Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; planned service-by-service migration and recovery verification | Atlas / HOST-01 |
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; future changes planned | DARKSTAR-NET |
-| Wazuh and observability | Scoped LT-01 agent migration, private overlay delivery and FIM verified; broader coverage unassessed | LT-01 / Security operations / GRC |
+| Wazuh and observability | Scoped LT-01 and MAIN-01 private-overlay telemetry and FIM verified; broader coverage unassessed | LT-01 / MAIN-01 / Atlas (interim) / GRC |
 | NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
 | DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
