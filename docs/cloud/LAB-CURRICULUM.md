@@ -64,3 +64,7 @@ Sequence groups the existing CLD modules by prerequisites; module IDs remain unc
 ## Workstream consolidation
 
 Follow the [DARKSTAR-LABS engineering workstreams](../engineering-workstreams.md). The 18 modules and six capstones are reference and integration targets, not independent mandatory deployments. Cover all applicable providers; combine overlapping exercises and reuse verified evidence. The earlier horizontal sequence is a learning guide, not a rigid gate for unrelated work. Repeat provider-specific implementation when differences or learning objectives warrant it; document any omitted or unsupported coverage explicitly.
+
+## December 19 workstation tooling checkpoint
+
+[MAIN-01 commissioning](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19): Terraform 1.17.3, Ansible core 2.21.7 and Conftest 0.71.1 available; local Ansible ping and synthetic Conftest allow/deny tests passed. These are prerequisites for IaC, DevSecOps and governance work, not provider-specific lab acceptance. No IaC apply or live-cloud spend was authorized or performed. Existing module outcomes are unchanged.
