@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–4 observed and reviewed (scoped); Step 5 audit and agent discovery prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–5 observed and reviewed (scoped); Step 6 platform and patch readiness discovery prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -229,7 +229,7 @@ tailscale funnel status
 
 Owner-provided terminal output from the existing session returned native hook metadata, two bridge network summaries, running local overlay state and local sharing status. Native base-chain families, hooks and priorities are consistent with the compatibility rule inventory; the filter defaults remain consistent across both IP families. No extra base hook is shown in this snapshot. Two bridge networks report IPv6 disabled and are not internal networks; no explicit gateway mode/trusted-interface values were returned. Local overlay status did not report an exit role or primary subnet routes; Serve/Funnel reported no serve configuration. This does not establish daemon-wide routing settings, pending route advertisements, peer authorization or negative reachability. No changes. Authorized admin-console policy review and applicable positive/negative checks remain separately gated before any remote-access modification; no changes to Tailscale or migration to NetBird planned in this exercise. Continue with independent read-only endpoint telemetry discovery.
 
-## Step 5 — Auditd and Wazuh discovery (prepared)
+## Step 5 — Auditd and Wazuh discovery (observed)
 
 **Existing references:** DS-08, DS-09, SOC-01, SOC-06, INF-07, GRC-01/03. Record installed package versions, effective kernel audit status and loaded rules, persistent rule file inventory/active lines, selected auditd retention and disk failure settings, audit log metadata, Wazuh process status and whether the expected audit log path appears in selected local/received configuration files. See [Ubuntu auditctl](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html), [auditd.conf](https://manpages.ubuntu.com/manpages/noble/en/man5/auditd.conf.5.html), [Wazuh 4.14 audit configuration](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html) and [centralized configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html). Literal matches are configuration clues, not proof that the logcollector actually ingests audit records. A missing literal is not definitive evidence against all possible collection methods; compare manager configuration and validate benign events in a separate approved stage. Do not dump agent environment, enrollment keys, full XML, merged configuration or raw audit log. Redact sensitive paths/user names in rules before sharing, retain syscall/permission/key distinctions. If a file is absent or a command errors, record it and stop for review rather than making adjustments. No audit rules, retention changes, restarts, deletion or tests authorized.
 
@@ -280,9 +280,71 @@ done
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-23 audit package and kernel state | Installed versions and current status, lost/backlog, mutable state captured; no config write | Pending | Planned |
-| P1-24 audit rule inventory | Current loaded rules and active persistent rule lines/files compared | Pending | Planned |
-| P1-25 audit log handling | Selected retention and failure actions, log permission/owner/size reviewed; unknowns recorded | Pending | Planned |
-| P1-26 Wazuh collection clues | Process health and literal path-reference status in inspected configuration only; separate manager and delivery validation | Pending | Planned |
+| P1-23 audit package and kernel state | Installed versions and current status, lost/backlog, mutable state captured; no config write | Package versions and kernel status captured, zero current reported lost/backlog; no immutable mode asserted | Observed (scoped) |
+| P1-24 audit rule inventory | Current loaded rules and active persistent rule lines/files compared | Loaded rule state and persistent control directives reviewed; coverage limitations recorded privately | Observed (scoped) |
+| P1-25 audit log handling | Selected retention and failure actions, log permission/owner/size reviewed; unknowns recorded | Selected retention, failure handling and restricted file metadata recorded; tuning dependent on measured event volume | Observed (scoped) |
+| P1-26 Wazuh collection clues | Process health and literal path-reference status in inspected configuration only; separate manager and delivery validation | Five agent components running; inspected local/received configuration clues evaluated privately; manager ingestion test still separate | Observed (scoped) |
 
 **Acceptance:** obtain usable read-only observations or documented blockers; compare current versus prior state and record gaps privately. No audit or Wazuh config changes, active alert tests, load, or service restart. One bounded sequential pass, stop for review. No test fixtures/rollback needed; ordinary authentication log events may be generated.
+
+## December 19 — Step 5 observed result
+
+The owner returned installed version information, kernel audit state, loaded/persistent rule inventory, retention and failure settings, log metadata and five running Wazuh component statuses. This confirms the prior recorded deployment scope and evidence of a monitoring configuration gap; details are retained privately in EVD-0021/FND-014. An active audit daemon is not proof of targeted syscall/file/process coverage; a running agent is not proof of audit-event ingestion. No changes were made or tests generated. Prioritize risk-based audit rule design, bounded retention and safe log collection with version-matched Wazuh validation in the implementation work packages. Neither immutable mode nor automatic failure shutdown is assumed appropriate before recovery and workload review.
+
+## Step 6 — Platform confinement, package and clock readiness (prepared)
+
+**Existing references:** DS-02, DS-09, INF-01/07, AUTO-09, GRC-01/03. Remain on the authorized MAIN-01 SSH session. Summarize AppArmor loaded policy and process counts (not individual profile names), query selected package records and executable presence, inspect dpkg audit, holds and available upgrades using the existing local cached package index, check package timer state, clock synchronization and reboot marker. See [AppArmor status manual](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) and [APT manual](https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html). An absent binary on current PATH or package record does not prove software was never installed through another method. Profile count does not prove individual workload confinement. Cached upgrade list is not a fresh vulnerability assessment. Timer listing is scheduling evidence, not proof of successful updates; reboot marker only one indicator. No update/refresh, upgrade, install, package hold change, profile enforcement or restart authorized. Do not paste private package URLs or profile/process names; only status summaries are needed.
+
+```bash
+echo "=== APPARMOR PROFILE AND PROCESS SUMMARY ==="
+sudo aa-status | grep -Ei '^(apparmor module|[[:space:]]*[0-9]+ (profiles|processes))'
+
+echo "=== SECURITY PACKAGE INVENTORY (DPKG) ==="
+for pkg in apparmor apparmor-utils unattended-upgrades clamav clamav-daemon clamav-freshclam suricata osquery falco; do
+    if record=$(dpkg-query -W -f='${db:Status-Abbrev}\t${binary:Package}\t${Version}\n' "$pkg" 2>/dev/null); then
+        printf '%s\n' "$record"
+    else
+        printf '%s: no matching dpkg record\n' "$pkg"
+    fi
+done
+
+echo "=== OPTIONAL SECURITY TOOLS ON CURRENT PATH ==="
+for tool in clamscan clamd clamonacc freshclam suricata osqueryi falco yara yr tetra; do
+    if command -v "$tool" >/dev/null; then
+        printf '%s: available on PATH\n' "$tool"
+    else
+        printf '%s: not found on PATH\n' "$tool"
+    fi
+done
+
+echo "=== PACKAGE DATABASE AUDIT ==="
+sudo dpkg --audit
+
+echo "=== PACKAGE HOLDS ==="
+apt-mark showhold
+
+echo "=== UPGRADABLE PACKAGES (LOCAL CACHE ONLY) ==="
+apt list --upgradable
+
+echo "=== APT TIMER STATUS ==="
+systemctl --no-pager list-timers --all apt-daily.timer apt-daily-upgrade.timer
+
+echo "=== TIME SYNCHRONIZATION ==="
+timedatectl show -p NTP -p NTPSynchronized -p Timezone
+
+echo "=== REBOOT REQUIREMENT ==="
+if [ -f /var/run/reboot-required ]; then
+    echo "Reboot-required marker present"
+else
+    echo "No reboot-required marker present"
+fi
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-27 AppArmor profile/process counts | Capture policy and process summary; identify need for scoped workload profile review | Pending | Planned |
+| P1-28 security package/tool inventory | Record installed status/version and current PATH clues; assess overlap before selection | Pending | Planned |
+| P1-29 package readiness | dpkg audit, deliberate holds, cached upgrade list and timer state observed; no patch changes | Pending | Planned |
+| P1-30 clock/reboot readiness | Clock synchronization and reboot marker captured; no reboot authorized | Pending | Planned |
+
+**Acceptance:** observations or documented blockers, no system change, no interruption to authorized SSH or production workloads. Stop for review before further commands. Manager-side status, independent recovery readiness, formal benchmark and trust/source review are separate follow-up items. No fixtures or rollback needed.
