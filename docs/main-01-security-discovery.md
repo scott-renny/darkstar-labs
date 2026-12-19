@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–5 observed and reviewed (scoped); Step 6 platform and patch readiness discovery prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–6 observed and reviewed (scoped); Step 7 manager-side discovery prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -291,7 +291,7 @@ done
 
 The owner returned installed version information, kernel audit state, loaded/persistent rule inventory, retention and failure settings, log metadata and five running Wazuh component statuses. This confirms the prior recorded deployment scope and evidence of a monitoring configuration gap; details are retained privately in EVD-0021/FND-014. An active audit daemon is not proof of targeted syscall/file/process coverage; a running agent is not proof of audit-event ingestion. No changes were made or tests generated. Prioritize risk-based audit rule design, bounded retention and safe log collection with version-matched Wazuh validation in the implementation work packages. Neither immutable mode nor automatic failure shutdown is assumed appropriate before recovery and workload review.
 
-## Step 6 — Platform confinement, package and clock readiness (prepared)
+## Step 6 — Platform confinement, package and clock readiness (observed)
 
 **Existing references:** DS-02, DS-09, INF-01/07, AUTO-09, GRC-01/03. Remain on the authorized MAIN-01 SSH session. Summarize AppArmor loaded policy and process counts (not individual profile names), query selected package records and executable presence, inspect dpkg audit, holds and available upgrades using the existing local cached package index, check package timer state, clock synchronization and reboot marker. See [AppArmor status manual](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) and [APT manual](https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html). An absent binary on current PATH or package record does not prove software was never installed through another method. Profile count does not prove individual workload confinement. Cached upgrade list is not a fresh vulnerability assessment. Timer listing is scheduling evidence, not proof of successful updates; reboot marker only one indicator. No update/refresh, upgrade, install, package hold change, profile enforcement or restart authorized. Do not paste private package URLs or profile/process names; only status summaries are needed.
 
@@ -342,9 +342,49 @@ fi
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-27 AppArmor profile/process counts | Capture policy and process summary; identify need for scoped workload profile review | Pending | Planned |
-| P1-28 security package/tool inventory | Record installed status/version and current PATH clues; assess overlap before selection | Pending | Planned |
-| P1-29 package readiness | dpkg audit, deliberate holds, cached upgrade list and timer state observed; no patch changes | Pending | Planned |
-| P1-30 clock/reboot readiness | Clock synchronization and reboot marker captured; no reboot authorized | Pending | Planned |
+| P1-27 AppArmor profile/process counts | Capture policy and process summary; identify need for scoped workload profile review | Module loaded; mixed profile and process modes, scoped workload review needed | Observed (scoped) |
+| P1-28 security package/tool inventory | Record installed status/version and current PATH clues; assess overlap before selection | Selected package and PATH evidence captured; assess gaps and duplication before changes | Observed (scoped) |
+| P1-29 package readiness | dpkg audit, deliberate holds, cached upgrade list and timer state observed; no patch changes | No dpkg audit output; deliberate agent hold retained; cached list empty and timer scheduling observed | Observed (scoped) |
+| P1-30 clock/reboot readiness | Clock synchronization and reboot marker captured; no reboot authorized | NTP enabled/synchronized; no reboot marker | Observed (scoped) |
 
 **Acceptance:** observations or documented blockers, no system change, no interruption to authorized SSH or production workloads. Stop for review before further commands. Manager-side status, independent recovery readiness, formal benchmark and trust/source review are separate follow-up items. No fixtures or rollback needed.
+
+**Step 6 result:** Scoped observations captured. No package, profile, clock or update-policy changes. Linux Mint-specific update mechanism and actual update history require verification; no blanket AppArmor enforcement, unhold or additional endpoint stack authorized. Detailed inventory is retained privately.
+
+## Step 7 — Central monitoring and group policy readiness (prepared)
+
+**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. On LT-01, keep the existing MAIN-01 SSH session open and use a separate PowerShell window to run `ssh atlas-v1`. Confirm the prompt is Atlas v1 (legacy hostname coc-srv-01). This is a local manager read-only observation, not a manager change or event-generation test. Compare installed central versions and active status, status of manager processes, existing MAIN-01 agent identity/status, group membership and shared-file sync. Agent 005 is the previously recorded identity; stop and review if identity does not match. See the version-specific [agent_control](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html) and [agent_groups](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-groups.html) references (in 4.14 lowercase -s shows groups, uppercase -S shows shared-file sync). Do not paste keys, private addresses, unrelated agents, raw event records or shared configuration contents; use only status output. No restarts, scans, group edits, agent enrollment or active response.
+
+```bash
+if [ "$(hostname -s)" = "coc-srv-01" ]; then
+    echo "=== ATLAS V1 WAZUH PACKAGE VERSIONS ==="
+    dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager wazuh-indexer wazuh-dashboard
+
+    echo "=== CENTRAL SERVICE STATUS ==="
+    for service in wazuh-manager wazuh-indexer wazuh-dashboard; do
+        printf '%-20s %s\n' "$service" "$(systemctl is-active "$service")"
+    done
+
+    echo "=== WAZUH MANAGER PROCESSES ==="
+    sudo /var/ossec/bin/wazuh-control status
+
+    echo "=== MAIN-01 AGENT STATUS (005) ==="
+    sudo /var/ossec/bin/agent_control -i 005 | grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Name|Status|Operating system|Client version|Version|Last keep alive|Last keepalive|Syscheck last started|Syscheck last ended|Rootcheck last started|Rootcheck last ended):'
+
+    echo "=== MAIN-01 GROUP MEMBERSHIP ==="
+    sudo /var/ossec/bin/agent_groups -s -i 005
+
+    echo "=== MAIN-01 GROUP SYNCHRONIZATION ==="
+    sudo /var/ossec/bin/agent_groups -S -i 005
+else
+    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+fi
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-31 central components | Installed versions and service/process health recorded | Pending | Planned |
+| P1-32 workstation agent | Prior agent identity confirmed and manager-reported connection/version captured | Pending | Planned |
+| P1-33 centrally managed policy | Group membership and synchronization status captured; exact applicable policy review separate | Pending | Planned |
+
+**Acceptance:** scoped status captured or blocker recorded, no policy change/no interruption. Connected and synchronized does not prove receipt of all events; explicit benign-event delivery and workload safety tests remain subsequent acceptance gates. Stop for review before any further action.
