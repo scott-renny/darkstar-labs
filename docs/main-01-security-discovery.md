@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1 and 2 observed and reviewed (scoped); Step 3 firewall inventory prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–3 observed and reviewed (scoped); Step 4 native hook and overlay/workload scope inspection prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -129,7 +129,7 @@ sudo grep -HiE '^[[:space:]]*(Match|Include)[[:space:]]' /etc/ssh/sshd_config /e
 
 Owner-provided terminal output confirms the intended restricted administrative policy for the inspected connection context and scoped local forwarding. The original session was preserved; no reconfiguration or new network probes were performed. Service startup and socket state were observed, but long service fields were truncated. Supplement those fields in Step 3. No conclusion about unrelated connection contexts, authorized-key file inventory, live denial tests, idle-session requirements or all active firewall layers is made. See the private operational evidence for specific review conclusions; no keys, exact addresses or raw policy output are committed.
 
-## Step 3 — Effective firewall backend and rule inventory (prepared)
+## Step 3 — Effective firewall backend and rule inventory (observed)
 
 **Existing references:** NET-04, NET-06, DS-02, DS-09, INF-04, GRC-01/03. Remain in the approved existing SSH session on MAIN-01. Obtain untruncated SSH startup details from Step 2, firewall backend versions, interface names/states, forwarding settings, nftables table inventory, and IPv4/IPv6 iptables rule dumps from all currently available tables. The save commands without a filename write to stdout; omitting a table selector avoids loading otherwise absent table modules solely to inspect them. See [iptables-save manual](https://manpages.ubuntu.com/manpages/noble/en/man8/iptables-save.8.html), [Docker firewall and filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) and [Tailscale netfilter modes](https://tailscale.com/docs/reference/netfilter-modes). This captures existing configuration, not proof of reachability or end-to-end security. Any native nftables rules not represented in iptables output need subsequent scoped inspection before rule-matrix decisions. Do not use restore, flush, policy, forwarding write or service actions.
 
@@ -163,9 +163,64 @@ sudo ip6tables-save
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-15 startup detail | Untruncated fragment startup arguments and drop-in list, identify any remaining override questions | Pending | Planned |
-| P1-16 firewall backends | Record active compatibility frontend versions and available native table inventory; unknowns documented | Pending | Planned |
-| P1-17 interfaces and forwarding | Interface names/states and IPv4/IPv6 global forwarding values; assess role requirements, no write | Pending | Planned |
-| P1-18 firewall rules | Ordered IPv4 and IPv6 available tables, base policies and user/managed chains; identify additional native tables to review | Pending | Planned |
+| P1-15 startup detail | Untruncated fragment startup arguments and drop-in list, identify any remaining override questions | Complete service metadata and named startup drop-ins returned; environment file identified, inspection of override contents remains separate | Observed (scoped) |
+| P1-16 firewall backends | Record active compatibility frontend versions and available native table inventory; unknowns documented | IPv4/IPv6 frontends use nftables compatibility; native table inventory captured | Observed (scoped) |
+| P1-17 interfaces and forwarding | Interface names/states and IPv4/IPv6 global forwarding values; assess role requirements, no write | Interface states and global forwarding values captured and reviewed against workload roles | Observed (scoped) |
+| P1-18 firewall rules | Ordered IPv4 and IPv6 available tables, base policies and user/managed chains; identify additional native tables to review | IPv4 and IPv6 current table dumps reviewed; chain layering and managed rules recorded privately; active reachability and native hook verification still separate | Observed (scoped) |
 
 **Acceptance:** obtain usable rule inventory or documented blockers and keep SSH available. Compare UFW, overlay, Docker and libvirt chain order before recommending changes. No configurations written, no probes, no restart, no fixtures to clean up. One sequential observation pass; stop if a command hangs or permission fails. Retain output privately and redact private address ranges consistently, preserving interface names, rule order/action, masks, ports and loopback versus wildcard distinctions; do not publish raw firewall data or sensitive gaps. Stop for review before subsequent commands.
+
+## December 19 — Step 3 observed result
+
+The owner returned the complete IPv4/IPv6 compatibility rules, native table inventory, interface/forwarding status and untruncated SSH launch metadata. The approved session remained available. The inventory confirms layered host-managed and workload-managed filtering. The observed rule design supports intended scoped bindings, but full native hook precedence, overlay access grants, workload routing and denied-path tests are separate. A private provisional rule matrix and review limitations are recorded under the existing GRC evidence reference. No rules, routes, forwarding or service configuration changed.
+
+## Step 4 — Native hook, bridge and overlay scope (prepared)
+
+**Existing references:** NET-04, NET-06, INF-04, DS-02, DS-09, GRC-01/03. Review only base-chain hook metadata from nftables, expected bridge mode/IPv6 and trusted-interface options from Docker, a filtered Tailscale node summary and existing Serve/Funnel status. See [nftables JSON schema](https://manpages.ubuntu.com/manpages/noble/man5/libnftables-json.5.html), [Docker network inspection](https://docs.docker.com/reference/cli/docker/network/inspect/), [port publication](https://docs.docker.com/engine/network/port-publishing/), [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve), [Funnel](https://tailscale.com/docs/reference/tailscale-cli/funnel) and [access controls](https://tailscale.com/docs/features/access-control). The JSON pipelines deliberately emit only selected fields, not full rules or peer/device identifiers. Missing Docker option values mean not explicitly shown by this inspection, not independently verified global daemon defaults. Missing reported primary routes does not prove no routes are advertised or pending. Node status does not prove ACL/grant policy; review current policy through the authorized admin console separately, without saving changes. If Serve/Funnel shows configured paths or hostnames, redact them before sharing. Do not install utilities or change configuration on unexpected errors.
+
+```bash
+echo "=== NFTABLES BASE CHAINS AND HOOK PRIORITIES ==="
+sudo nft -j list ruleset | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+for item in data["nftables"]:
+    chain = item.get("chain", {})
+    if "hook" in chain:
+        print("{} {} {} hook={} priority={} policy={}".format(
+            chain.get("family"), chain.get("table"), chain.get("name"),
+            chain.get("hook"), chain.get("prio"), chain.get("policy")))
+'
+
+echo "=== DOCKER BRIDGE NETWORK SCOPE ==="
+while IFS= read -r network; do
+    [ -n "$network" ] || continue
+    sudo docker network inspect --format '{{.Name}} driver={{.Driver}} internal={{.Internal}} ipv6={{.EnableIPv6}} gateway4={{index .Options "com.docker.network.bridge.gateway_mode_ipv4"}} gateway6={{index .Options "com.docker.network.bridge.gateway_mode_ipv6"}} trusted_interfaces={{index .Options "com.docker.network.bridge.trusted_host_interfaces"}}' "$network"
+done < <(sudo docker network ls --filter driver=bridge --format '{{.Name}}')
+
+echo "=== TAILSCALE NODE SUMMARY ==="
+tailscale status --json | python3 -c '
+import json, sys
+s = json.load(sys.stdin)
+node = s.get("Self") or {}
+print("Backend state:", s.get("BackendState", "not reported"))
+print("Node online:", node.get("Online", "not reported"))
+print("Available as exit node:", node.get("ExitNodeOption", "not reported"))
+print("Primary subnet routes reported:", len(node.get("PrimaryRoutes") or []))
+print("Selected exit-node status present:", bool(s.get("ExitNodeStatus")))
+'
+
+echo "=== TAILSCALE SERVE STATUS ==="
+tailscale serve status
+
+echo "=== TAILSCALE FUNNEL STATUS ==="
+tailscale funnel status
+```
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-19 native base hooks | Inventory family, table, hook, priority and policy; identify unaccounted chain layers | Pending | Planned |
+| P1-20 bridge scope | Record each bridge driver, internal/IPv6 status and selected explicit options; identify direct routing questions | Pending | Planned |
+| P1-21 overlay role | Record filtered local state, reported route/exit-node scope; admin policy review and negative path tests remain separate | Pending | Planned |
+| P1-22 shared endpoint status | Inspect whether local Serve/Funnel reports any configured exposure; no actual external access testing | Pending | Planned |
+
+**Acceptance:** observation outputs captured or blockers recorded, compare to approved workload roles, preserve active authorized connection. No traffic probes, changes, restarts, service publication or fixtures. One bounded sequential status pass; stop for review. Changes to admin policy, daemon/firewall settings or forwarding require separate approvals and tested rollback.
