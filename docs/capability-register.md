@@ -2,7 +2,7 @@
 
 | Capability | State | Authoritative destination |
 |---|---|---|
-| Linux workstation, encryption, SSH, KVM | Operational; scoped tests; Dec 19 SSH recovery after Tailscale restart; full reboot pending | MAIN-01 |
+| Linux workstation, encryption, SSH, KVM | Operational; scoped tests; Dec 19 SSH recovery after Tailscale restart and full reboot passed | MAIN-01 |
 | Floci local learning lab: four-cloud storage lifecycle and remote access | Validated locally | MAIN-01 / DARKSTAR-CLOUDS |
 | AWS live learning projects | Historical completed scoped projects | DARKSTAR-CLOUDS |
 | Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; planned service-by-service migration and recovery verification | Atlas / HOST-01 |
