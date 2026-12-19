@@ -72,3 +72,7 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 ## Disaster recovery design baseline
 
 A requirements-driven recovery design has been documented privately in DARKSTAR-GRC. Local independent protection precedes service migration; Atlas hardware reuse for a future recovery role is planned only after accepted HOST-01 cutover and legacy-role retirement. [Synthetic recovery pilot](docs/recovery-pilot.md) maps existing exercises to testable acceptance. No storage purchase, deployment, recovery measurement or lab completion is claimed.
+
+## MAIN-01 security hardening (December 19)
+
+The [integrated MAIN-01 security validation plan](docs/main-01-hardening-labs.md) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [Phase 1 read-only discovery procedure](docs/main-01-security-discovery.md) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.

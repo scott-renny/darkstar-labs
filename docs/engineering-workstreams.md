@@ -64,3 +64,7 @@ See [21 resident automation sub-labs](resident-automation-labs.md). Daedalus and
 ## December 19 engineering toolkit checkpoint
 
 Reuse the [MAIN-01 engineering commissioning record](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19): Terraform, Ansible, PowerShell and attested Conftest are available for planned exercises; local Ollama Qwen3 4B inference works on the current GPU. Cloud sign-in linked, test returned HTTP 402; no live cloud spend or external SOC telemetry approved. Conftest's synthetic allow/deny test is prerequisite evidence for future policy-as-code, DevSecOps and continuous-compliance exercises, not completion of an existing lab. Link to owning implementation records rather than copying procedures or introducing duplicate tools; no new lab IDs or changes to completion counts.
+
+## MAIN-01 security hardening integration (December 19)
+
+Use the [integrated MAIN-01 security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.

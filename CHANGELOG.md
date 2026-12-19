@@ -41,3 +41,7 @@
 
 - Linked wired networking, controlled filesystem recovery, restored legacy services and passive IDS evidence to the capability register. No new lab deployment or formal assurance claimed.
 - Recorded owner direction to retire and modernize legacy COC dashboards while preserving historical records.
+
+## 2026-12-19 — MAIN-01 hardening laboratory support
+
+- Prepared the integrated security validation plan and a gated, read-only Phase 1 discovery runbook for existing overlapping reference exercises. Added links from the catalogue, redesigns and workstreams. No runtime activity, new lab IDs, change to 95 reference labs/12 workstreams or formal assurance.

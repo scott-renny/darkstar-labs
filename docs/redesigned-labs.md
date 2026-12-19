@@ -33,3 +33,7 @@ Source: [COC endpoint engineering](https://github.com/scott-renny/cyber-operatio
 ## DS-01 progress — 2026-12-13
 
 Approved; paused for repository work. TrustKey T110 USB detection and installed libfido2 library verified. Functional FIDO2 communication, enrollment and recovery testing remain open. No authentication changes made. Resume with diagnostic utilities and normal-user token enumeration. Historical workstation-associated key strategy: [ADR-009](https://github.com/scott-renny/cyber-operations-center-engineering-program/blob/main/docs/decisions/ADR-009-workstation-associated-hardware-security-keys.md).
+
+## MAIN-01 security hardening integration (December 19)
+
+Use the [integrated MAIN-01 security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
