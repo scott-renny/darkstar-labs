@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–7 observed and reviewed (scoped); Step 8 shared policy scope and response review prepared, not executed.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–8 observed and reviewed (scoped); Step 9 change-specific recovery readiness inspection prepared, not executed.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -391,7 +391,7 @@ fi
 
 **Step 7 result:** Atlas v1 confirmed version alignment, central service health, intended enrolled agent active and shared configuration synchronized. Optional manager processes not running are not by themselves faults; feature applicability must be assessed separately. No new audit events, end-to-end delivery, active response or service changes tested. Retain detailed group/agent metadata privately.
 
-## Step 8 — Shared policy scope and automatic response review (prepared)
+## Step 8 — Shared policy scope and automatic response review (observed)
 
 **Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. Stay in the separate authorized Atlas v1 SSH session; leave MAIN-01 session open. The observed MAIN-01 agent is assigned to the default group. Determine potential group-wide change scope from the member count without printing other agent identities. Inspect the existing shared agent.conf and manager ossec.conf read-only; parse XML fragments (ignoring commented-out elements) and report only counts of selectors/localfile/active-response blocks, exact audit log source/format matches and bounded response fields. See [4.14 shared configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html) and [4.14 active response](https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/active-response.html). Parsed file summaries do not establish effective active settings, selector matching, duplicate wildcard coverage, runtime response risk or event delivery; a parsing failure or absent count is a review blocker, not absence of controls. No raw config, credential, unrelated agent name or log output. No group edits, restarts, enrollment, scans, events or automated response. Never enable audit collection by changing a shared default policy for unrelated endpoints; favor a narrowly scoped local workstation change or dedicated policy if justified and approved.
 
@@ -449,8 +449,69 @@ fi
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
-| P1-34 shared group scope | Count group members without identifying unrelated agents; limit future change blast radius | Pending | Planned |
-| P1-35 shared audit collection | Record configured exact audit localfile and format counts plus selector presence; confirm inspection limitations | Pending | Planned |
-| P1-36 automatic response | Summarize configured manager response and shared blocks before benign-event tests; no invocation | Pending | Planned |
+| P1-34 shared group scope | Count group members without identifying unrelated agents; limit future change blast radius | Multiple agents share the default group; do not change it for a workstation-specific requirement | Observed (scoped) |
+| P1-35 shared audit collection | Record configured exact audit localfile and format counts plus selector presence; confirm inspection limitations | No exact audit source or localfile entries in inspected shared group file | Observed (scoped) |
+| P1-36 automatic response | Summarize configured manager response and shared blocks before benign-event tests; no invocation | No active-response sections in inspected shared and manager files; runtime validation separate | Observed (scoped) |
 
 **Acceptance:** scoped outputs or documented blockers; no system changes. Stop for review. Workstation-local rollback/recovery preconditions and owner approval are required before the first actual security configuration change.
+
+**Step 8 result:** Confirmed more than one endpoint shares the existing group. The inspected shared configuration has no localfile entries and neither inspected file has active-response sections. This supports a narrow workstation-local collection change rather than group-wide modification, subject to current effective local configuration, safe test, recovery and owner approval. No host settings were changed; configured-file inspection does not guarantee absence of other response mechanisms or alternate collection sources.
+
+## Step 9 — Workstation change-specific rollback and recovery readiness (prepared)
+
+**Existing references:** DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. Return to the existing MAIN-01 session on LT-01; leave Atlas v1 available separately. Do not run the block on Atlas. Inspect current core service health, disk/inode headroom, metadata of candidate audit and agent config files, auditd stop/reload properties and kernel audit state, SSH syntax and existing Wazuh logcollector configuration validation, and selected backup-tool package records. The logcollector `-t` is a configuration test per [Wazuh 4.14 daemon documentation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html); capture only exit status and review errors locally. Auditctl `-s` reports status without loading rules; see [Ubuntu Noble auditctl manual](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html). No files copied, snapshots mounted/created, policies loaded, services restarted or backup tools installed; normal sudo/log activity may occur. Package presence does not establish an actual recoverable backup, and current filesystem capacity is not retention assurance.
+
+```bash
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    echo "=== WORKSTATION HEALTH ==="
+    systemctl --failed --no-pager
+    for service in ssh tailscaled auditd wazuh-agent docker ollama; do
+        printf '%-20s %s\n' "$service" "$(systemctl is-active "$service")"
+    done
+
+    echo "=== DISK AND INODE HEADROOM ==="
+    df -h --output=target,size,used,avail,pcent / /var/log/audit /var/ossec
+    df --output=target,itotal,iused,iavail,ipcent / /var/log/audit /var/ossec
+
+    echo "=== PRE-CHANGE CONFIGURATION METADATA ==="
+    sudo stat -c '%n type=%F permissions=%a owner=%U:%G bytes=%s' \
+        /etc/audit/auditd.conf /etc/audit/rules.d \
+        /etc/audit/rules.d/audit.rules /etc/audit/audit.rules \
+        /var/ossec/etc/ossec.conf
+
+    echo "=== AUDIT SERVICE RECOVERY PROPERTIES ==="
+    systemctl show auditd.service -p ActiveState -p RefuseManualStop -p CanReload
+    sudo auditctl -s
+
+    echo "=== BASELINE CONFIGURATION VALIDATION ==="
+    if sudo /usr/sbin/sshd -t; then
+        echo "SSH configuration syntax: PASS"
+    else
+        echo "SSH configuration syntax: FAIL"
+    fi
+    if sudo /var/ossec/bin/wazuh-logcollector -t >/dev/null 2>&1; then
+        echo "Wazuh logcollector configuration test: PASS"
+    else
+        printf 'Wazuh logcollector configuration test: FAILED (exit %s); review locally\n' "$?"
+    fi
+
+    echo "=== RECOVERY TOOL PACKAGE INVENTORY ==="
+    for pkg in timeshift restic; do
+        dpkg-query -W -f='${db:Status-Abbrev}\t${binary:Package}\t${Version}\n' "$pkg" 2>/dev/null ||
+            printf '%s: no matching dpkg record\n' "$pkg"
+    done
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+**Owner confirmation required separately:** (1) Can the owner physically reach the workstation console with an authorized login if SSH becomes unavailable? (2) Is an offline/recovery unlock path available to the owner (yes/no/unknown; never disclose credentials, passphrases or recovery keys)? (3) Is an independent backup and verified restore actually available, or still deferred under the DRP? Record yes/no/unknown, not secret values. Do not treat local rollback copies or a detected backup package as independent recovery.
+
+| Observation | Expected / review criterion | Actual | Result |
+|---|---|---|---|
+| P1-37 change baseline | Intended core services, disk and inode headroom captured; no workload disruption | Pending | Planned |
+| P1-38 rollback inputs | Existing config metadata, audit runtime state and reload/stop properties captured; missing files flagged | Pending | Planned |
+| P1-39 syntax readiness | SSH syntax and existing logcollector configuration checks succeed or blockers recorded | Pending | Planned |
+| P1-40 recovery readiness | Tool inventory and owner-confirmed console/unlock/independent restore status recorded without secrets | Pending | Planned |
+
+**Acceptance:** Read-only baseline information captured or blocker recorded, no changes. This is NOT a completed rollback or DR test. Before any approved live change, specify narrow scope, root-only before-state copy, demonstrate scratch restore with integrity/metadata checks, document precise reversal and stop conditions; rehearse disruptive changes in isolation. Keep remote access controls, SSH, firewall, network, encryption, kernel boot, reboot and high-impact changes gated by physical and independent recovery prerequisites. Low-risk local audit/log collection work may only proceed after change-specific rollback is tested and owner explicitly approves scope and residual recovery limitations. Independent backup/restore acceptance stays separate under the private DRP.
