@@ -1,6 +1,6 @@
 # MAIN-01 — initial risk-based Linux audit baseline
 
-**Prepared:** 2026-12-19 · **Status:** runtime trial passed (scoped); persistence prepared, pending operator approval. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
+**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); operational event receipt, retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
 
 ## Initial rule selection
 
@@ -155,14 +155,14 @@ fi
 | AB-01 baseline | Existing persistent before-state intact, no loaded rules, all 13 targets present, 26 candidate rules | Confirmed all preconditions; candidate 26 lines | Passed (scoped) |
 | AB-02 runtime | Explicit LOAD, 26 rules accepted and mapped key listed; no persistent modification | Operator approved; all 26 b64/b32 rules listed, exact target/key reviewed | Passed (scoped) |
 | AB-03 health | Enabled mutable audit, lost=0, backlog measured, six services active | enabled 1, lost/backlog 0, six active services; log +32,449 bytes during trial | Passed (scoped) |
-| AB-04 persistence | Separate approval after scoped trial, verify current rule identity and original config, compile one new component with augenrules (without --load), validate merged output | Pending | Planned |
+| AB-04 persistence | Separate approval after scoped trial, verify current rule identity and original config, compile one new component with augenrules (without --load), validate merged output | Approved; component and generated comparison passed, active list unchanged | Passed (scoped) |
 | AB-05 operational follow-up | Measure audit size/loss/backlog and manager receipt of legitimate change, verify startup persistence only with approved reboot/recovery, tuning and retention | Pending | Planned |
 
 Runtime trial is deliberately separate from persistence: [augenrules](https://manpages.ubuntu.com/manpages/noble/man8/augenrules.8.html) merges components; --load loads the rules and the existing baseline has -D. Avoid globally clearing/reloading just to persist a validated runtime ruleset. Subsequent step will use the exact reviewed candidate and generate the persistent rule file without loading again; verify both. Retention/thresholds and other controls remain unaccepted. No high-impact changes or reboot pending independent recovery.
 
 Synthetic preflight: Bash syntax and empty rollback-list handling passed in the separate assistant workspace. Actual audit rule acceptance, path types and resource impact are not verified until MAIN-01 runs the trial.
 
-## AB-04 — persist exact validated policy (prepared)
+## AB-04 — persist exact validated policy (passed, scoped)
 
 AB-01–03 passed: operator LOAD, 26 expected file/directory rules (both b64 and b32) loaded and reviewed; mutable enabled=1, lost/backlog=0, backlog limit 8192; all six core services active, no restart. Audit log bytes 699114 to 731563 (+32449 during short trial including rule additions; not steady-state rate or long-term capacity evidence). Candidate path recorded privately. Persistent rules still unchanged. **This step writes one new component and regenerates the combined rules file but does not load it.** Use the [Noble augenrules 3.1.2 manual](https://manpages.ubuntu.com/manpages/noble/man8/augenrules.8.html): ordinary augenrules merges components; --check compares; --load performs kernel load, deliberately omitted. Baseline includes -D and existing control directives; do not remove or globally reload them. Require exact recorded candidate root-only regular mode 0600, compare current kernel list normalized solely for observed auditctl -S all and -F key spelling, all 26 rules match in order. Verify original auditd, source and generated files identical to saved baseline, only one old component, target absent. Typed PERSIST. Atomically create new /etc/audit/rules.d/50-darkstar-security.rules with root:root 0600 and no overwrite, verify candidate content. Run augenrules alone, compare sorted active generated lines to original generated directives plus exact candidate; verify --check and unchanged runtime list, lost=0, service health and descriptive auditd startup properties. Start-up property does not prove a boot test. No edits to auditd.conf, access controls, package install, global reset, runtime reload, immutable mode or reboot. Automatic best-effort rollback on failure removes only exact new component and restores saved generated file atomically if no concurrent component changes; leaves already validated runtime rules in place. If interruption/rollback failure, stop and inspect files/runtime, remove only matching new component, restore verified original combined file (not auditctl -R or augenrules --load), then compare runtime list and system services; no independent backup claim. No raw logs, bounded operation, stop on loss, unexpected state or workload impact. Use exact private path from trial, not latest-file heuristic.
 
@@ -308,8 +308,112 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| AB-04A exact baseline and runtime | Validated candidate matches current list and original persistent config, owner types PERSIST | Pending | Planned |
-| AB-04B saved policy | New component root:root 0600, exact bytes, generated active lines equal baseline plus all 26 rules, check no changes | Pending | Planned |
-| AB-04C post-change | Runtime list unchanged, mutable audit lost=0, six services active, startup properties recorded; no reload/restart | Pending | Planned |
+| AB-04A exact baseline and runtime | Validated candidate matches current list and original persistent config, owner types PERSIST | Exact comparison passed; owner approved PERSIST | Passed (scoped) |
+| AB-04B saved policy | New component root:root 0600, exact bytes, generated active lines equal baseline plus all 26 rules, check no changes | Correct owner/mode; exact comparison passed; augenrules --check: No change | Passed (scoped) |
+| AB-04C post-change | Runtime list unchanged, mutable audit lost=0, six services active, startup properties recorded; no reload/restart | 26 unchanged, enabled=1, lost/backlog=0, six services active, auditd enabled and ExecStartPost configured to run augenrules --load (ignore_errors=yes); no reboot | Passed (scoped) |
 
 Verify follow-up normal policy-write event receipt, measured retention/volume and boot persistence only under separate approval/recovery prerequisites. Completed local/manager fixture does not prove all new target events or formal control acceptance.
+
+## AB-05 — operational policy-change receipt and volume observation (prepared)
+
+Use actual authorized AB-04 file-change events rather than introducing an additional synthetic write on the workstation. Read only audit health, rotation and failure thresholds, filesystem headroom, numeric current/rotated log file sizes, and at most a bounded tail of the current and first rotated logs. Group by audit timestamp/serial and require a successful SYSCALL with the mapped key and an exact resolved PATH for either persistence file in the change-time window. Print only counts, selected event identities and target paths; do not export raw records. A no-match is not proof that no event occurred (rotation, encoding, time window, event grouping or delayed collection). Use one confirmed local event for separate manager correlation; no new agent or manager changes. Log sizes and sampled timestamp span are observations, not a measured steady-state rate, guaranteed days of retention or rotation stress test. No reboot, new test event, rule changes or service restarts.
+
+```bash
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    echo "=== AUDIT HEALTH AND RETENTION SETTINGS ==="
+    date -Is
+    sudo auditctl -s | grep -E '^(enabled|lost|backlog|backlog_limit) '
+    sudo grep -Ei '^[[:space:]]*(max_log_file|num_logs|max_log_file_action|space_left_action|admin_space_left_action|disk_full_action|disk_error_action)[[:space:]]*=' /etc/audit/auditd.conf
+    df -h /var/log/audit
+
+    echo "=== POLICY-CHANGE EVENTS AND LOG VOLUME (READ ONLY) ==="
+    sudo python3 - <<'PY'
+from pathlib import Path
+from collections import defaultdict
+from datetime import datetime, timezone
+import os, re
+
+targets = ["/etc/audit/rules.d/50-darkstar-security.rules",
+           "/etc/audit/audit.rules"]
+start = min(Path(p).stat().st_mtime for p in targets) - 120
+logs = Path("/var/log/audit")
+limit = 8 * 1024 * 1024
+events = defaultdict(lambda: {"keyed": False, "success": False, "paths": [], "cwd": ""})
+stamps = []
+files = sorted(p for p in logs.iterdir()
+               if re.fullmatch(r"audit\.log(?:\.\d+)?", p.name)
+               and p.is_file() and not p.is_symlink())
+print("Audit log files:", len(files))
+print("Total existing log bytes:", sum(p.stat().st_size for p in files))
+
+def value(line, field):
+    m = re.search(r'(?<!\S)' + field + r'=(?:"([^"]*)"|([^\s]+))', line)
+    return (m.group(1) if m.group(1) is not None else m.group(2)) if m else ""
+
+def path_value(line, field):
+    v = value(line, field)
+    if v and len(v) % 2 == 0 and re.fullmatch(r"[0-9A-Fa-f]+", v):
+        try:
+            return bytes.fromhex(v).decode()
+        except (ValueError, UnicodeError):
+            pass
+    return v
+
+for p in (logs / "audit.log.1", logs / "audit.log"):
+    if p not in files:
+        continue
+    with p.open("rb") as stream:
+        size = os.fstat(stream.fileno()).st_size
+        offset = max(0, size - limit)
+        stream.seek(offset)
+        if offset:
+            stream.readline()
+        for raw in stream:
+            line = raw.decode("utf-8", "replace").split("\x1d", 1)[0]
+            stamp = re.search(r"audit\((\d+\.\d+):(\d+)\)", line)
+            if not stamp:
+                continue
+            epoch = float(stamp.group(1))
+            stamps.append(epoch)
+            if epoch < start:
+                continue
+            event = events[stamp.groups()]
+            typ = value(line, "type")
+            if typ == "SYSCALL":
+                event["keyed"] = value(line, "key") == "audit-wazuh-w"
+                event["success"] = value(line, "success") == "yes"
+            elif typ == "PATH":
+                event["paths"].append(path_value(line, "name"))
+            elif typ == "CWD":
+                event["cwd"] = path_value(line, "cwd")
+    print(f"{p.name}: bytes={size} bounded_tail={bool(offset)}")
+
+if stamps:
+    print("Sampled earliest UTC:", datetime.fromtimestamp(min(stamps), timezone.utc).isoformat())
+    print("Sampled latest UTC:", datetime.fromtimestamp(max(stamps), timezone.utc).isoformat())
+
+for target in targets:
+    matches = []
+    for (epoch, serial), event in events.items():
+        paths = {os.path.normpath(os.path.join(event["cwd"], p))
+                 for p in event["paths"] if p and p != "(null)"}
+        if event["keyed"] and event["success"] and target in paths:
+            matches.append((epoch, serial))
+    matches.sort(key=lambda x: float(x[0]), reverse=True)
+    print(f"Target: {target} | successful keyed events={len(matches)}")
+    for epoch, serial in matches[:3]:
+        print(f"  epoch={epoch} serial={serial} key=audit-wazuh-w")
+print("No writes or test events generated. No steady-state retention claim.")
+PY
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| AB-05A local actual policy event | One or more successful keyed events referencing the authorized persistence files | Pending | Planned |
+| AB-05B central receipt | Exact same event from intended agent correlated to manager alert | Pending | Planned |
+| AB-05C volume snapshot | Kernel health, configured thresholds, log count/bytes and sampled span recorded without changing retention | Pending | Planned |
+
+References: [Ubuntu Noble auditd.conf(5)](https://manpages.ubuntu.com/manpages/noble/man5/auditd.conf.5.html), [Wazuh 4.14 Linux system call monitoring](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html). Retention adequacy and approved boot validation remain open.
