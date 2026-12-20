@@ -1,6 +1,6 @@
 # MAIN-01 — ClamAV endpoint protection and Wazuh integration
 
-**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; runtime activation prepared; scanner not active. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; runtime activation blocked by additional unreviewed systemd drop-ins; protective masks restored, diagnostic prepared; scanner not active. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
 
 ## Decision and boundaries
 
@@ -86,7 +86,7 @@ fi
 | Stage | Expected acceptance | Status |
 |---|---|---|
 | CV-01 compatibility | Intended packages from trusted supported signed distribution sources; no unrelated removals/upgrades, adequate resource headroom; intended log route established and no existing listener conflict | Package candidates/simulation, resource and footprint checks passed (scoped); local journald/audit entries present, syslog route gap identified; signature/route acceptance pending |
-| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging, CV-02B masked installation and CV-02C restricted settings/initial DB verification passed; CV-02D runtime activation prepared |
+| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging, CV-02B masked installation and CV-02C restricted settings/initial DB verification passed; CV-02D runtime activation blocked before startup; both masks restored; diagnostic prepared |
 | CV-03 local scanner | Up-to-date signature DB metadata/health, ClamD readiness, benign clean control returns clean and designated harmless EICAR fixture returns detected; no deletion/quarantine actions; fixture removed; bounded scan only; process/memory/service health observed | Planned |
 | CV-04 central detection | Existing syslog route verified; standard decoder/rule and exact positive fixture/path/agent/time received as manager alert; negative control reviewed, no automatic response, no default-group edits; if source missing, design one narrowly scoped collection change with fresh validated backup | Planned |
 | CV-05 operational coverage | Determine update freshness, log rotation, scoped on-demand scanning and resource/false-positive implications, later evaluate narrow notification-only on-access under a separate approved change | Planned |
@@ -592,7 +592,7 @@ fi
 
 **CV-02C actual outcome:** Owner CONFIGURE; protected before-state and exact candidate saved, clamconf inspection passed; LocalSocketMode 660, LogSyslog true, new dedicated systemd SocketMode=0660 drop-in. Three masks active as settings and scanner units inactive, no sockets/scanner process; seven core services active. FreshClam active, main.cvd (v63, 3,287,027 signatures), daily.cvd (v28216, 355,844 signatures; 2026-12-19 06:27 UTC build), bytecode.cvd (v339, 80 signatures); each sigtool verification OK and updater log confirmed matching downloaded versions. Main/bytecode older build dates are distinct databases, not evidence of failed daily updates. FreshClam log warned that ClamD notification RELOAD command is disabled; downloads succeeded and scanner remained masked. EVD-0030. Actual future reload, effective startup socket permissions, loaded scanner DB and local/manager detection remain unverified. No daemon reload or activation yet.
 
-## CV-02D — restricted daemon/socket runtime readiness (prepared)
+## CV-02D — restricted daemon/socket runtime readiness (initial attempt blocked before start)
 
 Retain on-access mask, no scanning or automatic response. Keep administrative RELOAD protocol disabled rather than broaden socket privileges in response to FreshClam notification warning. Verify effective ClamD positive SelfCheck interval no more than 3600 seconds; periodic database checks handle update discovery when direct NotifyClamd is not used (upstream freshclam.conf(5), clamd.conf(5)). Leave FreshClam unchanged for now, observe future real signature/engine reload separately; no redundant manual FreshClam. Daily build age gate ≤48 hours at activation (initial engineering threshold, not compliance requirement), expected verified main/daily/bytecode CVDs and ≥6 GiB available host RAM (trial guard for scanner and concurrent workloads). If normal signature rotation changes expected file form, stop for new verification. Exact protected candidate/drop-in, updater and agent config still match, three masks and no process/listeners, core/updater health, restrictive group membership checked. Owner types START; unmask only daemon/socket, systemd reload via unmask; inspect effective Listen Unix path, group, mode and exact drop-in; no unexpected daemon drop-in and intended ExecStart. Do not enable startup; disable only newly installed daemon/socket if package enabled them. Start socket first and require actual 660 with root or clamav owner and clamav group; bounded daemon start and read-only protocol PING readiness; report actual VERSION reply if available without enabling version or reload admin commands. Verify clamd process runs as clamav, effective socket unchanged, no default or ClamD TCP listener, on-access masked/nonrunning, unchanged updater/agent config, eight existing core/updater services active. On failed validation stop and re-mask scanner units only, retain configuration/DB/prep, no purge, no restart of unrelated services. Runtime readiness not detection; local positive/negative and central alerts separately gated, persistent enablement and later reload verification still pending. Shell/Python syntax and mock PING/VERSION response handling checked outside production; actual Unix socket test not available in execution sandbox, real acceptance requires MAIN-01's response. No independent backup or formal assurance.
 
@@ -786,4 +786,93 @@ else
 fi
 ```
 
-References: [ClamD protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html), [Ubuntu Noble freshclam.conf(5)](https://manpages.ubuntu.com/manpages/noble/man5/freshclam.conf.5.html), [ClamD SelfCheck interval](https://github.com/Cisco-Talos/clamav/blob/main/docs/man/clamd.conf.5.in), [systemd socket permissions](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html). Actual running scanner readiness remains pending.
+References: [ClamD protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html), [Ubuntu Noble freshclam.conf(5)](https://manpages.ubuntu.com/manpages/noble/man5/freshclam.conf.5.html), [ClamD SelfCheck interval](https://github.com/Cisco-Talos/clamav/blob/main/docs/man/clamd.conf.5.in), [systemd socket permissions](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html). Actual running scanner readiness remains pending. The original exact drop-in guard intentionally stopped before starting the socket or daemon; follow CV-02D-1 below, not a blind rerun.
+
+**CV-02D initial observation:** The three signed CVDs again verified, daily build age 67748 seconds (about 18 h 49 min), effective SelfCheck=3600, EnableShutdownCommand and EnableReloadCommand disabled, VirusEvent disabled, MemAvailable 26172996 KiB. Owner approved START. Unmask and effective socket inspection confirmed group clamav, mode 0660, single /run/clamav/clamd.ctl Stream, intended clamd command and vendor unit fragment. However DropInPaths included /run/systemd/generator/clamav-daemon.socket.d/listen.conf in addition to the intended override and /etc/systemd/system/clamav-daemon.service.d/extend.conf on the service. These were not in the original strict allowlist, which stopped before start. Rollback printed both persistent /dev/null masks re-created, no startup requested, config/DB retained. CV-02D blocked (not scanner failure or readiness); confirm post-rollback mask/health state in next diagnostic. EVD-0031. Do not bypass guard or remove generated vendor files. Systemd generators can add runtime drop-ins at configuration reload; prior Debian/Ubuntu packaging examples suggest candidate provenance but current actual files require inspection.
+
+## CV-02D-1 — read-only vendor drop-in provenance and rollback health (prepared)
+
+Inspect the exact three observed paths, owner/mode/hash and bounded contents, including the package-generated listener if present even while masked. Compare installed generator (identified through package-owned path list) against the verified staged package payload, inspect relevant source lines, compare installed clamav-daemon maintainer script against staged control and show its service-extension creation logic. No generator execution, daemon-reload, file modifications, service action or unmask. If generated file is absent while masked, preserve observation; separate guarded inspection after unmask may be needed. Confirm all scanner masks inactive and no process/expected UNIX socket or TCP 3310, eight core/updater services healthy. Vendor provenance alone is insufficient: review exact directives and effective final listener/permissions/command, reject unexpected additional listeners or commands, then design a narrowly allowlisted retry. Do not publish unrelated host configuration/raw secrets. Shell syntax checked; live result pending.
+
+```bash
+STAGE='<verified root-only package staging directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$STAGE" <<'BASH'
+set -euo pipefail
+stage=$1
+[[ "$stage" == /root/darkstar-main-01-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
+
+echo "=== CONFIRM PROTECTIVE STATE ==="
+for unit in clamav-daemon.service clamav-daemon.socket clamav-clamonacc.service; do
+    printf '%-30s state=%s mask=%s\n' "$unit" \
+      "$(systemctl is-active "$unit" || true)" \
+      "$(readlink "/etc/systemd/system/$unit" || true)"
+done
+printf 'TCP 3310 listeners: '
+ss -H -lnt 'sport = :3310' | wc -l
+if [[ -S /run/clamav/clamd.ctl ]]; then
+    echo "UNEXPECTED: scanner socket exists"
+else
+    echo "Scanner UNIX socket absent"
+fi
+if ! pgrep -x clamd && ! pgrep -x clamonacc; then
+    echo "No scanner processes"
+fi
+
+echo "=== EXACT OBSERVED UNIT DROP-INS ==="
+for path in \
+    /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf \
+    /run/systemd/generator/clamav-daemon.socket.d/listen.conf \
+    /etc/systemd/system/clamav-daemon.service.d/extend.conf; do
+    printf '\n--- %s ---\n' "$path"
+    if [[ -f "$path" && ! -L "$path" ]]; then
+        stat -c 'owner=%U:%G mode=%a size=%s' "$path"
+        sha256sum "$path"
+        sed -n '1,80p' "$path"
+    else
+        echo "Absent or unexpected file type; not modified"
+    fi
+done
+
+echo "=== INSTALLED PACKAGE GENERATOR AND VENDOR UNITS ==="
+dpkg-query -L clamav-daemon | grep -E 'systemd/(system-generators/|system/clamav-daemon\.)' || true
+mapfile -t staged_generators < <(find "$stage/payload/clamav-daemon" -type f -name clamav-daemon-socket-generator)
+mapfile -t installed_generators < <(dpkg-query -L clamav-daemon | grep -E '/system-generators/clamav-daemon-socket-generator$' || true)
+
+if [[ "${#staged_generators[@]}" -eq 1 && "${#installed_generators[@]}" -eq 1 ]]; then
+    generator=${installed_generators[0]}
+    stat -c '%n owner=%U:%G mode=%a' "$generator"
+    if cmp -s "$generator" "${staged_generators[0]}"; then
+        echo "Installed generator matches verified package payload: PASS"
+    else
+        echo "Installed generator differs from verified package payload: REVIEW"
+    fi
+    grep -nE 'clamd\.conf|LocalSocket|TCPSocket|TCPAddr|ListenStream|SocketMode|SocketGroup|SocketUser|listen\.conf' "${staged_generators[0]}" || true
+else
+    echo "Exact generator provenance not established; review"
+fi
+
+echo "=== SERVICE EXTENSION PROVENANCE ==="
+postinst="$stage/control/clamav-daemon/postinst"
+if [[ -f "$postinst" ]]; then
+    if cmp -s "$postinst" /var/lib/dpkg/info/clamav-daemon.postinst; then
+        echo "Installed maintainer script matches verified package: PASS"
+    else
+        echo "Installed maintainer script match not established"
+    fi
+    grep -nE -C 3 'DEBSYSTEMDCLAMDCONF|extend\.conf|ExecStartPre=' "$postinst" || true
+fi
+
+echo "=== CORE SERVICES ==="
+for svc in ssh tailscaled docker ollama auditd wazuh-agent rsyslog clamav-freshclam; do
+    printf '%-20s %s\n' "$svc" "$(systemctl is-active "$svc" || true)"
+done
+echo "Read-only diagnostic complete; scanner remains masked."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+````
+
+Reference: [Ubuntu Noble systemd.generator(7)](https://manpages.ubuntu.com/manpages/noble/man7/systemd.generator.7.html). No acceptance of unreviewed overrides or scanner startup claimed.
