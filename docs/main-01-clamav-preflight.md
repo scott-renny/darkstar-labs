@@ -1,6 +1,6 @@
 # MAIN-01 — ClamAV endpoint protection and Wazuh integration
 
-**Prepared:** 2026-12-19. **Status:** read-only implementation preflight prepared; no packages installed or daemon enabled. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; package staging prepared, syslog route verification pending; no packages installed or daemon enabled. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
 
 ## Decision and boundaries
 
@@ -85,8 +85,8 @@ fi
 
 | Stage | Expected acceptance | Status |
 |---|---|---|
-| CV-01 compatibility | Intended packages from trusted supported signed distribution sources; no unrelated removals/upgrades, adequate resource headroom; intended log route established and no existing listener conflict | Prepared |
-| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; install only approved packages; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | Planned |
+| CV-01 compatibility | Intended packages from trusted supported signed distribution sources; no unrelated removals/upgrades, adequate resource headroom; intended log route established and no existing listener conflict | Package candidates/simulation, resource and footprint checks passed (scoped); local journald/audit entries present, syslog route gap identified; signature/route acceptance pending |
+| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | Package staging procedure prepared; installation separately gated |
 | CV-03 local scanner | Up-to-date signature DB metadata/health, ClamD readiness, benign clean control returns clean and designated harmless EICAR fixture returns detected; no deletion/quarantine actions; fixture removed; bounded scan only; process/memory/service health observed | Planned |
 | CV-04 central detection | Existing syslog route verified; standard decoder/rule and exact positive fixture/path/agent/time received as manager alert; negative control reviewed, no automatic response, no default-group edits; if source missing, design one narrowly scoped collection change with fresh validated backup | Planned |
 | CV-05 operational coverage | Determine update freshness, log rotation, scoped on-demand scanning and resource/false-positive implications, later evaluate narrow notification-only on-access under a separate approved change | Planned |
@@ -101,3 +101,140 @@ Use only recognized harmless EICAR material in unique private non-synchronized t
 - Ubuntu Noble: [clamav](https://packages.ubuntu.com/noble/clamav), [clamav-daemon](https://packages.ubuntu.com/noble/clamav-daemon), [clamav-freshclam](https://packages.ubuntu.com/noble/clamav-freshclam), [clamdscan](https://packages.ubuntu.com/noble/clamdscan)
 
 Shell/Python syntax preflight checked outside production; package candidates, actual host evidence and configuration remain pending.
+
+## CV-01 observation (2026-12-19)
+
+Cached candidates for clamav, clamav-daemon, clamav-freshclam and clamdscan all 1.5.5+dfsg-0ubuntu0.24.04.1 from Ubuntu Noble updates/security main. Simulation returned exactly six new packages (four requested, clamav-base and libclamav12), zero upgrades/removals. No installed candidates or existing ClamAV paths/units, zero TCP 3310 listeners. Available memory 25 GiB, root free 754 GiB at 13% use, swap unused; load 0.00 at snapshot. Six core services and rsyslog active. /var/log/syslog exists syslog:adm mode 0640, zero matching local Wazuh syslog entries, one journald and one audit entry, no dedicated ClamAV log entry. Existing Wazuh 4.14 route therefore needs validation rather than adding duplicate broad collection; do not assume journal-only behavior is equivalent to the documented syslog route. Fanotify and fanotify access permissions compiled in; this is not on-access application readiness. No package change or fresh package-list refresh; local source/candidate and simulation checked, verify hashes of actual archives and version compatibility. Preflight evidence EVD-0027; proposed CHG-REC-022 pending owner package-staging approval.
+
+## CV-02A — protected before-state and archive inspection (prepared)
+
+Separate the download from installation. Recheck no existing package records except not-installed, paths absent, dpkg audit clean, no 3310 listener, core service health, exact resolver output (six specific new packages at observed version, no removals). Owner types STAGE. Root-only newly created staging directory stores package inventory, manual/hold lists, reviewed simulation, and fresh Wazuh local config copy (not used to restore package DB). APT download-only retrieves exact archives without installing or invoking package maintainer scripts; verify each cached package name/version/architecture and SHA256 against trusted local APT metadata, copy to root-only stage, record manifest; extract vendor control scripts, daemon/updater payload and inspect selected systemd units, maintainer start hooks and debconf defaults without executing them. Refuse unexpected package state, mismatch, missing archive or service degradation. Compare package inventory, manual/hold lists and Wazuh configuration before/after. APT cache and protected scratch files are disk writes; no service/configuration package change. Result is staging and inspection only, not a signature DB or engine test, actual package install or proof of operational defaults. Vendor defaults/install hooks must be reviewed before separately approved installation. If staging fails retain evidence and review, do not purge package cache or execute vendor scripts. Later rollback: confirm exact six package delta; simulate removal/purge of only additions and verify no unrelated impact, preserve evidence, review service/socket/account/data remnants; never overwrite dpkg database, autoremove unrelated packages or claim independent recovery. Same-disk preparation does not address disk failure. No changes to Wazuh, network, boot or package holds.
+
+```bash
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s <<'BASH'
+set -euo pipefail
+umask 077
+version='1.5.5+dfsg-0ubuntu0.24.04.1'
+packages=(clamav clamav-base clamav-daemon clamav-freshclam clamdscan libclamav12)
+spec=()
+for pkg in "${packages[@]}"; do
+    status=$(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true)
+    [[ -z "$status" || "$status" == not-installed ]] ||
+        { echo "STOP: existing package state: $pkg $status"; exit 1; }
+    spec+=("$pkg=$version")
+done
+for path in /etc/clamav /var/lib/clamav /var/log/clamav /run/clamav; do
+    [[ ! -e "$path" && ! -L "$path" ]] ||
+        { echo "STOP: unexpected existing path $path"; exit 1; }
+done
+audit=$(dpkg --audit)
+[[ -z "$audit" ]]
+[[ -z "$(ss -H -lnt 'sport = :3310')" ]]
+for svc in ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+done
+
+echo "=== RECONFIRM EXACT SIX-PACKAGE PLAN ==="
+plan=$(apt-get -s --no-remove --no-install-recommends install "${spec[@]}")
+printf '%s\n' "$plan"
+expected=$(for pkg in "${packages[@]}"; do printf '%s %s\n' "$pkg" "$version"; done | LC_ALL=C sort)
+actual=$(printf '%s\n' "$plan" | awk '/^Inst / {sub(/^\(/,"",$3); print $2, $3}' | LC_ALL=C sort)
+[[ "$expected" == "$actual" ]] ||
+    { echo "STOP: package plan differs from the reviewed six new packages"; exit 1; }
+if grep -Eq '^(Remv|Purg) ' <<< "$plan"; then
+    echo "STOP: unexpected package removal"; exit 1
+fi
+
+printf 'Type STAGE to save before-state and download these packages only: '
+read -r approval </dev/tty
+[[ "$approval" == STAGE ]] || { echo "Cancelled."; exit 0; }
+stage=$(mktemp -d /root/darkstar-main-01-clamav-preinstall.XXXXXXXX)
+printf 'Staging directory: %s\n' "$stage"
+stat -c 'Permissions=%a owner=%U:%G' "$stage"
+mkdir "$stage/debs" "$stage/control" "$stage/payload"
+snapshot_packages() {
+    dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Abbrev}\n' | LC_ALL=C sort
+}
+snapshot_packages > "$stage/packages-before.tsv"
+apt-mark showmanual | LC_ALL=C sort > "$stage/manual-before.txt"
+apt-mark showhold | LC_ALL=C sort > "$stage/holds-before.txt"
+printf '%s\n' "$plan" > "$stage/install-plan.txt"
+cp -a /var/ossec/etc/ossec.conf "$stage/ossec.conf.before"
+cmp -s /var/ossec/etc/ossec.conf "$stage/ossec.conf.before"
+
+echo "=== DOWNLOAD ONLY — NO PACKAGE INSTALLATION ==="
+apt-get --download-only -y --no-remove --no-install-recommends install "${spec[@]}"
+
+echo "=== VERIFY ARCHIVES AGAINST APT METADATA ==="
+shopt -s nullglob
+for pkg in "${packages[@]}"; do
+    matches=()
+    for deb in /var/cache/apt/archives/"$pkg"_*.deb; do
+        [[ "$(dpkg-deb -f "$deb" Package)" == "$pkg" &&
+           "$(dpkg-deb -f "$deb" Version)" == "$version" ]] || continue
+        arch=$(dpkg-deb -f "$deb" Architecture)
+        [[ "$arch" == amd64 || "$arch" == all ]] || continue
+        matches+=("$deb")
+    done
+    [[ "${#matches[@]}" -eq 1 ]] ||
+        { echo "STOP: exact cached archive not unique for $pkg"; exit 1; }
+    dest="$stage/debs/$(basename "${matches[0]}")"
+    install -m 0600 "${matches[0]}" "$dest"
+    digest=$(sha256sum "$dest" | awk '{print $1}')
+    hashes=$(apt-cache show "$pkg=$version" | awk '/^SHA256: / {print $2}')
+    grep -Fxq "$digest" <<< "$hashes" ||
+        { echo "STOP: APT metadata hash mismatch for $pkg"; exit 1; }
+    printf '%s %s SHA256 MATCH\n' "$pkg" "$version"
+    dpkg-deb -e "$dest" "$stage/control/$pkg"
+    case "$pkg" in
+        clamav-daemon|clamav-freshclam)
+            dpkg-deb -x "$dest" "$stage/payload/$pkg"
+            ;;
+    esac
+done
+(cd "$stage/debs" && sha256sum ./*.deb) > "$stage/SHA256SUMS"
+
+echo "=== INSPECT PACKAGED SYSTEMD UNITS (NOT EXECUTED) ==="
+while IFS= read -r -d '' unit; do
+    printf '\n--- %s ---\n' "$(basename "$unit")"
+    grep -E '^(Type|ExecStart|ExecStartPre|ListenStream|SocketMode|SocketGroup|WantedBy|Also|Condition[^=]*)=' "$unit" || true
+done < <(find "$stage/payload" -type f \( -name '*.service' -o -name '*.socket' \) -print0)
+
+echo "=== INSPECT PACKAGE DEFAULTS AND STARTUP HOOKS ==="
+for pkg in clamav-base clamav-daemon clamav-freshclam; do
+    printf '\n--- %s ---\n' "$pkg"
+    for script in postinst config; do
+        file="$stage/control/$pkg/$script"
+        [[ -f "$file" ]] || continue
+        echo "$script:"
+        grep -nEi 'LocalSocket|TCPSocket|TCPAddr|LogSyslog|OnAccess|clamonacc|invoke-rc.d|deb-systemd-invoke|systemctl|start-stop-daemon' "$file" || true
+    done
+    file="$stage/control/$pkg/templates"
+    if [[ -f "$file" ]]; then
+        awk 'BEGIN {RS=""; FS="\n"} tolower($0) ~ /^template: [^\n]*(socket|tcp|syslog|onaccess|clamonacc|start)/ {
+            for(i=1;i<=NF;i++) if($i ~ /^(Template|Type|Default):/) print $i
+        }' "$file"
+    fi
+done
+
+echo "=== CONFIRM NO PACKAGE OR CORE CONFIGURATION CHANGE ==="
+cmp -s "$stage/packages-before.tsv" <(snapshot_packages) ||
+    { echo "STOP: package state changed during staging; review locally"; exit 1; }
+cmp -s "$stage/manual-before.txt" <(apt-mark showmanual | LC_ALL=C sort)
+cmp -s "$stage/holds-before.txt" <(apt-mark showhold | LC_ALL=C sort)
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+for svc in ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-20s active\n' "$svc"
+done
+echo "Staging and before-state checks: PASS"
+printf 'Retain for install/rollback review: %s\n' "$stage"
+echo "No ClamAV packages installed, no service started by this procedure."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+Shell syntax of outer and inner script checked outside MAIN-01. Archive availability, hashes, default review, before-state comparison and package installation not yet observed. [Ubuntu Noble apt-get(8)](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html).
