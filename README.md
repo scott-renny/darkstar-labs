@@ -76,3 +76,7 @@ A requirements-driven recovery design has been documented privately in DARKSTAR-
 ## MAIN-01 security hardening (December 19)
 
 The [integrated MAIN-01 security validation plan](docs/main-01-hardening-labs.md) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [Phase 1 read-only discovery procedure](docs/main-01-security-discovery.md) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.
+
+## Atlas operational maintenance — December 20
+
+[Scoped monitoring and firewall evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-monitoring-firewall-2026-12-20.md) records recurring decoder error remediation, tested IDS tuning, transactional firewall maintenance and validated rollback with no access-policy change. Atlas remains production infrastructure until an implemented, validated and accepted replacement; expected transition 8–12 months. [Wazuh migration project for December 21–27](https://github.com/scott-renny/project-atlas/issues/9) is planned subject to supported release and recovery gates. No package upgrade performed.

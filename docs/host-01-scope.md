@@ -29,3 +29,5 @@ See [architecture](../ARCHITECTURE.md), [roadmap](../ROADMAP.md), [AI-assisted S
 ## Confirmed platform and lab ownership
 
 AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns lab definitions, procedures, validation and evidence; system repositories link to relevant labs.
+
+**December 20 lifecycle decision:** Atlas v1 remains production infrastructure for an expected additional 8–12 months until the successor is implemented, validated and accepted. Maintain its security, monitoring, patching, recovery, and governance obligations now. [Scoped December 20 remediation](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-monitoring-firewall-2026-12-20.md); [separate Wazuh migration project](https://github.com/scott-renny/project-atlas/issues/9). No HOST-01 cutover or retirement is implied.

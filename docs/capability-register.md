@@ -24,3 +24,5 @@
 No blanket acceptance or service deployment is implied. Update only with evidence.
 
 Lab definitions and sanitized lab evidence are centralized in DARKSTAR-LABS; the destinations above own operational implementation and records. See the [planned lab catalogue](lab-catalogue.md). DARKSTAR-NET is the approved successor name to OLYMPUS; historical references remain intact.
+
+December 20 scoped [Atlas production monitoring and firewall evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-monitoring-firewall-2026-12-20.md): recurring decoder errors corrected within observation; detection boundary/regression tests passed; per-family firewall transactions preserved effective policy and targeted rollback. Local and agent connection checks passed; wider telemetry, lifecycle and denied-path tests not established. [Wazuh major migration](https://github.com/scott-renny/project-atlas/issues/9) planned, not implemented.
