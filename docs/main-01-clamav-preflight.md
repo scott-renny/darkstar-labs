@@ -2981,3 +2981,206 @@ fi
 ```
 
 Syntax checked outside production; actual rule inventory, threshold, and custom rule behavior pending.
+
+## CV-11 — installed ruleset preflight results
+
+CV-11 scoped read-only preflight passed (2026-12-20 11:43:40 UTC): manager 4.14.11-1 active; analysisd -t PASS; configured ruleset/rules and etc/rules, existing 0215-policy_rules.xml exclusion, log_alert_level=3; zero manager active-response sections. 170 rule files inspected, zero duplicate IDs in textual inventory. Native 52500 groups clamd, 52502 level8 broad FOUND, 52511 level10 frequency8 same_id correlation; existing custom Suricata IDs 100300–100304 and local 100001/100200/100201; 100500–100509 observed unoccupied, candidate 100500 chosen subject to recheck. No rule changes/restart.
+
+## CV-12 — temporary candidate regression (prepared)
+
+CV-12 (prepared, not permanent deployment) — separate candidate darkstar_clamav_rules.xml ID100500 level5 child of native 52502, PCRE2 terminal signature exact Heuristics.Limits.Exceeded or dot suffix optionally extended detection info followed by FOUND; group clamd,scan_incomplete, no virus group intended; preserve all other native and custom rules. Before approval recheck exact manager version/current service, absent target and unused ID, existing analysisd -t. Root-protected candidate and synthetic regression script; owner TEST approval; baseline logtest uses 12 single fixture shapes plus three repeated/mixed sessions, compare native 52502 behavior and genuine repeated detection vs candidate, near-match and misleading filename negative guards and unrelated log; warning variants must 100500/5 with scan_incomplete not virus; repeated warnings remain warning, mixed warning prefix must not contaminate genuine correlation. Only then report pass. Use documented Logtest sandbox with temporary on-disk root:wazuh 0640 rule file created via atomic no-overwrite link, exact inode/content removal on EXIT, manager invocation must stay unchanged, candidate plus original ruleset analysisd -t checks, no restart or permanent live-rule activation intended. An unexpected manager restart or power loss while trial file exists can load candidate; report and review rather than claim unchanged; separate permanent activation approval and new live endpoint events required. If repeated malware escalation not reproduced in baseline logtest, report that limitation and do not claim 52511 proven. No active response, vendor edit, schedule or actual Downloads scan. References https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html and https://documentation.wazuh.com/4.14/user-manual/reference/tools/wazuh-logtest.html.
+
+```bash
+if [ "$(hostname -s)" = coc-srv-01 ]; then
+    sudo bash -s <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+umask 077
+
+live=/var/ossec/etc/rules/darkstar_clamav_rules.xml
+svc=wazuh-manager.service
+[[ ! -e "$live" && ! -L "$live" ]]
+systemctl is-active --quiet "$svc"
+[[ "$(dpkg-query -W -f='${Version}' wazuh-manager)" == 4.14.11-1 ]]
+invocation=$(systemctl show "$svc" -p InvocationID --value)
+[[ -n "$invocation" ]]
+
+if grep -RPq 'id\s*=\s*["\x27]100500["\x27]' /var/ossec/etc/rules /var/ossec/ruleset/rules; then
+    echo "STOP: candidate ID appears in existing rules"; exit 1
+else
+    [[ $? == 1 ]] || { echo "STOP: rule ID search failed"; exit 1; }
+fi
+
+/var/ossec/bin/wazuh-analysisd -t
+
+stage=$(mktemp -d /root/darkstar-atlas-clamav-rule.XXXXXXXX)
+echo "Protected candidate and test evidence: $stage"
+
+cat > "$stage/candidate.xml" <<'XML'
+<group name="clamd,scan_incomplete,">
+  <rule id="100500" level="5">
+    <if_sid>52502</if_sid>
+    <regex type="pcre2">:[ \t]+Heuristics\.Limits\.Exceeded(?:\.[A-Za-z0-9_]+)?(?:\([^()\r\n]*\))?[ \t]+FOUND[ \t]*$</regex>
+    <description>ClamAV: Scan incomplete (engine limit exceeded)</description>
+  </rule>
+</group>
+XML
+
+cat "$stage/candidate.xml"
+
+cat > "$stage/regression.py" <<'PY'
+import json, re, subprocess, sys
+from pathlib import Path
+
+stage, mode = Path(sys.argv[1]), sys.argv[2]
+prefix = "Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: "
+p = "/synthetic/limit-check"
+virus = prefix + p + "/eicar.zip: Eicar-Test-Signature FOUND"
+limit = prefix + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND"
+
+single = {
+    "virus": virus,
+    "virus_timestamp": prefix + "Sun Dec 20 06:33:34 2026 -> " + p + "/eicar.zip: Eicar-Test-Signature FOUND",
+    "other_signature": prefix + p + "/sample.bin: Synthetic-Example-Signature FOUND",
+    "misleading_filename": prefix + p + "/Heuristics.Limits.Exceeded.MaxFileSize FOUND: Eicar-Test-Signature FOUND",
+    "size_limit": limit,
+    "limit_timestamp": prefix + "Sun Dec 20 06:33:34 2026 -> " + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
+    "expanded_limit": prefix + p + "/archive.zip: Heuristics.Limits.Exceeded.MaxScanSize FOUND",
+    "legacy_limit": prefix + p + "/archive.zip: Heuristics.Limits.Exceeded FOUND",
+    "extended_limit": prefix + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize(0123456789abcdef0123456789abcdef:537919488) FOUND",
+    "near_match": prefix + p + "/sample.bin: Heuristics.Limits.ExceededExample FOUND",
+    "clean": prefix + p + "/clean.bin: OK",
+    "unrelated": "Dec 20 06:33:34 darkstar-main-01 synthetic[1]: " + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
+}
+warnings = {"size_limit", "limit_timestamp", "expanded_limit", "legacy_limit", "extended_limit"}
+cases = {key: [line] for key, line in single.items()}
+cases.update({
+    "repeat_virus": [virus] * 10,
+    "repeat_limit": [limit] * 10,
+    "mixed": [limit] * 8 + [virus] * 2,
+})
+
+def run(name, lines):
+    proc = subprocess.run(
+        ["/var/ossec/bin/wazuh-logtest", "-l", "journald"],
+        input="\n".join(lines)+"\n", text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
+    out = proc.stdout
+    (stage / f"{mode}-{name}.log").write_text(out)
+    if proc.returncode:
+        raise SystemExit(f"STOP: logtest rc={proc.returncode}, case={name}; inspect protected output")
+    blocks = re.split(r"\*\*Phase 1: Completed pre-decoding\.", out)[1:]
+    if len(blocks) != len(lines):
+        raise SystemExit(f"STOP: unexpected logtest output for {name}; inspect protected output")
+
+    records = []
+    for block in blocks:
+        phase = block.split("**Phase 3: Completed filtering (rules).", 1)
+        if len(phase) == 1:
+            records.append([None, None, ""])
+            continue
+        result = phase[1]
+        rid = re.search(r"(?m)^\s*id:\s*'(\d+)'", result)
+        level = re.search(r"(?m)^\s*level:\s*'(\d+)'", result)
+        group = re.search(r"(?m)^\s*groups:\s*(.+)$", result)
+        if not rid or not level:
+            raise SystemExit(f"STOP: unparsed Phase 3 for {name}")
+        records.append([int(rid[1]), int(level[1]), group[1] if group else ""])
+    return records
+
+results = {}
+for name, lines in cases.items():
+    results[name] = run(name, lines)
+    print(f"{mode} {name}: {[(r[0], r[1]) for r in results[name]]}", flush=True)
+
+(stage / f"{mode}-results.json").write_text(json.dumps(results, indent=2))
+
+def pairs(records):
+    return [r[:2] for r in records]
+
+if mode == "baseline":
+    for name in ("virus", "virus_timestamp", "size_limit", "limit_timestamp", "misleading_filename"):
+        if pairs(results[name]) != [[52502, 8]]:
+            raise SystemExit(f"STOP: baseline mismatch {name}")
+    print("Baseline synthetic receipt reproduced.")
+else:
+    before = json.loads((stage / "baseline-results.json").read_text())
+    for name in single:
+        if name in warnings:
+            row = results[name][0]
+            if pairs(results[name]) != [[100500, 5]] or "scan_incomplete" not in row[2] or re.search(r"""['"]virus['"]""", row[2]):
+                raise SystemExit(f"STOP: incorrect classification/groups {name}")
+        elif results[name] != before[name]:
+            raise SystemExit(f"STOP: unrelated or genuine detection changed: {name}")
+
+    if results["repeat_virus"] != before["repeat_virus"]:
+        raise SystemExit("STOP: genuine repetition behavior changed")
+    if pairs(results["repeat_limit"]) != [[100500, 5]] * 10:
+        raise SystemExit("STOP: repeated limits escalated or misclassified")
+    if pairs(results["mixed"]) != [[100500, 5]] * 8 + pairs(before["repeat_virus"][:2]):
+        raise SystemExit("STOP: limit warnings contaminated genuine malware correlation")
+
+    print("Genuine virus escalation observed in baseline:",
+          any(r[0] == 52511 for r in before["repeat_virus"]))
+    print("Candidate regression suite: PASS")
+PY
+
+printf 'Type TEST to run baseline and temporarily stage the candidate for Logtest (no manager restart): '
+read -r approval </dev/tty
+[[ "$approval" == TEST ]] || exit 0
+
+python3 "$stage/regression.py" "$stage" baseline
+
+[[ "$(systemctl show "$svc" -p InvocationID --value)" == "$invocation" ]]
+[[ ! -e "$live" && ! -L "$live" ]]
+
+staged=0
+tmp=''
+token=''
+cleanup() {
+    rc=$?
+    trap - EXIT INT TERM
+    if [[ "$staged" == 1 ]]; then
+        if [[ -f "$live" && ! -L "$live" && "$(stat -c '%d:%i' "$live")" == "$token" ]] && cmp -s "$stage/candidate.xml" "$live"; then
+            rm -- "$live"
+            echo "Temporary candidate removed."
+        else
+            echo "STOP: candidate path changed unexpectedly; manual review required." >&2
+            rc=1
+        fi
+    fi
+    if [[ -n "$tmp" && -f "$tmp" && ! -L "$tmp" ]]; then rm -- "$tmp"; fi
+    if [[ "$(systemctl show "$svc" -p InvocationID --value)" != "$invocation" ]]; then
+        echo "STOP: manager invocation changed; verify loaded rules before proceeding." >&2
+        rc=1
+    fi
+    /var/ossec/bin/wazuh-analysisd -t || rc=1
+    exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+tmp=$(mktemp /var/ossec/etc/rules/.darkstar-clamav.XXXXXXXX)
+install -o root -g wazuh -m 640 "$stage/candidate.xml" "$tmp"
+token=$(stat -c '%d:%i' "$tmp")
+ln -- "$tmp" "$live"
+staged=1
+rm -- "$tmp"
+tmp=''
+
+/var/ossec/bin/wazuh-analysisd -t
+python3 "$stage/regression.py" "$stage" candidate
+
+echo "=== VERIFY PRODUCTION MANAGER INVOCATION ==="
+systemctl is-active --quiet "$svc"
+[[ "$(systemctl show "$svc" -p InvocationID --value)" == "$invocation" ]]
+echo "CV-12 candidate tests passed; cleanup will remove the temporary rule."
+echo "Retain protected evidence: $stage"
+BASH
+else
+    echo "STOP: run on Atlas v1."
+fi
+```
+
+Bash/Python/XML syntax checked outside production; actual Logtest acceptance, cleanup and runtime invocation checks require host execution.
