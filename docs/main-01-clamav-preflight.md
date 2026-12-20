@@ -1,6 +1,6 @@
 # MAIN-01 — ClamAV endpoint protection and Wazuh integration
 
-**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation prepared, syslog route verification pending; no packages installed or daemon enabled. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; socket/logging configuration prepared and signature/activation pending; scanner not active. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
 
 ## Decision and boundaries
 
@@ -86,7 +86,7 @@ fi
 | Stage | Expected acceptance | Status |
 |---|---|---|
 | CV-01 compatibility | Intended packages from trusted supported signed distribution sources; no unrelated removals/upgrades, adequate resource headroom; intended log route established and no existing listener conflict | Package candidates/simulation, resource and footprint checks passed (scoped); local journald/audit entries present, syslog route gap identified; signature/route acceptance pending |
-| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging passed; CV-02B masked installation prepared, separately approved |
+| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging and CV-02B masked installation passed; CV-02C restricted scanner configuration prepared, activation pending |
 | CV-03 local scanner | Up-to-date signature DB metadata/health, ClamD readiness, benign clean control returns clean and designated harmless EICAR fixture returns detected; no deletion/quarantine actions; fixture removed; bounded scan only; process/memory/service health observed | Planned |
 | CV-04 central detection | Existing syslog route verified; standard decoder/rule and exact positive fixture/path/agent/time received as manager alert; negative control reviewed, no automatic response, no default-group edits; if source missing, design one narrowly scoped collection change with fresh validated backup | Planned |
 | CV-05 operational coverage | Determine update freshness, log rotation, scoped on-demand scanning and resource/false-positive implications, later evaluate narrow notification-only on-access under a separate approved change | Planned |
@@ -241,7 +241,7 @@ Shell syntax of outer and inner script checked outside MAIN-01. Archive availabi
 
 **CV-02A observed result:** Owner approved STAGE. Root-owned 0700 protected before-state retained. Exact pinned six-package plan, 15.9 MB downloaded in download-only mode (estimated added installed footprint 49.6 MB, not yet installed). Six archive SHA256 values matched local trusted APT metadata. Extracted vendor controls and selected payload inspected without executing package scripts. Package set/manual/hold flags and Wazuh config unchanged; seven services active. No packages installed or services started by the procedure. Local staging is not an independent restore. EVD-0028 / CHG-REC-022.
 
-## CV-02B — install verified packages with scanner activation blocked (prepared)
+## CV-02B — install verified packages with scanner activation blocked (passed, scoped)
 
 **Vendor default finding:** The packaged on-access unit invokes clamonacc with automatic file-moving behaviour; do not allow this service to start. The packaged daemon socket targets /run/clamav/clamd.ctl and uses group clamav but did not declare SocketMode in the inspected lines; systemd's default filesystem socket mode is 0666. Debconf default TcpOrLocal=UNIX, LocalSocketMode=666, LogSyslog=false, TCP port/address defaults 3310/any apply if TCP selected. Maintainer hooks may request daemon/socket starts, and freshclam postinst requests updater startup. Defaults do not establish actual installed configuration. No file moving, quarantine, prevention or network scanner listener allowed. Persistently mask clamav-clamonacc.service, clamav-daemon.service and clamav-daemon.socket **before** installation; do not enable/activate on access. Keep daemon/socket masks until separate approved hardening of both ClamAV and systemd socket configuration, including 0660 and only UNIX local socket; remove only exact daemon/socket masks after validation, retain clamonacc mask. FreshClam allowed to start/init signature updates; if updater cannot notify masked daemon, record and diagnose later, no repeated manual update or forced start. No global policy-rc.d, no SSH/firewall/reboot or Wazuh changes.
 
@@ -387,4 +387,205 @@ else
 fi
 ```
 
-[systemctl mask (Ubuntu Noble)](https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html) · [systemd.socket SocketMode](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html) · [ClamAV scanner/socket behavior](https://docs.clamav.net/manual/Usage/Scanning.html). No successful package installation or activation observed yet.
+[systemctl mask (Ubuntu Noble)](https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html) · [systemd.socket SocketMode](https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html) · [ClamAV scanner/socket behavior](https://docs.clamav.net/manual/Usage/Scanning.html). Package installation succeeded; scanner activation remains pending.
+
+**CV-02B observed result (2026-12-19):** All six pinned archives reverified; owner approved INSTALL; three protective masks created before installation. APT installed exactly six specified packages (zero upgrades/removals). Package preset warnings against masked service/socket were expected from policy; APT completed and dpkg audit and exact package delta/flags/holds/Wazuh config checks passed. All three masks remained and units inactive; no scanner process, TCP 3310 or expected UNIX socket. Seven pre-existing services active. Installed defaults LocalSocket /var/run/clamav/clamd.ctl, group clamav, mode 666, User clamav, LogSyslog false; no reported TCP or active on-access path settings. FreshClam active, once unit inactive; database directory configured with NotifyClamd, 24 checks and vendor mirror defaults. No signature files present at snapshot, not proof of updater failure or success. EVD-0029. No scanner/EDR readiness, no malware detection yet.
+
+## CV-02C — restricted local scanner settings and signature observation (prepared)
+
+Keep all three persistent masks throughout. Require baseline protected stage, regular config files, absent new socket override, no scanner process/listeners, existing Wazuh config unchanged and core service health. Protected fresh before-state copy (clamd.conf and freshclam.conf) and exact candidate edit restricted to two lines: LocalSocketMode 666 -> 660, LogSyslog false -> true per Wazuh 4.14 guidance. Verify unique intended local UNIX socket, group and user; refuse active TCP settings or on-access include/mount/prevention. Preserve remaining generated config (including timestamp/rotation settings); do not edit FreshClam or agent collector. Prepare new root-owned socket drop-in 10-darkstar-socket.conf under /etc/systemd/system/clamav-daemon.socket.d with [Socket] SocketMode=0660 (socket unit separately controls filesystem mode). Clamconf candidate inspection is not proof scanner can start. After typed CONFIGURE and fresh before-state comparisons, install only clamd.conf atomically with preserved mode/ownership and new exact drop-in, verify bytes and all masks/inactive/no listeners/core health and unchanged updater/agent config. Best-effort reverse exact new drop-in/directory and restore verified clamd.conf on pre-acceptance failure; retain masks and private before-state, no overwrite of unexpected concurrent changes. No systemd daemon-reload, scanner activation or service restarts; effective socket property/actual permissions tested after separately approved unmask/activation.
+
+Observe FreshClam state and main/daily/bytecode .cvd/.cld presence, timestamps, size and bounded sigtool --info metadata with verification if reported, recent updater journal status/errors. Do not invoke freshclam manually or start scanner against missing/stale database, do not mistake active updater or file presence for freshness/verified DB loading. NotifyClamd can report connection failure while daemon masked and is reviewed separately. Database acceptance, scoped scan, central alert and runtime permissions remain pending. Shell/Python syntax and synthetic exact two-line replacement and TCP config rejection passed outside production. Same-disk recovery only, no independent backup or formal audit.
+
+```bash
+STAGE='<verified root-only package staging directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$STAGE" <<'BASH'
+set -euo pipefail
+umask 077
+stage=$1
+live=/etc/clamav/clamd.conf
+fresh=/etc/clamav/freshclam.conf
+dropdir=/etc/systemd/system/clamav-daemon.socket.d
+drop="$dropdir/10-darkstar-socket.conf"
+units=(clamav-clamonacc.service clamav-daemon.service clamav-daemon.socket)
+[[ "$stage" == /root/darkstar-main-01-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
+[[ -f "$live" && ! -L "$live" && -f "$fresh" && ! -L "$fresh" ]]
+[[ ! -e "$dropdir" && ! -L "$dropdir" ]]
+for unit in "${units[@]}"; do
+    [[ "$(readlink "/etc/systemd/system/$unit")" == /dev/null ]]
+    [[ "$(systemctl is-enabled "$unit" 2>/dev/null || true)" == masked ]]
+    if systemctl is-active --quiet "$unit"; then
+        echo "STOP: unexpected active unit $unit"; exit 1
+    fi
+done
+[[ -z "$(ss -H -lnt 'sport = :3310')" && ! -S /run/clamav/clamd.ctl ]]
+if pgrep -x clamd || pgrep -x clamonacc; then
+    echo "STOP: unexpected scanner process"; exit 1
+fi
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+for svc in ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+done
+
+echo "=== PREPARE PROTECTED CONFIGURATION CANDIDATE ==="
+work=$(mktemp -d "$stage/config-preparation.XXXXXXXX")
+printf 'Configuration preparation directory: %s\n' "$work"
+mkdir "$work/before" "$work/candidate"
+cp -a "$live" "$fresh" "$work/before/"
+cp -a "$live" "$fresh" "$work/candidate/"
+cmp -s "$live" "$work/before/clamd.conf"
+cmp -s "$fresh" "$work/before/freshclam.conf"
+candidate="$work/candidate/clamd.conf"
+python3 - "$candidate" <<'PY'
+from pathlib import Path
+import re, sys
+p = Path(sys.argv[1])
+data = p.read_bytes()
+values = {}
+for line in data.splitlines():
+    s = line.strip()
+    if s and not s.startswith(b"#"):
+        parts = s.split(None, 1)
+        if len(parts) == 2:
+            values.setdefault(parts[0], []).append(parts[1])
+expected = {b"LocalSocket": [b"/var/run/clamav/clamd.ctl"],
+            b"LocalSocketGroup": [b"clamav"], b"LocalSocketMode": [b"666"],
+            b"User": [b"clamav"], b"LogSyslog": [b"false"]}
+for name, value in expected.items():
+    if values.get(name) != value:
+        raise SystemExit("STOP: unexpected current directive " + name.decode())
+for name in (b"TCPSocket", b"TCPAddr", b"OnAccessIncludePath",
+             b"OnAccessMountPath", b"OnAccessPrevention"):
+    if name in values:
+        raise SystemExit("STOP: unexpected active directive " + name.decode())
+data, count1 = re.subn(rb"(?m)^([ \t]*LocalSocketMode[ \t]+)666([ \t]*)$", rb"\g<1>660\2", data)
+data, count2 = re.subn(rb"(?m)^([ \t]*LogSyslog[ \t]+)false([ \t]*)$", rb"\g<1>true\2", data)
+if (count1, count2) != (1, 1):
+    raise SystemExit("STOP: exact two-directive replacement failed")
+p.write_bytes(data)
+print("Candidate: exactly LocalSocketMode 660 and LogSyslog true")
+PY
+printf '[Socket]\nSocketMode=0660\n' > "$work/candidate/10-darkstar-socket.conf"
+echo "=== CANDIDATE INSPECTION ==="
+if ! clamconf -n -c "$work/candidate" > "$work/clamconf-candidate.txt" 2>&1; then
+    echo "STOP: clamconf inspection returned failure; see protected report"
+    exit 1
+fi
+if grep -Eiq 'error.*(parse|config)|can.t (open|parse).*\.conf' "$work/clamconf-candidate.txt"; then
+    echo "STOP: candidate configuration parse error; review protected report"
+    exit 1
+fi
+grep -E '^(LocalSocket|LocalSocketGroup|LocalSocketMode|User|LogSyslog)[[:space:]]' "$candidate"
+cat "$work/candidate/10-darkstar-socket.conf"
+printf 'Type CONFIGURE to install only the reviewed scanner settings (no activation): '
+read -r approval </dev/tty
+[[ "$approval" == CONFIGURE ]] || { echo "Cancelled; candidate retained."; exit 0; }
+cmp -s "$live" "$work/before/clamd.conf"
+cmp -s "$fresh" "$work/before/freshclam.conf"
+[[ ! -e "$dropdir" && ! -L "$dropdir" ]]
+
+changed=0
+dir_created=0
+drop_created=0
+accepted=0
+temp=''
+rollback() {
+    rc=$?
+    trap - EXIT
+    if [[ -n "$temp" ]]; then rm -f "$temp" || true; fi
+    if (( !accepted )); then
+        echo "=== REVERSE ONLY THE NEW CONFIGURATION CHANGES ==="
+        if (( drop_created )); then
+            if cmp -s "$drop" "$work/candidate/10-darkstar-socket.conf"; then
+                rm -- "$drop" || rc=1
+            else
+                echo "STOP: drop-in changed unexpectedly; retain for review"; rc=1
+            fi
+        fi
+        if (( dir_created )); then rmdir -- "$dropdir" || rc=1; fi
+        if (( changed )); then
+            if cmp -s "$live" "$candidate"; then
+                restore=$(mktemp /etc/clamav/.darkstar-restore.XXXXXXXX)
+                if cp -a "$work/before/clamd.conf" "$restore" &&
+                   mv -T "$restore" "$live" &&
+                   cmp -s "$live" "$work/before/clamd.conf"; then
+                    echo "Original clamd.conf restored."
+                else
+                    echo "STOP: restoration requires review"; rc=1
+                fi
+            else
+                echo "STOP: clamd.conf changed unexpectedly; retain before-state"; rc=1
+            fi
+        fi
+        echo "Scanner masks remain in place."
+    fi
+    exit "$rc"
+}
+trap rollback EXIT
+
+echo "=== SAVE CONFIGURATION WITHOUT STARTING SCANNER ==="
+temp=$(mktemp /etc/clamav/.darkstar-clamd.XXXXXXXX)
+cp -a "$candidate" "$temp"
+mv -T "$temp" "$live"
+changed=1
+temp=''
+mkdir -m 0755 "$dropdir"
+dir_created=1
+install -o root -g root -m 0644 "$work/candidate/10-darkstar-socket.conf" "$drop"
+drop_created=1
+cmp -s "$candidate" "$live"
+cmp -s "$work/candidate/10-darkstar-socket.conf" "$drop"
+[[ "$(stat -c '%a:%u:%g' "$work/before/clamd.conf")" == "$(stat -c '%a:%u:%g' "$live")" ]]
+cmp -s "$fresh" "$work/before/freshclam.conf"
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+
+echo "=== PROTECTIVE MASKS AND CORE SERVICES ==="
+for unit in "${units[@]}"; do
+    [[ "$(readlink "/etc/systemd/system/$unit")" == /dev/null ]]
+    [[ "$(systemctl is-enabled "$unit" 2>/dev/null || true)" == masked ]]
+    if systemctl is-active --quiet "$unit"; then
+        echo "STOP: unexpected active scanner unit"; exit 1
+    fi
+    printf '%s: masked and inactive\n' "$unit"
+done
+[[ -z "$(ss -H -lnt 'sport = :3310')" && ! -S /run/clamav/clamd.ctl ]]
+if pgrep -x clamd || pgrep -x clamonacc; then
+    echo "STOP: unexpected scanner process"; exit 1
+fi
+for svc in ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-20s active\n' "$svc"
+done
+accepted=1
+echo "Configuration preparation: PASS (no daemon reload or activation)"
+
+echo "=== FRESHCLAM AND SIGNATURE DATABASE OBSERVATION ==="
+printf 'FreshClam: %s\n' "$(systemctl is-active clamav-freshclam.service || true)"
+for db in main daily bytecode; do
+    found=0
+    for ext in cvd cld; do
+        file="/var/lib/clamav/$db.$ext"
+        if [[ -f "$file" && ! -L "$file" ]]; then
+            found=1
+            stat -c '%n bytes=%s modified=%y' "$file"
+            if info=$(timeout 30s sigtool --info "$file" 2>&1); then
+                printf '%s\n' "$info" | grep -Ei '^(Build time|Version|Signatures|Verification|Functionality level)' || true
+            else
+                printf '%s: signature database inspection not confirmed\n' "$file"
+            fi
+        fi
+    done
+    if (( !found )); then echo "$db: not present yet"; fi
+done
+journalctl -u clamav-freshclam.service -n 20 --no-pager -o cat |
+    grep -Ei 'updated|up.to.date|download|warning|error|retry|rate.limit' || true
+echo "No scanner started; database acceptance and effective socket validation remain separate."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+[Clamconf inspection, Ubuntu Noble](https://manpages.ubuntu.com/manpages/noble/man1/clamconf.1.html) · [FreshClam signature management](https://docs.clamav.net/manual/Usage/SignatureManagement.html) · [Sigtool](https://manpages.ubuntu.com/manpages/noble/man1/sigtool.1.html) · [Wazuh 4.14 ClamAV collection](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html).
