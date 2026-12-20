@@ -1,6 +1,6 @@
 # MAIN-01 Wazuh audit collection — first scoped change
 
-**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; fresh central event validation pending. Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
+**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; WC-04A local event and cleanup passed after recheck; fresh central event correlation prepared. Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
 
 ## Design and boundaries
 
@@ -269,7 +269,7 @@ fi
 | Test | Expected | Actual | Result |
 |---|---|---|---|
 | WC-04A-1 | Temporary one-file rule loads after owner confirmation | Owner approved TEST; expected rule loaded | Passed (scoped) |
-| WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Reported zero successful positive and zero negative matches; positive not confirmed | Not passed; investigate |
+| WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Initial query zero matches; subsequent read-only raw log recheck confirmed one successful positive event and zero negative keyed events | Passed after diagnostic (scoped) |
 | WC-04A-3 | Exact rule removal, no remaining rules compared to baseline, disposable files removed, no reported loss | Exact cleanup succeeded, no rules, enabled=1 and lost/backlog=0 | Passed (scoped) |
 | WC-04B | Separate Atlas lookup correlates the same agent, audit serial/time, test key/path and alert rule where expected | Pending | Planned |
 
@@ -431,10 +431,123 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| WC-04A-R1 | Recover original keyed positive if present, distinguish missing evidence from parser omission | Pending | Planned |
-| WC-04A-R2 | Only if not confirmed, one fresh-process test with exact keyed positive and no keyed negative; owner approval | Pending | Planned |
-| WC-04A-R3 | If retest executed, exact cleanup, baseline restored, lost=0 | Pending | Planned |
+| WC-04A-R1 | Recover original keyed positive if present, distinguish missing evidence from parser omission | Recheck found one original event and zero negative keyed events | Passed (scoped) |
+| WC-04A-R2 | Only if not confirmed, one fresh-process test with exact keyed positive and no keyed negative; owner approval | Original event confirmed before new rule | Not required |
+| WC-04A-R3 | If retest executed, exact cleanup, baseline restored, lost=0 | Retest not executed; initial cleanup passed | Not required |
 
 Manager correlation remains pending and no persistent audit changes authorized. If retest does not produce positive evidence, stop and review actual rule/kernel/log behavior before additional modifications.
 
 Synthetic follow-up preflight: Bash syntax, hex-encoded relative path with CWD, matching success/key and negative refusal passed in separate workspace, not a production test.
+
+## WC-04B — central audit alert correlation (prepared)
+
+Read-only diagnostic confirmed the original local event (one matching successful keyed write, zero negative matches); no retest, rule load or user action needed. Preserve initial zero-match observation as query limitation; exact cause unconfirmed. Initial cleanup already restored no loaded rules with zero loss/backlog. Private evidence retains exact epoch, serial and disposable path. Now return to authorized separate Atlas v1 SSH session, leave MAIN-01 connected. Supply private observed correlation values in placeholders: expected agent 005, key audit-wazuh-w, exact audit epoch/serial; verify active connection/group sync and only selected mapping/alert threshold. Use [Wazuh 4.14 alert management](https://documentation.wazuh.com/4.14/user-manual/manager/alert-management.html) and [event logging](https://documentation.wazuh.com/4.14/user-manual/manager/event-logging.html). Match same agent and exact original audit stamp or decoded serial plus unique disposable fixture, require audit source and expected key; report rule ID/level and match booleans, not full logs or other agent details. Current alerts.json last 32 MiB, archives.json last 32 MiB only if no confirmed alert and available; no archive enablement, indexing config changes, manager restarts, recursive search, raw log disclosure or credentials. No-match is limited to current bounded files (could have rotated, been filtered, or not enabled); check actual threshold and scope before concluding failure. Expected default write alert 80780/80781 or matched related rule; actual rule may differ. Manager alert proves receipt and alert generation for fixture, not indexer/dashboard visibility, negative central behavior, sustained coverage or independent recovery. Stop after output review, no persistent rule yet.
+
+```bash
+EVENT_EPOCH='<observed audit epoch>'
+EVENT_SERIAL='<observed audit serial>'
+FIXTURE='<observed disposable positive file>'
+if [ "$(hostname -s)" = "coc-srv-01" ]; then
+    echo "=== MAIN-01 AGENT CONNECTION ==="
+    sudo /var/ossec/bin/agent_control -i 005 |
+        grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+    sudo /var/ossec/bin/agent_groups -S -i 005
+
+    echo "=== SCOPED AUDIT EVENT CORRELATION ==="
+    sudo python3 - "$EVENT_EPOCH" "$EVENT_SERIAL" "$FIXTURE" <<'PY'
+from pathlib import Path
+import json, re, sys
+import xml.etree.ElementTree as ET
+
+epoch, serial, fixture = sys.argv[1:4]
+stamp = f"audit({epoch}:{serial})"
+key = "audit-wazuh-w"
+limit = 32 * 1024 * 1024
+
+def mapping_summary():
+    try:
+        lines = Path("/var/ossec/etc/lists/audit-keys").read_text().splitlines()
+        print("Standard audit write mapping:", "present" if key + ":write" in lines else "not found")
+    except OSError:
+        print("Standard audit write mapping: unavailable")
+    try:
+        raw = Path("/var/ossec/etc/ossec.conf").read_text()
+        raw = re.sub(r"^\s*<\?xml[^?]*\?>", "", raw, count=1)
+        root = ET.fromstring("<root>" + raw + "</root>")
+        levels = [v.text.strip() for v in root.findall(".//alerts/log_alert_level")
+                  if v.text and v.text.strip().isdigit()]
+        print("Configured alert threshold:", ",".join(levels) if levels else "not explicitly reported")
+    except (OSError, ET.ParseError, UnicodeError):
+        print("Configured alert threshold: unavailable")
+
+def as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+def scan(path):
+    path = Path(path)
+    if not path.is_file():
+        print(f"{path.name}: unavailable")
+        return 0
+    confirmed = partial = malformed = 0
+    with path.open("rb") as f:
+        size = path.stat().st_size
+        start = max(0, size - limit)
+        f.seek(start)
+        if start:
+            f.readline()
+        for raw in f:
+            try:
+                entry = json.loads(raw)
+            except (ValueError, UnicodeError):
+                malformed += 1
+                continue
+            if not isinstance(entry, dict) or str(as_dict(entry.get("agent")).get("id", "")) != "005":
+                continue
+            audit = as_dict(as_dict(entry.get("data")).get("audit"))
+            full = str(entry.get("full_log", ""))
+            stamp_match = stamp in full
+            serial_match = str(audit.get("id", "")) == serial
+            decoded_file = audit.get("file", {})
+            path_match = fixture in full or (isinstance(decoded_file, dict) and decoded_file.get("name") == fixture)
+            if not (stamp_match or (serial_match and path_match)):
+                continue
+            key_match = audit.get("key") == key or bool(re.search(r'\bkey=(?:"audit-wazuh-w"|audit-wazuh-w)(?:\s|$)', full))
+            decoder = str(as_dict(entry.get("decoder")).get("name", ""))
+            audit_source = entry.get("location") == "/var/log/audit/audit.log" or decoder.startswith("auditd")
+            rule = as_dict(entry.get("rule"))
+            rule_id = str(rule.get("id", ""))
+            level = str(rule.get("level", ""))
+            matched = key_match and audit_source and (path.name != "alerts.json" or (rule_id.isdigit() and level.isdigit()))
+            confirmed += int(matched)
+            partial += int(not matched)
+            print(f"Candidate from {path.name}: confirmed={matched}")
+            print(f"  agent=005 serial={serial} exact_stamp={stamp_match} decoded_serial={serial_match}")
+            print(f"  fixture_path={path_match} key={key_match} audit_source={audit_source}")
+            print(f"  rule_id={rule_id if rule_id.isdigit() else 'not reported'} level={level if level.isdigit() else 'not reported'}")
+            print(f"  manager_timestamp={str(entry.get('timestamp', 'not reported'))[:40]}")
+    print(f"{path.name}: confirmed={confirmed} partial={partial} malformed_lines={malformed} bounded_tail={start > 0}")
+    return confirmed
+
+mapping_summary()
+alerts = scan("/var/ossec/logs/alerts/alerts.json")
+if alerts:
+    print("RESULT: matched manager audit alert.")
+else:
+    archives = scan("/var/ossec/logs/archives/archives.json")
+    if archives:
+        print("RESULT: matched manager audit event in archive; alert not confirmed.")
+    else:
+        print("RESULT: no confirmed match in bounded current files; investigate before drawing a conclusion.")
+PY
+else
+    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+fi
+``
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| WC-04B-1 | Existing agent active and sync status captured | Pending | Planned |
+| WC-04B-2 | Expected write mapping/threshold summary captured | Pending | Planned |
+| WC-04B-3 | Same agent/event identity, key and audit source confirmed with actual manager alert rule/level or limited archive/no-match disposition | Pending | Planned |
+
+Synthetic correlation preflight: Bash syntax, exact event match, and exclusion of same-stamp different-agent event passed outside production. Actual Atlas manager results pending.
