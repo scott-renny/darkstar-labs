@@ -1,6 +1,6 @@
 # MAIN-01 — initial risk-based Linux audit baseline
 
-**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); local actual policy events and volume snapshot passed; manager receipt, retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024; local operational observation EVD-0025. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
+**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); local actual policy events and volume snapshot passed; manager receipt passed (3/3 actual events); retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024; local operational observation EVD-0025; manager correlation EVD-0026. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
 
 ## Initial rule selection
 
@@ -413,14 +413,14 @@ fi
 | Test | Expected | Actual | Result |
 |---|---|---|---|
 | AB-05A local actual policy event | One or more successful keyed events referencing the authorized persistence files | Three successful keyed events: one new component and two combined rule file events | Passed (scoped) |
-| AB-05B central receipt | Exact same event from intended agent correlated to manager alert | Pending | Planned |
+| AB-05B central receipt | Exact same event from intended agent correlated to manager alert | 3/3 unique actual policy-change alerts, 80790 and 80781, all level 3; exact stamp, decoded serial, path, key and source matched; no partial/malformed entries | Passed (scoped) |
 | AB-05C volume snapshot | Kernel health, configured thresholds, log count/bytes and sampled span recorded without changing retention | Enabled=1, lost/backlog=0; one file, rotation settings and filesystem headroom recorded; current log fully sampled | Passed (observation only) |
 
 References: [Ubuntu Noble auditd.conf(5)](https://manpages.ubuntu.com/manpages/noble/man5/auditd.conf.5.html), [Wazuh 4.14 Linux system call monitoring](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html). Retention adequacy and approved boot validation remain open.
 
-## AB-05B — manager correlation of actual authorized changes (prepared)
+## AB-05B — manager correlation of actual authorized changes (passed, scoped)
 
-The endpoint recorded three successful keyed events during the approved persistence change (one new component, two generated-file events). Substitute the three exact observed timestamp/serial pairs from private evidence into the procedure. Inspect intended agent connectivity/synchronization and at most a 32 MiB tail of current alerts.json and, only for unmatched events, current archives.json. For confirmed receipt require intended agent, exact audit timestamp/serial in full_log, mapped key, audit source and (for alert) numeric rule/level. Display decoded serial/path separately; a manager log may omit a path, and partial serial/path matches without the exact stamp are not accepted. Count unique events, not alert rows; exclude unrelated agent events. Archive-only matches establish receipt but not alert generation, and no-match is inconclusive. No dashboard/indexing, responses, shared config, archive enablement or changes. No raw records exported. Shell/Python syntax and synthetic two-alert/wrong-agent/one-archive scenarios passed outside production. Manager result pending.
+The endpoint recorded three successful keyed events during the approved persistence change (one new component, two generated-file events). Substitute the three exact observed timestamp/serial pairs from private evidence into the procedure. Inspect intended agent connectivity/synchronization and at most a 32 MiB tail of current alerts.json and, only for unmatched events, current archives.json. For confirmed receipt require intended agent, exact audit timestamp/serial in full_log, mapped key, audit source and (for alert) numeric rule/level. Display decoded serial/path separately; a manager log may omit a path, and partial serial/path matches without the exact stamp are not accepted. Count unique events, not alert rows; exclude unrelated agent events. Archive-only matches establish receipt but not alert generation, and no-match is inconclusive. No dashboard/indexing, responses, shared config, archive enablement or changes. No raw records exported. Shell/Python syntax and synthetic two-alert/wrong-agent/one-archive scenarios passed outside production. Manager result recorded below.
 
 ```bash
 if [ "$(hostname -s)" = "coc-srv-01" ]; then
@@ -515,3 +515,5 @@ fi
 ```
 
 Expected: report all three exact event dispositions, including rule/level where present, agent status and bounded-scan limitations. No claim of all target/architecture coverage, steady-state retention, formal audit or boot validation.
+
+**AB-05B outcome:** Intended Wazuh 4.14.11 agent active and synchronized; all three local policy-change identities matched current manager alerts with exact stamp, decoded serial, target path, mapped key and audit source. One new-component event rule 80790 and two combined-file events rule 80781, all level 3. Three confirmed unique, zero partial/malformed entries, current alert file not tail-truncated; archive lookup unnecessary. No indexing/dashboard test, coverage of every rule/architecture, sustained retention or boot test; no formal assurance/lab completion. Proceed with the separate [ClamAV endpoint protection preflight](main-01-clamav-preflight.md).
