@@ -2555,3 +2555,185 @@ fi
 ```
 
 Bash and Python syntax checked outside production; candidate parse and runtime acceptance require host execution.
+
+## CV-08 — results (scoped)
+
+CV-08 owner TUNE passed (2026-12-20 about 06:24 local): candidate clamconf and exact five-setting diff verified; MaxFileSize 536870912, MaxScanSize 1073741824, MaxThreads 2, MaxQueue 8, AlertExceedsMax yes, unchanged MaxScanTime 120000/MaxRecursion 16/MaxFiles 10000/SelfCheck 3600. Only ClamD restarted (old/new PIDs differed); PONG, enforcing AppArmor, restricted socket, startup settings, updater/agent configuration and other service invocation IDs unchanged. 993596 KiB RSS, 71.1% CPU at elapsed 5 seconds (initial startup snapshot, not sustained load), 21 GiB available, 4 KiB swap, audit enabled 1/lost 0/backlog 0. Scoped installed config/runtime readiness pass; no actual file scan, schedule, boot or independent restore.
+
+## CV-09 — synthetic scan and limit controls (prepared)
+
+CV-09 prepared — three synthetic fixtures under a private user-owned 0700 temporary home directory, no existing user files: non-sparse 64 MiB random benign file, >25 MiB ZIP (compressed synthetic benign data and exact 68-byte standard EICAR fixture, known SHA-256 verified), 513 MiB sparse logical-size file (not a throughput benchmark). Process-only descriptor access as workstation user, ClamAV supplementary group, zero extra caps/no-new-privileges; account groups unchanged; ordinary daemon DAC denied. One scan at a time with 150s client timeout, sample daemon RSS / available memory every 250ms plus endpoints, 12 GiB headroom guard before and after each scan, stop further scans on unexpected outcome. Expected clean rc0 OK, archive rc1 Eicar-Test-Signature FOUND, oversized rc1 Heuristics.Limits.Exceeded.MaxFileSize FOUND (incomplete inspection, not confirmed malware). Separate exact raw local path/alert correlation, manager correlation later; compare clean/archive hashes and oversize metadata, exact synthetic cleanup, daemon PID/conf and core services stable. No removal/quarantine/active response, no full inspection or archive performance claim, no actual Downloads scan, config change, restart, boot or timer. Source: https://www.eicar.org/download-anti-malware-testfile/ ; https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html ; https://manpages.debian.org/testing/clamdscan/clamdscan.1.en.html .
+
+```bash
+LIMITS='/root/darkstar-main-01-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm/scan-limits.1u2zV2yu'
+if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+    sudo bash -s -- "$LIMITS" <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+umask 077
+
+trial=$1
+prep=${trial%/*}
+stage=${prep%/*}
+svc=clamav-daemon.service
+sock=/run/clamav/clamd.ctl
+core=(clamav-daemon.service clamav-daemon.socket clamav-freshclam.service ssh tailscaled docker ollama auditd wazuh-agent rsyslog)
+
+[[ -d "$trial" && ! -L "$trial" && "$(stat -c '%a:%u' "$trial")" == 700:0 ]]
+cmp -s "$trial/candidate/clamd.conf" /etc/clamav/clamd.conf
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
+
+health() {
+    for u in "${core[@]}"; do systemctl is-active --quiet "$u" || return 1; done
+    [[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]] || return 1
+    ! pgrep -x clamonacc || return 1
+    [[ -S "$sock" && "$(stat -c '%a:%U:%G' "$sock")" == 660:clamav:clamav ]] || return 1
+    [[ -z "$(ss -H -lnt 'sport = :3310')" ]] || return 1
+    [[ "$(cat "/proc/$pid/attr/current")" == '/usr/sbin/clamd (enforce)' ]] || return 1
+}
+
+pid=$(systemctl show "$svc" -p MainPID --value)
+[[ "$pid" =~ ^[1-9][0-9]*$ ]]
+health
+awk '/^MemAvailable:/ {ok=($2 >= 12*1024*1024)} END {exit !ok}' /proc/meminfo
+
+uid=$(id -u scott)
+gid=$(id -g scott)
+clamgid=$(getent group clamav | cut -d: -f3)
+[[ "$uid" -gt 0 && "$gid" -gt 0 && "$clamgid" -gt 0 && "$gid" != "$clamgid" ]]
+account_groups=$(id -G scott)
+client=(setpriv --reuid="$uid" --regid="$gid" --groups="$clamgid"
+    --no-new-privs --inh-caps=-all --ambient-caps=-all --bounding-set=-all --reset-env)
+
+echo "=== SCOPED SYNTHETIC TEST ==="
+printf 'Type TEST to create and scan three synthetic files only: '
+read -r approval </dev/tty
+[[ "$approval" == TEST ]] || exit 0
+
+evidence=$(mktemp -d "$trial/synthetic-evidence.XXXXXXXX")
+dir=$("${client[@]}" mktemp -d /home/scott/.darkstar-clamav-limits-test.XXXXXXXX)
+[[ "$dir" == /home/scott/.darkstar-clamav-limits-test.* && -d "$dir" && ! -L "$dir" ]]
+cleanup() {
+    rc=$?
+    trap - EXIT
+    rm -f -- "$dir/clean.bin" "$dir/eicar-archive.zip" "$dir/over-limit.bin"
+    if rmdir -- "$dir"; then
+        echo "Exact synthetic fixtures removed."
+    else
+        echo "STOP: fixture directory not empty; inspect locally." >&2
+        rc=1
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+start_epoch=$(date +%s)
+start=$(date -u -Is)
+printf 'Evidence directory: %s\nFixture directory: %s\nTest start UTC: %s\n' "$evidence" "$dir" "$start"
+
+"${client[@]}" python3 - "$dir" <<'PY'
+import hashlib, os, sys, zipfile
+from pathlib import Path
+
+p = Path(sys.argv[1])
+clean = p / "clean.bin"
+with clean.open("xb") as f:
+    for _ in range(64):
+        f.write(os.urandom(1024**2))
+eicar = bytes.fromhex("58354f2150254041505b345c505a58353428505e2937434329377d2445494341522d5354414e444152442d414e544956495255532d544553542d46494c452124482b482a")
+assert len(eicar) == 68
+assert hashlib.sha256(eicar).hexdigest() == "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"
+with zipfile.ZipFile(p / "eicar-archive.zip", "x", compression=zipfile.ZIP_DEFLATED) as z:
+    z.write(clean, "benign.bin")
+    z.writestr("eicar-test.txt", eicar)
+with (p / "over-limit.bin").open("xb") as f:
+    f.truncate(513 * 1024**2)
+assert 25 * 1024**2 < (p / "eicar-archive.zip").stat().st_size < 512 * 1024**2
+for entry in sorted(p.iterdir()):
+    print(f"{entry.name}: {entry.stat().st_size} bytes")
+PY
+
+[[ "$(stat -c '%a:%u' "$dir")" == "700:$uid" ]]
+if runuser -u clamav -- test -r "$dir/clean.bin"; then
+    echo "STOP: daemon unexpectedly has ordinary read access"; exit 1
+fi
+sha256sum -- "$dir/clean.bin" "$dir/eicar-archive.zip" > "$evidence/hashes.before"
+stat -c '%s:%b:%i:%y' "$dir/over-limit.bin" > "$evidence/oversize.before"
+
+echo "=== SEQUENTIAL DESCRIPTOR SCANS ==="
+python3 - "$dir" "$evidence" "$pid" "${client[@]}" <<'PY'
+import subprocess, sys, time
+from pathlib import Path
+
+root, evidence, pid = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+client = sys.argv[4:]
+def field(path, key):
+    for line in Path(path).read_text().splitlines():
+        if line.startswith(key + ":"):
+            return int(line.split()[1])
+    raise RuntimeError("missing " + key)
+
+tests = [
+    ("clean.bin", "clean", 0),
+    ("eicar-archive.zip", "EICAR", 1),
+    ("over-limit.bin", "limit", 1)
+]
+for name, kind, expected in tests:
+    target = root / name
+    avail = field("/proc/meminfo", "MemAvailable")
+    if avail < 12 * 1024**2:
+        sys.exit("STOP: available memory below guard")
+    rss = field(f"/proc/{pid}/status", "VmRSS")
+    peak, minimum = rss, avail
+    begin = time.monotonic()
+    logfile = evidence / (kind + ".out")
+    with logfile.open("wb") as output:
+        with subprocess.Popen(["timeout", "-k", "5s", "150s", *client,
+                               "clamdscan", "--fdpass", "--no-summary", str(target)],
+                              stdout=output, stderr=subprocess.STDOUT) as process:
+            while process.poll() is None:
+                peak = max(peak, field(f"/proc/{pid}/status", "VmRSS"))
+                minimum = min(minimum, field("/proc/meminfo", "MemAvailable"))
+                time.sleep(0.25)
+            rc = process.returncode
+    peak = max(peak, field(f"/proc/{pid}/status", "VmRSS"))
+    minimum = min(minimum, field("/proc/meminfo", "MemAvailable"))
+    text = logfile.read_text()
+    print(text, end="" if text.endswith("\n") else "\n")
+    prefix = str(target) + ": "
+    lines = [line[len(prefix):] for line in text.splitlines() if line.startswith(prefix)]
+    result = lines[0] if len(lines) == 1 else ""
+    valid = rc == expected and (
+        (kind == "clean" and result == "OK") or
+        (kind == "EICAR" and result.lower().startswith("eicar-test-signature") and result.endswith(" FOUND")) or
+        (kind == "limit" and result.startswith("Heuristics.Limits.Exceeded.MaxFileSize") and result.endswith(" FOUND"))
+    )
+    print(f"{kind}: rc={rc} elapsed={time.monotonic()-begin:.2f}s sampled_peak_rss={peak/1024:.1f} MiB "
+          f"min_available={minimum/1024:.0f} MiB expected_match={valid}", flush=True)
+    if not valid or minimum < 12 * 1024**2:
+        sys.exit("STOP: control or resource guard failed; no further scans")
+PY
+
+echo "=== FIXTURE INTEGRITY AND LOCAL ALERT ATTRIBUTION ==="
+sha256sum -c "$evidence/hashes.before"
+cmp -s "$evidence/oversize.before" <(stat -c '%s:%b:%i:%y' "$dir/over-limit.bin")
+journalctl --since "@$start_epoch" -t clamd --no-pager -o short-iso |
+    grep -F "$dir/" | tee "$evidence/journal-matches.txt"
+grep -F "$dir/eicar-archive.zip:" "$evidence/journal-matches.txt" | grep -i 'Eicar-Test-Signature.*FOUND'
+grep -F "$dir/over-limit.bin:" "$evidence/journal-matches.txt" | grep 'Heuristics.Limits.Exceeded.MaxFileSize.*FOUND'
+
+echo "=== POST-TEST HEALTH ==="
+health
+[[ "$(systemctl show "$svc" -p MainPID --value)" == "$pid" ]]
+[[ "$(id -G scott)" == "$account_groups" ]]
+auditctl -s | grep -E '^(enabled|lost|backlog) '
+echo "CV-09 scoped synthetic controls PASS; limit is not malware."
+echo "No actual Downloads scanned; central receipt and real workload still pending."
+BASH
+else
+    echo "STOP: run on MAIN-01 as Scott."
+fi
+```
+
+Bash/Python syntax and standard EICAR bytes hash checked outside production. Host scan, log and performance outcomes pending.
