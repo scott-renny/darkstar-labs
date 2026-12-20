@@ -1256,3 +1256,150 @@ fi
 ```
 
 References: [EICAR official harmless anti-malware test file](https://www.eicar.org/download-anti-malware-testfile/), [Ubuntu Noble clamdscan(1) scan exit codes](https://manpages.ubuntu.com/manpages/noble/man1/clamdscan.1.html), [Wazuh 4.14 built-in ClamAV alert example rule 52502](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html). Expected rule is a reference, not a claim of actual deployed alert. Local and manager detection outcomes pending.
+
+## CV-03 observation and CV-03A — confinement-aware controlled scan retry
+
+CV-03 first local test failed at the clean control (access denied, exit 2); both temporary fixtures and directory removed; positive scan not attempted. Runtime daemon/socket, updater and all core services were active at precheck, on-access masked and restricted actual socket unchanged. Root cause not yet established. CV-03A inspects effective service visibility and scoped AppArmor denials then selects a shared temporary test parent without changing security policy; clean first, EICAR only after clean passes. Central detection and startup remain pending.
+
+Default path scanning requires the daemon to see and read the path; PrivateTmp can isolate both /tmp and /var/tmp; AppArmor may independently deny access. Do not disable or loosen either control. Inspect the actual loaded service properties and process profile, bounded old-fixture denials (absence not conclusive), host/daemon directory identities. Use shared /tmp if available, else a unique top-level /home sibling directory only if its parent is shared; never put test data in an actual user profile, signature database, or socket directory. Stop if no suitable shared parent. No scan via untrusted paths or changes to the mount namespace. Validate the clean file's DAC readability and inode visibility before path-mode scan. Keep only scoped output in protected evidence, exact fixture cleanup, no auto-remediation. Replace the three placeholders below from the private evidence before execution. Positive scan only after negative passes; no configuration, package, startup or service changes. A successful retry proves local scanning of this chosen fixture, not arbitrary directory coverage. Correlate central alerts independently.
+
+```bash
+PREP='/root/darkstar-main-01-clamav-preinstall.<stage>/config-preparation.<id>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$PREP" <<'BASH'
+set -euo pipefail
+umask 077
+prep=$1
+stage=${prep%/*}
+old='/var/tmp/darkstar-clamav-test.<previous-id>/'
+[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
+cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
+cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+for svc in clamav-daemon.service clamav-daemon.socket clamav-freshclam; do
+    systemctl is-active --quiet "$svc"
+done
+[[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]]
+if pgrep -x clamonacc; then exit 1; fi
+[[ -S /run/clamav/clamd.ctl && ! -L /run/clamav/clamd.ctl ]]
+[[ "$(stat -c '%a:%G' /run/clamav/clamd.ctl)" == 660:clamav ]]
+[[ -z "$(ss -H -lnt 'sport = :3310')" ]]
+pid=$(systemctl show clamav-daemon.service -p MainPID --value)
+[[ "$pid" =~ ^[1-9][0-9]*$ && "$(cat "/proc/$pid/comm")" == clamd ]]
+
+echo "=== CONFINEMENT AND PREVIOUS DENIAL ==="
+systemctl show clamav-daemon.service -p PrivateTmp -p ProtectHome -p ProtectSystem -p InaccessiblePaths
+printf 'ClamD profile: '
+cat "/proc/$pid/attr/current"
+tail -c 2097152 /var/log/audit/audit.log | grep -F "$old" | grep -F 'apparmor="DENIED"' || true
+journalctl -k --since '<previous-test-start-UTC-minus-one-minute>' -n 500 --no-pager | grep -F "$old" | grep -F 'apparmor="DENIED"' || true
+
+echo "=== SELECT SHARED FIXTURE LOCATION ==="
+shared() {
+    local host daemon
+    [[ -d "$1" && ! -L "$1" && "$(stat -c '%u' "$1")" == 0 ]] || return 1
+    host=$(stat -Lc '%d:%i' "$1") || return 1
+    daemon=$(stat -Lc '%d:%i' "/proc/$pid/root$1") || return 1
+    [[ "$host" == "$daemon" ]]
+}
+for path in /var/tmp /tmp /home; do
+    if shared "$path"; then
+        printf '%s: same directory in host and daemon views\n' "$path"
+    else
+        printf '%s: not confirmed shared\n' "$path"
+    fi
+done
+if shared /tmp; then
+    parent=/tmp
+elif shared /home; then
+    parent=/home
+else
+    echo "STOP: no suitable shared test parent; review confinement"; exit 1
+fi
+printf 'Type RETEST to create two temporary test-only files under %s: ' "$parent"
+read -r approval </dev/tty
+[[ "$approval" == RETEST ]] || exit 0
+
+evidence=$(mktemp -d "$prep/local-scan-evidence.XXXXXXXX")
+dir=$(mktemp -d "$parent/darkstar-clamav-test.XXXXXXXX")
+negative="$dir/clean-control.txt"
+positive="$dir/eicar-test.txt"
+cleanup() {
+    local rc=$?
+    trap - EXIT
+    if [[ "$dir" == "$parent"/darkstar-clamav-test.* &&
+          -d "$dir" && ! -L "$dir" && "$(stat -c '%u' "$dir")" == 0 ]] &&
+       rm -f -- "$negative" "$positive" && rmdir -- "$dir"; then
+        echo "Test fixtures and directory removed."
+    else
+        echo "STOP: fixture cleanup requires review"; rc=1
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+chgrp clamav "$dir"
+chmod 0750 "$dir"
+start=$(date -u -Is)
+start_local=$(date '+%F %T')
+printf 'Evidence directory: %s\nTest start UTC: %s\n' "$evidence" "$start"
+printf 'Clean control: %s\nEICAR fixture (only created after clean pass): %s\n' "$negative" "$positive"
+printf '%s\n' 'DARKSTAR authorized clean scan control.' > "$negative"
+chgrp clamav "$negative"
+chmod 0640 "$negative"
+runuser -u clamav -- test -r "$negative"
+[[ "$(stat -Lc '%d:%i' "$negative")" == "$(stat -Lc '%d:%i' "/proc/$pid/root$negative")" ]]
+negative_hash=$(sha256sum "$negative" | awk '{print $1}')
+
+echo "=== CLEAN CONTROL ==="
+rc=0
+timeout 30s clamdscan --no-summary "$negative" > "$evidence/clean-result.txt" 2>&1 || rc=$?
+cat "$evidence/clean-result.txt"
+printf 'Clean exit code: %s\n' "$rc"
+if [[ "$rc" != 0 ]] || ! grep -Fxq "$negative: OK" "$evidence/clean-result.txt"; then
+    echo "STOP: clean control failed; EICAR not created."
+    tail -c 2097152 /var/log/audit/audit.log | grep -F "$dir/" | grep -F 'apparmor="DENIED"' || true
+    exit 1
+fi
+
+echo "=== HARMLESS EICAR POSITIVE CONTROL ==="
+printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$positive"
+chgrp clamav "$positive"
+chmod 0640 "$positive"
+positive_hash=$(sha256sum "$positive" | awk '{print $1}')
+[[ "$(wc -c < "$positive")" -eq 68 && "$positive_hash" == 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f ]]
+rc=0
+timeout 30s clamdscan --no-summary "$positive" > "$evidence/eicar-result.txt" 2>&1 || rc=$?
+cat "$evidence/eicar-result.txt"
+printf 'EICAR exit code: %s\n' "$rc"
+[[ "$rc" == 1 ]]
+grep -F "$positive: " "$evidence/eicar-result.txt" | grep -Ei 'EICAR.*FOUND'
+[[ "$(sha256sum "$positive" | awk '{print $1}')" == "$positive_hash" ]]
+[[ "$(sha256sum "$negative" | awk '{print $1}')" == "$negative_hash" ]]
+echo "Both fixture hashes unchanged."
+
+echo "=== SCOPED LOG ROUTES ==="
+sleep 2
+for log in /var/log/clamav/clamav.log /var/log/syslog; do
+    printf '%s:\n' "$log"
+    if [[ -f "$log" && ! -L "$log" ]]; then
+        tail -c 2097152 "$log" | grep -F "$dir/" | tee "$evidence/$(basename "$log").matches" || true
+    fi
+done
+journalctl -t clamd --since "$start_local" -n 200 --no-pager -o short-iso-precise |
+    grep -F "$dir/" | tee "$evidence/journal.matches" || true
+
+echo "=== CORE HEALTH ==="
+for svc in clamav-daemon.service clamav-daemon.socket clamav-freshclam ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-25s active\n' "$svc"
+done
+echo "Local controls PASS; manager receipt requires separate correlation."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+References: [ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html), [systemd PrivateTmp](https://www.freedesktop.org/software/systemd/man/255/systemd.exec.html), [Ubuntu AppArmor](https://ubuntu.com/server/docs/how-to/security/apparmor/). Shell syntax checked outside production; actual retry pending.
