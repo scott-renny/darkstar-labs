@@ -2865,3 +2865,119 @@ fi
 ```
 
 Bash/Python syntax checked outside production. Actual central receipt and classification pending.
+
+## CV-10 — results and classification gap
+
+CV-10 scoped central receipt passed; classification gap open (2026-12-20). Atlas v1 manager 4.14.11-1, MAIN-01 agent 005 active/synchronized v4.14.11. Two exact EICAR archive records 11:33:34.662/.663 UTC and two exact MaxFileSize limit records 11:33:34.670 UTC; all native rule 52502 level 8, description "ClamAV: Virus detected", decoder clamd, location journald; exact raw path/signature/time true, decoded_path false, partial=0, clean_FOUND=0, malformed=0, bounded_tail=False. Two records per exercise, not separate infections. Native broad malware classification treats the intentional limit warning as malware; preserve limit visibility and genuine detection. No manager rule or configuration changed, actual Downloads scanning/timer not yet tested.
+
+## CV-11 — manager ruleset preflight (prepared)
+
+CV-11 prepared — read-only Atlas v1 installed ruleset preflight: check manager version/active status and existing wazuh-analysisd -t; extract configured rule directories, includes/excludes and log_alert_level, manager active-response selectors (no credentials or whole config); inventory candidate XML rule IDs (comment-stripped textual inventory, not full loaded-ruleset proof), related vendor 52500/52502/52511 and related custom rules, provide unused candidate IDs not reserved until review. Proposed narrow child of 52502 with terminal signature matching Heuristics.Limits.Exceeded[.specific-limit] FOUND, explicit level 5 incomplete-inspection warning (if threshold allows), keep true malware rule 52502 level 8 and its escalation behavior, no broad suppression, no automatic action or vendor file overwrite. Verify groups, conflicting rules and active response, isolated positive/negative/correlation tests and exact rollback before separately approved apply; 4.14-specific rule syntax, track compatibility with planned Wazuh 5 migration. No manager restart/config change in this preflight. See https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/ruleset-xml-syntax/rules.html .
+
+```bash
+if [ "$(hostname -s)" = coc-srv-01 ]; then
+    echo "=== MANAGER HEALTH AND RULESET PREFLIGHT ==="
+    dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
+    systemctl is-active wazuh-manager
+    if ! sudo /var/ossec/bin/wazuh-analysisd -t; then
+        echo "STOP: existing ruleset validation failed."
+        exit 1
+    fi
+    echo "Existing ruleset validation: PASS"
+
+    sudo python3 - <<'PY'
+from pathlib import Path
+from collections import Counter
+import re, xml.etree.ElementTree as ET
+
+base = Path("/var/ossec")
+def parse(p):
+    s = p.read_text()
+    s = re.sub(r"^\s*<\?xml[^?]*\?>", "", s, count=1)
+    return ET.fromstring("<root>" + s + "</root>")
+
+cfg = parse(base / "etc/ossec.conf")
+
+print("=== RULE LOADING AND ALERT THRESHOLD ===")
+for node in cfg.findall(".//ruleset"):
+    for tag in ("rule_dir", "rule_include", "rule_exclude"):
+        for entry in node.findall(tag):
+            print(tag, (entry.text or "").strip(), dict(entry.attrib))
+
+print("log_alert_level:", [e.text for e in cfg.findall(".//alerts/log_alert_level")])
+
+print("=== ACTIVE RESPONSE SELECTORS (MANAGER ONLY) ===")
+responses = cfg.findall(".//active-response")
+print("Total response sections:", len(responses))
+for section in responses:
+    print({k: (section.findtext(k) or "").strip()
+           for k in ("disabled", "command", "location", "level", "rules_id", "rules_group")
+           if section.find(k) is not None})
+
+print("=== INSTALLED CLAMAV RULES AND CUSTOM-ID INVENTORY ===")
+files = set()
+for directory in (base / "ruleset/rules", base / "etc/rules"):
+    files.update(directory.glob("*.xml"))
+
+for entry in cfg.findall(".//ruleset/rule_dir"):
+    directory = base / (entry.text or "").strip()
+    if not directory.is_dir():
+        print("STOP: unavailable rule directory:", directory)
+        raise SystemExit(1)
+    files.update(directory.glob("*.xml"))
+
+for entry in cfg.findall(".//ruleset/rule_include"):
+    name = (entry.text or "").strip()
+    candidates = [base / name, base / "ruleset/rules" / name, base / "etc/rules" / name]
+    matched = {p for p in candidates if p.is_file()}
+    if not matched:
+        print("STOP: rule_include requires review:", name)
+        raise SystemExit(1)
+    files.update(matched)
+
+ids = Counter()
+custom = []
+related = []
+for p in sorted(files):
+    try:
+        content = re.sub(r"<!--.*?-->", "", p.read_text(), flags=re.S)
+    except (OSError, UnicodeError) as ex:
+        print("STOP: rule file requires review:", p.name, type(ex).__name__)
+        raise SystemExit(1)
+    for match in re.finditer(r"<rule(?=\s)[^>]*>.*?</rule\s*>", content, re.S):
+        raw = match.group()
+        opening = raw.split(">", 1)[0]
+        idmatch = re.search(r"""\bid\s*=\s*["'](\d+)["']""", opening)
+        if not idmatch:
+            continue
+        rid = idmatch.group(1)
+        ids[int(rid)] += 1
+        vendor = (base / "ruleset/rules") in p.parents
+
+        if not vendor:
+            custom.append((p.name, rid))
+
+        if (rid in ("52500", "52502", "52511") or
+            (not vendor and re.search(r"clam(?:d|av)|52500|52502|52511|Heuristics\.Limits", raw, re.I))):
+            related.append((p.name, raw.strip()))
+
+print("Rule files inspected:", len(files))
+print("Related rules:")
+for filename, snippet in related:
+    print(filename, snippet)
+
+print("Custom rule IDs by file:")
+for filename in sorted({f for f, _ in custom}):
+    print(filename, " ".join(rid for f, rid in custom if f == filename))
+
+print("Candidate unoccupied rule IDs (not reserved):",
+      [n for n in range(100500, 100510) if n not in ids])
+print("Duplicate ID entries:", sum(v > 1 for v in ids.values()))
+print("Read-only inventory; no rule edits or manager restart.")
+PY
+else
+    echo "STOP: run on Atlas v1."
+fi
+```
+
+Syntax checked outside production; actual rule inventory, threshold, and custom rule behavior pending.
