@@ -2261,3 +2261,92 @@ fi
 ```
 
 Shell/Python syntax checked outside production; actual outcomes pending.
+
+## CV-06B — results (scoped)
+
+CV-06B passed (scoped; 2026-12-20). FreshClam daily.cld v28217 downloaded at 01:57:11 Toronto time; ClamD SelfCheck noted modification at 02:51:16, logged successful database reload (3628218 signatures) and activation at 02:51:20, then subsequent hourly SelfChecks OK through 05:51. On-disk daily.cld v28217 verification OK (build 06:27 UTC); exact loaded version was not queried (VERSION disabled). Atlas v1 manager and agent v4.14.11, agent active/synchronized. Two native rule 52502 level 8 clamd/journald alert records at 07:51:17.208 UTC match the exact raw private descriptor-test path, EICAR signature and time (one test, decoded path did not match); zero partial, clean FOUND or malformed fixture records, no bounded-tail truncation. Existing collector sufficient for tested route; no custom detection or duplicate collector. Above 25 MiB: 9 installer/package candidates (1935.69 MiB), 1 archive (391.85 MiB), 1 disk/VM image (2948.44 MiB), extension classification only. These are unscanned, not clean; the 2+ GiB image is outside documented ClamAV single-file design limits. No Downloads file scanned; no new changes.
+
+## CV-07 — bounded read-only scan-limit sizing (prepared)
+
+CV-07 (prepared) — bounded read-only scan-limit sizing: report aggregate largest size and counts by extension category, top-level eligibility and installer counts at 25/100/256/512/1024 MiB, >2 GiB count; check canonical Downloads scope, mount boundaries, regular-file metadata, traversal completeness, installed effective limits and memory/daemon snapshot. No names or content, no setting change or scan. Select the smallest useful top-level candidate after observing results; any raised MaxFileSize/MaxScanSize requires separately approved guarded daemon-only change and controlled resource/limit validation. Preserve on-access mask, restrictive socket, AppArmor and existing logging; no removal/quarantine or automated response, no independent restore or boot acceptance. MaxScanSize includes container/expanded content, so top-level eligibility is not comprehensive scan coverage; preserve time, recursion and inner file limits and document unsupported/limited results. Treat publisher checksums/signatures as a separate integrity control for large images. Do not install a second scanner or timer at this stage. Reference: https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html (validate installed version's documentation before changing settings).
+
+Run as the authorized workstation user from MAIN-01, not Atlas v1:
+
+```bash
+if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+    echo "=== SIZE-LIMIT COVERAGE OPTIONS (METADATA ONLY) ==="
+    if ! timeout 20s python3 - <<'PY'
+from pathlib import Path
+from collections import defaultdict
+import os, re, stat, sys
+
+root = Path.home() / "Downloads"
+if not root.is_dir() or root.resolve() != root:
+    sys.exit("STOP: unexpected Downloads path")
+
+for line in open("/proc/self/mountinfo"):
+    mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4])
+    if mount == str(root) or mount.startswith(str(root) + "/"):
+        sys.exit("STOP: target or nested mount")
+
+groups = (
+    ("disk / VM image", (".iso", ".img", ".qcow2", ".vhd", ".vhdx", ".vmdk", ".ova")),
+    ("installer / package", (".deb", ".rpm", ".msi", ".exe", ".appimage", ".run", ".msix", ".apk")),
+    ("archive", (".zip", ".7z", ".rar", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".gz", ".xz", ".bz2", ".zst")),
+)
+data = defaultdict(list)
+device = root.stat().st_dev
+def fail(error):
+    sys.exit("STOP: directory traversal incomplete")
+
+try:
+    for base, dirs, files in os.walk(root, followlinks=False, onerror=fail):
+        dirs[:] = [d for d in dirs if (s := os.lstat(Path(base) / d)).st_dev == device
+                   and stat.S_ISDIR(s.st_mode)]
+        for name in files:
+            s = os.lstat(Path(base) / name)
+            if s.st_dev != device or not stat.S_ISREG(s.st_mode):
+                continue
+            category = next((label for label, suffixes in groups
+                             if name.lower().endswith(suffixes)), "other")
+            data[category].append(s.st_size)
+except OSError:
+    sys.exit("STOP: metadata traversal incomplete")
+
+all_files = [size for files in data.values() for size in files]
+for category, sizes in sorted(data.items()):
+    print(f"{category}: count={len(sizes)} largest={max(sizes)/1024**2:.2f} MiB")
+
+print("\nProposed limits (eligibility only; not scan results):")
+for mib in (25, 100, 256, 512, 1024):
+    cap = mib * 1024**2
+    eligible = [size for size in all_files if size <= cap]
+    installers = data.get("installer / package", [])
+    n = sum(size <= cap for size in installers)
+    print(f"{mib:4d} MiB: files={len(eligible)}/{len(all_files)} "
+          f"installers={n}/{len(installers)} "
+          f"eligible_size={sum(eligible)/1024**2:.2f} MiB")
+print(f"Files over 2 GiB: {sum(size > 2*1024**3 for size in all_files)}")
+PY
+    then
+        echo 'STOP: inventory incomplete; do not use partial counts.'
+        exit 1
+    fi
+
+    echo "=== ACTIVE SCAN LIMITS ==="
+    sudo clamconf -c /etc/clamav 2>/dev/null |
+        grep -E '^(MaxFileSize|MaxScanSize|MaxScanTime|MaxRecursion|MaxFiles|ConcurrentDatabaseReload|AlertExceedsMax|MaxThreads|MaxQueue|SelfCheck)([[:space:]]|$)'
+
+    echo "=== RESOURCE BASELINE ==="
+    free -h
+    pid=$(systemctl show clamav-daemon.service -p MainPID --value)
+    ps -p "$pid" -o user,pid,rss,pcpu,etime,comm
+    uptime
+
+    echo "Read-only sizing; no file contents scanned or settings changed."
+else
+    echo "STOP: run on MAIN-01 as Scott."
+fi
+```
+
+Bash and Python syntax checked outside production; metadata and resource outcomes pending.
