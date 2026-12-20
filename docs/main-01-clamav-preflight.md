@@ -2100,3 +2100,164 @@ fi
 ```
 
 Shell/Python syntax checked outside MAIN-01; privilege and real daemon behaviour require host evidence.
+
+## CV-06A observed and CV-06B — read-only central attribution, reload and oversize triage (prepared)
+
+CV-06A owner TEST passed: process-only UID/GID 1000, supplementary group 133 (ClamAV), CapEff zero, NoNewPrivs=1; persistent account groups unchanged. No target/nested mounts; eligibility inventory 12 files, one <=25 MiB (4.41 MiB), 11 above limit (5275.98 MiB), one >2 GiB. No actual Downloads files scanned. Private 0700 user fixture directory, 0600 files, ordinary daemon DAC denial, descriptor-passing clean rc0 OK and EICAR rc1 FOUND, both hashes unchanged, exact cleanup passed; two local clamd journal records contained actual positive fixture path and signature (no descriptor-only matches reported). All ten services active, approved config/socket/on-access mask/AppArmor unchanged. ClamD SelfCheck at 02:51:16 detected database modification and began reading databases after FreshClam v28217 update; completion or exact loaded version not established by that output. Native manager alert for this exact descriptor fixture pending. Coverage is limited; 11 current files are ineligible at existing top-level size limit, not clean.
+
+Do not treat the limited Downloads scan as comprehensive coverage. Retain engine limits pending classification of oversized files: extension-derived aggregate categories only (not actual type or integrity proof), no names or contents, canonical target/no nested mounts and non-following physical traversal. Later evaluate publisher checksum/signature for trusted installation/VM images where available, and a separate justified bounded scan for other types. One file currently qualifies by top-level size; future influx may change. On MAIN-01 inspect bounded ClamD natural SelfCheck/reload messages and on-disk sigtool info; reload initiation is not completion, and even completed reload plus disk version is not a direct loaded-version query. No enabling administrative protocol, forced update/reload or configuration edits. On Atlas v1 report installed manager version (separate upgrade work may change it); match exact fixture/time/agent 005/native ClamAV rule 52502 (level >=3)/clamd decoder or program, count duplicate records as one test, no clean FOUND expected. Report raw and decoded path independently; if no record, optional existing archive read only; bounded current files not exhaustive, especially after upgrade/rotation. No new collector, timer, scan, restart or on-access. [Wazuh native rule reference](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html) · [ClamD SelfCheck and concurrent database reload](https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html).
+
+MAIN-01:
+
+```bash
+if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+    echo "=== NATURAL DATABASE RELOAD ==="
+    sudo tail -c 524288 /var/log/clamav/clamav.log |
+        grep -Ei 'SelfCheck|Reading databases|database.*reload|reload.*database|activating.*database|reload.*fail' |
+        tail -n 18
+    echo "=== CURRENT ON-DISK DAILY DATABASE ==="
+    for db in /var/lib/clamav/daily.cld /var/lib/clamav/daily.cvd; do
+        if sudo test -f "$db"; then
+            sudo timeout 30s sigtool --info "$db" |
+                grep -E '^(Build time|Version|Signatures|Verification)'
+        fi
+    done
+    echo "=== OVERSIZE FILE CATEGORIES (NO FILENAMES) ==="
+    timeout 20s python3 - <<'PY'
+from pathlib import Path
+from collections import defaultdict
+import os, re, stat, sys
+
+root = Path.home() / "Downloads"
+if not root.is_dir() or root.resolve() != root:
+    sys.exit("STOP: unexpected Downloads path")
+for line in open("/proc/self/mountinfo"):
+    mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4])
+    if mount == str(root) or mount.startswith(str(root) + "/"):
+        sys.exit("STOP: target or nested mount")
+groups = (
+    ("disk / VM image", (".iso", ".img", ".qcow2", ".vhd", ".vhdx", ".vmdk", ".ova")),
+    ("installer / package", (".deb", ".rpm", ".msi", ".exe", ".appimage", ".run", ".msix", ".apk")),
+    ("archive", (".zip", ".7z", ".rar", ".tar", ".tar.gz", ".tar.xz", ".tgz", ".gz", ".xz", ".bz2", ".zst")),
+    ("media", (".mp4", ".mkv", ".mov", ".avi", ".webm", ".mp3", ".flac", ".wav")),
+    ("document / data", (".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".json", ".sql", ".db")),
+)
+counts = defaultdict(lambda: [0, 0])
+dev = root.stat().st_dev
+def fail(error):
+    sys.exit('STOP: directory traversal incomplete')
+try:
+    for base, dirs, files in os.walk(root, followlinks=False, onerror=fail):
+        dirs[:] = [d for d in dirs if
+                   (s := os.lstat(Path(base) / d)).st_dev == dev and stat.S_ISDIR(s.st_mode)]
+        for name in files:
+            s = os.lstat(Path(base) / name)
+            if s.st_dev != dev or not stat.S_ISREG(s.st_mode):
+                continue
+            if s.st_size <= 25 * 1024**2:
+                continue
+            category = next((label for label, suffixes in groups
+                             if name.lower().endswith(suffixes)), "other / unknown")
+            counts[category][0] += 1
+            counts[category][1] += s.st_size
+except OSError:
+    sys.exit('STOP: metadata traversal incomplete')
+for category, (n, size) in sorted(counts.items()):
+    print(f"{category}: files={n}, total={size/1024**2:.2f} MiB")
+print("Extension categories only; no file contents or names disclosed.")
+PY
+else
+    echo "STOP: run on MAIN-01 as Scott."
+fi
+```
+
+Atlas v1 (replace fixture ID and start from private evidence):
+
+```bash
+if [ "$(hostname -s)" = coc-srv-01 ]; then
+    echo "=== MAIN-01 AGENT STATUS ==="
+    dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
+    sudo /var/ossec/bin/agent_control -i 005 |
+        grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+    sudo /var/ossec/bin/agent_groups -S -i 005
+
+    echo "=== EXACT DESCRIPTOR-PASSING EVENT CORRELATION ==="
+    sudo python3 - <<'PY'
+from pathlib import Path
+from datetime import datetime, timedelta, timezone
+import json, re
+
+positive = "/home/scott/.darkstar-clamav-fd-test.<fixture-id>/eicar-test.txt"
+negative = "/home/scott/.darkstar-clamav-fd-test.<fixture-id>/clean-control.txt"
+start = datetime.fromisoformat("<fixture-start-utc>")
+limit = 32 * 1024 * 1024
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+def scan(filename, alerts):
+    path = Path(filename)
+    if not path.is_file():
+        print(f"{path.name}: unavailable")
+        return 0, 0
+    confirmed = partial = clean_found = malformed = 0
+    with path.open("rb") as f:
+        size = f.seek(0, 2)
+        f.seek(max(0, size-limit))
+        if size > limit:
+            f.readline()
+        for line in f:
+            if positive.encode() not in line and negative.encode() not in line:
+                continue
+            try:
+                event = json.loads(line)
+                if not isinstance(event, dict):
+                    raise ValueError("not an object")
+            except (ValueError, UnicodeError):
+                malformed += 1
+                continue
+            if str(obj(event.get("agent")).get("id")) != "005":
+                continue
+            raw = str(event.get("full_log", ""))
+            ts = event.get("timestamp", "")
+            try:
+                time_ok = start - timedelta(minutes=1) <= datetime.fromisoformat(ts) <= datetime.now(timezone.utc) + timedelta(minutes=1)
+            except (TypeError, ValueError):
+                time_ok = False
+            if time_ok and re.search(re.escape(negative) + r":.*\bFOUND\b", raw, re.I):
+                clean_found += 1
+            decoded = obj(event.get("data")).get("url") == positive
+            if positive + ":" not in raw and not decoded:
+                continue
+            exact = bool(re.search(re.escape(positive) + r":\s*Eicar-Test-Signature.*\bFOUND\b", raw, re.I))
+            rule = obj(event.get("rule"))
+            decoder = obj(event.get("decoder")).get("name")
+            program = obj(event.get("predecoder")).get("program_name")
+            native = (str(rule.get("id")) == "52502" and
+                      isinstance(rule.get("level"), int) and rule["level"] >= 3 and
+                      (decoder == "clamd" or program == "clamd"))
+            ok = exact and time_ok and (native if alerts else True)
+            confirmed += int(ok)
+            partial += int(not ok)
+            print(f"{path.name}: confirmed={ok} exact_path_signature={exact} "
+                  f"decoded_path={decoded} time_ok={time_ok} rule={rule.get('id')} "
+                  f"level={rule.get('level')} decoder={decoder} "
+                  f"location={event.get('location')} timestamp={ts}")
+    print(f"{path.name}: confirmed={confirmed} partial={partial} "
+          f"clean_FOUND={clean_found} malformed={malformed} bounded_tail={size > limit}")
+    return confirmed, clean_found
+
+hits, clean = scan("/var/ossec/logs/alerts/alerts.json", True)
+if hits and not clean:
+    print("RESULT: native manager alert matched exact descriptor-passing fixture.")
+    print("Multiple records refer to one test.")
+else:
+    scan("/var/ossec/logs/archives/archives.json", False)
+    print("RESULT: manager alert acceptance not confirmed; archive receipt is not an alert.")
+PY
+else
+    echo "STOP: run on Atlas v1."
+fi
+```
+
+Shell/Python syntax checked outside production; actual outcomes pending.
