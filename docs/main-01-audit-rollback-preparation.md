@@ -1,6 +1,6 @@
 # MAIN-01 audit/log collection — local rollback preparation
 
-**Prepared:** 2026-12-19 · **Status:** prepared, not executed. Reuse existing lab references DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. This is supporting exercise evidence, not a new lab or independent DRP test. [Phase 1 discovery](main-01-security-discovery.md) and [integrated plan](main-01-hardening-labs.md) provide the baseline and gates.
+**Prepared:** 2026-12-19 · **Status:** RB-01–03 passed (scoped); live service rollback and independent recovery not tested. Reuse existing lab references DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. This is supporting exercise evidence, not a new lab or independent DRP test. [Phase 1 discovery](main-01-security-discovery.md) and [integrated plan](main-01-hardening-labs.md) provide the baseline and gates.
 
 ## Scope and prerequisites
 
@@ -62,8 +62,10 @@ fi
 
 | Test | Expected | Observed | Result |
 |---|---|---|---|
-| RB-01 protected local directory | Unique root-owned mode 0700 directory; retain path privately | Pending | Planned |
-| RB-02 before-state copies | Four files copied; bytes and selected metadata match | Pending | Planned |
-| RB-03 scratch restoration | Four files restored into scratch, equal contents and selected metadata; production untouched | Pending | Planned |
+| RB-01 protected local directory | Unique root-owned mode 0700 directory; retain path privately | Unique root-owned 0700 directory observed | Passed (scoped) |
+| RB-02 before-state copies | Four files copied; bytes and selected metadata match | Four candidate copies verified | Passed (scoped) |
+| RB-03 scratch restoration | Four files restored into scratch, equal contents and selected metadata; production untouched | Four scratch restores verified; no live overwrite | Passed (scoped) |
 
 **Next approval:** Review RB-01–03 results; prepare a single workstation-local Wazuh audit source change with exact reversal restoring the saved ossec.conf, version-matched syntax test, agent-only restart, local/manager health and bounded event tests and rollback triggers. Independently design a narrowly targeted audit rule trial with its own reversal; no broad rules or immutable configuration. No Atlas default group edit or automated blocking. Approve each actual change before application. Independent recovery and formal audit remain unaccepted.
+
+**Observed result (December 19):** Owner reports all four copy and scratch-restore checks passed, directory root:root mode 0700. No live files overwritten. Record exact path privately. This is scoped file rollback rehearsal, not an actual restoration of live service or independent recovery. Continue with the [planned local audit collection procedure](main-01-wazuh-audit-collection.md); execution remains pending and requires operator confirmation.

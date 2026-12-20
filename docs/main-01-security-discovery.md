@@ -1,6 +1,6 @@
 # MAIN-01 security discovery — Phase 1 procedure
 
-**Prepared:** 2026-12-19 · **Status:** Steps 1–9 observed and reviewed (scoped); change-specific local rollback rehearsal prepared separately, not executed. Independent recovery remains deferred.  
+**Prepared:** 2026-12-19 · **Status:** Steps 1–9 observed and reviewed (scoped); change-specific local rollback rehearsal passed (scoped). Independent recovery remains deferred.  
 **Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
 
 ## Objective and preconditions
@@ -512,7 +512,7 @@ fi
 | P1-37 change baseline | Intended core services, disk and inode headroom captured; no workload disruption | Six services active, no failed units, ample free filesystem space and inodes | Observed (scoped) |
 | P1-38 rollback inputs | Existing config metadata, audit runtime state and reload/stop properties captured; missing files flagged | Four candidate files and directory metadata captured; auditd active, mutable and zero reported lost/backlog | Observed (scoped) |
 | P1-39 syntax readiness | SSH syntax and existing logcollector configuration checks succeed or blockers recorded | Both SSH syntax and logcollector test passed | Observed (scoped) |
-| P1-40 recovery readiness | Tool inventory and owner-confirmed console/unlock/independent restore status recorded without secrets | Timeshift present; prior commissioning console, unlock and recovery-media evidence reused at owner request; local scratch restore pending; independent backup deferred | Observed (scoped) |
+| P1-40 recovery readiness | Tool inventory and owner-confirmed console/unlock/independent restore status recorded without secrets | Timeshift present; prior commissioning console, unlock and recovery-media evidence reused at owner request; local scratch restore subsequently passed; independent backup deferred | Observed (scoped) |
 
 **Acceptance:** Read-only baseline information captured or blocker recorded, no changes. This is NOT a completed rollback or DR test. Before any approved live change, specify narrow scope, root-only before-state copy, demonstrate scratch restore with integrity/metadata checks, document precise reversal and stop conditions; rehearse disruptive changes in isolation. Keep remote access controls, SSH, firewall, network, encryption, kernel boot, reboot and high-impact changes gated by physical and independent recovery prerequisites. Low-risk local audit/log collection work may only proceed after change-specific rollback is tested and owner explicitly approves scope and residual recovery limitations. Independent backup/restore acceptance stays separate under the private DRP.
 
