@@ -2350,3 +2350,208 @@ fi
 ```
 
 Bash and Python syntax checked outside production; metadata and resource outcomes pending.
+
+## CV-07 — assessment results
+
+CV-07 observed (2026-12-20 06:19 Toronto time, owner terminal, metadata only): Downloads now 13 files; 10 installer/package candidates (largest 478.20 MiB), one archive (391.85 MiB), one image (2948.44 MiB), one other (2.18 MiB). Top-level eligibility at 25/100/256/512/1024 MiB respectively 2/13, 3/13, 7/13, 12/13, 12/13; installer eligibility 1/10, 2/10, 6/10, 10/10, 10/10; eligible sizes 6.59, 99.14, 623.64, 2334.13, 2334.13 MiB. One file >2 GiB. Current MaxFileSize 25 MiB, MaxScanSize 100 MiB, MaxScanTime 120000 ms, MaxThreads 12, MaxQueue 100, MaxRecursion 16, MaxFiles 10000, AlertExceedsMax disabled, SelfCheck 3600, concurrent DB reload yes. 21 GiB available RAM, 4 KiB swap used, ClamD RSS 1046520 KiB, low load. No file contents scanned; scope is dynamic, no filename disclosure.
+
+## CV-08 — guarded ClamD scan-limit tuning (prepared)
+
+CV-08 prepared (not applied): select 512 MiB MaxFileSize and 1024 MiB MaxScanSize (smallest tested top-level threshold covering all installers/archive; 12/13, not scan completeness). Cap MaxThreads at 2 and MaxQueue at 8 to reduce concurrent scan pressure on shared workstation; no absolute memory cap inferred. Enable AlertExceedsMax to make specific size/recursion-limit hits visible as Heuristics.Limits.Exceeded (report incomplete inspection, not confirmed malware; central classification to be verified, no auto-removal/response). Retain scan time, recursion, MaxFiles, StreamMaxLength, reload and all other settings. Protected before/candidate, effective clamconf comparison (not proof of loaded engine), exact diff and owner TUNE approval; require 12 GiB available RAM, restricted local socket, no TCP or on-access, enforcing AppArmor, unchanged existing approved ClamD/FreshClam/Wazuh config and health/startup, retain local rollback. Atomically replace only clamd.conf, restart only clamav-daemon, bounded PONG, new PID, check persisted settings, socket and profile, other service invocation IDs unchanged; on failure restore exact prior config and restart only ClamD, report failure/manual recovery if needed. No actual file scan, timer, reboot or independent recovery; separate synthetic detection/limit and resource tests before controlled real scan. One >2GiB image excluded; archive and installer eligibility does not prove full coverage; publisher authenticity and checksums separate. Source: https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html and https://docs.clamav.net/manual/Usage/Scanning.html. Installed-package effective configuration validated before approval.
+
+```bash
+if [ "$(hostname -s)" = darkstar-main-01 ]; then
+    sudo bash -s <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+umask 077
+prep=/root/darkstar-main-01-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm
+stage=${prep%/*}
+live=/etc/clamav/clamd.conf
+svc=clamav-daemon.service
+sock=/run/clamav/clamd.ctl
+other=(clamav-daemon.socket clamav-freshclam.service ssh tailscaled docker ollama auditd wazuh-agent rsyslog)
+
+[[ -d "$prep" && ! -L "$prep" && "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
+[[ -f "$live" && ! -L "$live" ]]
+cmp -s "$prep/candidate/clamd.conf" "$live"
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
+
+ready() {
+    timeout 5s python3 - "$sock" <<'PY'
+import socket, sys
+with socket.socket(socket.AF_UNIX) as s:
+    s.settimeout(3)
+    s.connect(sys.argv[1])
+    s.sendall(b"zPING\0")
+    if s.recv(64).rstrip(b"\0\n") != b"PONG":
+        sys.exit(1)
+PY
+}
+
+guard() {
+    for u in "$svc" "${other[@]}"; do
+        systemctl is-active --quiet "$u" || return 1
+    done
+    for u in "$svc" clamav-daemon.socket clamav-freshclam.service; do
+        [[ "$(systemctl is-enabled "$u")" == enabled ]] || return 1
+    done
+    [[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]] || return 1
+    ! pgrep -x clamonacc || return 1
+    [[ -S "$sock" && ! -L "$sock" ]] || return 1
+    [[ "$(stat -c '%a:%U:%G' "$sock")" == 660:clamav:clamav ]] || return 1
+    local tcp pid
+    tcp=$(ss -H -lntp) || return 1
+    [[ "$tcp" != *'"clamd"'* && -z "$(ss -H -lnt 'sport = :3310')" ]] || return 1
+    pid=$(systemctl show "$svc" -p MainPID --value)
+    [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+    [[ "$(ps -o user= -p "$pid" | xargs)" == clamav ]] || return 1
+    [[ "$(cat "/proc/$pid/attr/current")" == '/usr/sbin/clamd (enforce)' ]] || return 1
+    ready || return 1
+}
+
+echo "=== BASELINE GUARDS ==="
+guard
+awk '/^MemAvailable:/ {ok=($2 >= 12*1024*1024)} END {exit !ok}' /proc/meminfo
+oldpid=$(systemctl show "$svc" -p MainPID --value)
+
+snapshot() {
+    for u in "${other[@]}"; do
+        printf '%s %s\n' "$u" "$(systemctl show "$u" -p InvocationID --value)"
+    done
+}
+
+trial=$(mktemp -d "$prep/scan-limits.XXXXXXXX")
+mkdir -m 700 "$trial/before" "$trial/candidate"
+cp -a -- "$live" "$trial/before/clamd.conf"
+cp -a -- "$live" "$trial/candidate/clamd.conf"
+cp -a -- /etc/clamav/freshclam.conf "$trial/candidate/freshclam.conf"
+snapshot > "$trial/other-invocations.before"
+echo "Rollback and candidate directory: $trial"
+
+echo "=== PREPARE EXACT FIVE-SETTING CANDIDATE ==="
+python3 - "$trial/candidate/clamd.conf" <<'PY'
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+values = {"MaxFileSize": "512M", "MaxScanSize": "1024M",
+          "MaxThreads": "2", "MaxQueue": "8", "AlertExceedsMax": "yes"}
+s = p.read_text()
+for key, value in values.items():
+    pattern = rf"(?m)^[ \t]*{re.escape(key)}[ \t]+[^\n]*$"
+    matches = list(re.finditer(pattern, s))
+    if len(matches) > 1:
+        sys.exit("STOP: duplicate active setting " + key)
+    if matches:
+        s = re.sub(pattern, f"{key} {value}", s)
+    else:
+        s = s.rstrip("\n") + f"\n{key} {value}\n"
+p.write_text(s)
+PY
+
+inspect() {
+    clamconf -c "$1" > "$trial/$2.clamconf" 2>&1
+    python3 - "$trial/$2.clamconf" "$2" <<'PY'
+import re, sys
+from pathlib import Path
+s = Path(sys.argv[1]).read_text()
+before = sys.argv[2] == "before"
+expected = {
+    "MaxFileSize": "26214400" if before else "536870912",
+    "MaxScanSize": "104857600" if before else "1073741824",
+    "MaxThreads": "12" if before else "2",
+    "MaxQueue": "100" if before else "8",
+    "AlertExceedsMax": "disabled" if before else "yes",
+    "MaxScanTime": "120000", "MaxRecursion": "16", "MaxFiles": "10000",
+    "SelfCheck": "3600"
+}
+for key, want in expected.items():
+    pattern = rf'(?m)^{re.escape(key)}(?:\s*=\s*"([^"\n]+)"|\s+(disabled))\s*$'
+    matches = re.findall(pattern, s)
+    actual = (matches[0][0] or matches[0][1]) if len(matches) == 1 else None
+    if actual != want:
+        sys.exit(f"STOP: {key}: expected {want}, observed {actual}")
+    print(f"{key} = {actual}")
+PY
+}
+
+echo "=== EFFECTIVE BEFORE AND CANDIDATE SETTINGS ==="
+inspect /etc/clamav before
+inspect "$trial/candidate" candidate
+diff -u "$trial/before/clamd.conf" "$trial/candidate/clamd.conf" || [[ $? == 1 ]]
+printf 'Type TUNE to apply and restart ONLY ClamD (local rollback only): '
+read -r approval </dev/tty
+[[ "$approval" == TUNE ]] || { echo "Cancelled; live config unchanged."; exit 0; }
+
+cmp -s "$trial/before/clamd.conf" "$live"
+guard
+cmp -s "$trial/other-invocations.before" <(snapshot)
+
+replace_config() {
+    local temp
+    temp=$(mktemp /etc/clamav/.darkstar-clamd.XXXXXXXX)
+    cp -a -- "$1" "$temp" || { rm -f -- "$temp"; return 1; }
+    mv -Tf -- "$temp" "$live"
+}
+
+wait_ready() {
+    for ((i=0; i<60; i++)); do
+        if ready 2>/dev/null; then return 0; fi
+        sleep 2
+    done
+    return 1
+}
+
+changed=0
+cleanup() {
+    rc=$?
+    trap - EXIT INT TERM
+    if [[ "$changed" == 1 && "$rc" != 0 ]]; then
+        echo "=== RESTORE PRIOR CLAMD CONFIGURATION ==="
+        if replace_config "$trial/before/clamd.conf" &&
+           systemctl restart "$svc" && wait_ready && guard; then
+            echo "Rollback: PASS; prior configuration restored."
+        else
+            echo "ROLLBACK REQUIRES MANUAL REVIEW: $trial" >&2
+        fi
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+echo "=== APPLY AND RESTART ONLY CLAMD ==="
+changed=1
+replace_config "$trial/candidate/clamd.conf"
+systemctl restart "$svc"
+wait_ready
+guard
+newpid=$(systemctl show "$svc" -p MainPID --value)
+[[ "$newpid" != "$oldpid" ]]
+cmp -s "$live" "$trial/candidate/clamd.conf"
+inspect /etc/clamav installed
+cmp -s "$trial/other-invocations.before" <(snapshot)
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+awk '/^MemAvailable:/ {ok=($2 >= 12*1024*1024)} END {exit !ok}' /proc/meminfo
+
+changed=0
+echo "=== POST-CHANGE ACCEPTANCE ==="
+echo "ClamD old PID=$oldpid new PID=$newpid; PONG; AppArmor enforcing."
+echo "Socket restrictions, startup settings and other service invocations unchanged."
+ps -p "$newpid" -o user,pid,rss,pcpu,etime,comm
+free -h
+sudo auditctl -s | grep -E '^(enabled|lost|backlog) '
+echo "CV-08 configuration and runtime readiness: PASS."
+echo "Retain rollback directory: $trial"
+echo "Actual scan, resource validation, limit alerts and timer remain separate."
+BASH
+else
+    echo "STOP: run on MAIN-01."
+fi
+```
+
+Bash and Python syntax checked outside production; candidate parse and runtime acceptance require host execution.
