@@ -1831,3 +1831,113 @@ fi
 ```
 
 Syntax checked outside production. Actual enablement pending owner execution.
+
+## CV-05A observed and CV-06 — targeted scheduled-scan preflight (prepared)
+
+CV-05A owner ENABLE passed: matched reviewed scanner configuration/drop-ins before and after, vendor installer sections verified including FreshClam, original three disabled states; systemctl synchronized legacy SysV startup for ClamD/FreshClam and created the intended three systemd links. Daemon/socket/updater active/enabled, all ten service invocation IDs, PIDs and active timestamps unchanged, ClamD PONG, enforcing AppArmor and on-access mask retained, restricted socket/no TCP. RSS 999080 KiB (~976 MiB), ps CPU 0.0% lifetime rounded after 06:10:06, available RAM 23 GiB and swap 4 KiB (point-in-time, not a scan performance benchmark). Startup configuration passed; actual boot, future loaded signature refresh, targeted/on-access coverage and sustained scan impact remain separate. No reboot or service restart.
+
+Design decision: start with the actual user's XDG Downloads directory only, not a whole disk, home, container/VM volume, cloud/lab state, or network/removable mount. No automatic quarantine/deletion, no new packages, no duplicated collectors, no on-access enablement. Use a bounded read-only inventory of counts/sizes (no filenames or file contents), canonical path validation and nested-mount check; physical traversal without symlink following, timeout with explicit incomplete result; examine daemon-user directory DAC, local client supported descriptor/stream modes and engine limits. Inspect existing scheduler units/timers for overlap and bounded natural updater/engine status lines (no direct reload or forced update). Scope and privilege choice, specific schedule, limits, positive/negative fixture test and manager correlation before timer creation. Descriptor passing through a local socket may allow the invoking user to open files but still requires a separate confined test and path attribution validation. CPU/I/O limits applied only to a client would not automatically constrain the daemon; single-stream/bounded workload and measured impact required. [Official ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html), [Ubuntu Noble clamdscan(1)](https://manpages.ubuntu.com/manpages/noble/man1/clamdscan.1.html), [systemd.timer(5)](https://www.freedesktop.org/software/systemd/man/255/systemd.timer.html). Actual target and daily schedule not yet accepted.
+
+```bash
+if [ "$(hostname -s)" = "darkstar-main-01" ] && [ "$(id -un)" = scott ]; then
+    bash <<'BASH'
+set -u
+export LC_ALL=C
+
+echo "=== PROPOSED SCAN SCOPE ==="
+home=$(realpath -e -- "$HOME") || exit 1
+if command -v xdg-user-dir >/dev/null; then
+    scope=$(xdg-user-dir DOWNLOAD) || exit 1
+else
+    scope="$HOME/Downloads"
+    echo "XDG helper unavailable; checking conventional Downloads directory."
+fi
+if [[ -z "$scope" || ! -d "$scope" ]]; then
+    echo "STOP: no existing Downloads directory"; exit 1
+fi
+target=$(realpath -e -- "$scope") || exit 1
+if [[ "$target" != "$home/"* || "$target" != "$scope" ]]; then
+    echo "STOP: Downloads resolves outside the expected home subtree or through a link."
+    exit 1
+fi
+printf 'Proposed target: %s\n' "$target"
+stat -c 'Directory: mode=%a owner=%U:%G' -- "$target"
+findmnt --target "$target" --noheadings -o FSTYPE
+
+echo "=== MOUNT BOUNDARY CHECK ==="
+if ! python3 - "$target" <<'PY'
+import re, sys
+target = sys.argv[1]
+mounts = []
+for line in open("/proc/self/mountinfo"):
+    mount = line.split()[4]
+    mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), mount)
+    if mount == target or mount.startswith(target + "/"):
+        mounts.append(mount)
+print("Target or nested mounts:", len(mounts))
+sys.exit(1 if mounts else 0)
+PY
+then
+    echo "STOP: scan scope contains a mount boundary; review before traversal."
+    exit 1
+fi
+
+echo "=== BOUNDED INVENTORY (COUNTS AND SIZES ONLY) ==="
+set -o pipefail
+if timeout 20s find -P "$target" -xdev -printf '%y\t%s\n' 2>/dev/null |
+    awk -F '\t' '
+    $1=="f" {files++; bytes+=$2; if ($2>104857600) large++; if ($2>max) max=$2}
+    $1=="d" {dirs++}
+    $1=="l" {links++}
+    $1!="f" && $1!="d" && $1!="l" {other++}
+    END {
+        printf "Regular files: %d\nDirectories: %d\nSymlinks (not followed): %d\nOther entries: %d\nTotal logical size: %.2f MiB\nLargest file: %.2f MiB\nFiles >100 MiB: %d\n", files, dirs, links, other, bytes/1048576, max/1048576, large
+    }'; then
+    echo "Inventory traversal completed."
+else
+    echo "Inventory incomplete (timeout or access/traversal error); do not infer full coverage."
+fi
+
+echo "=== SCANNER ACCESS AND LIMITS ==="
+if sudo -u clamav test -r "$target" && sudo -u clamav test -x "$target"; then
+    echo "ClamAV user has DAC read/traverse access to target directory."
+else
+    echo "ClamAV user lacks directory read/traverse access; evaluate descriptor passing."
+fi
+clamdscan --help 2>&1 | grep -E -- '--(fdpass|stream|file-list|no-summary|infected)' || true
+sudo clamconf -c /etc/clamav 2>/dev/null |
+    grep -E '^(FollowDirectorySymlinks|FollowFileSymlinks|CrossFilesystems|MaxFileSize|MaxScanSize|MaxRecursion|MaxFiles|MaxScanTime|StreamMaxLength|SelfCheck|AlertExceedsMax)([[:space:]]|$)' || true
+
+echo "=== EXISTING SCAN SCHEDULERS ==="
+systemctl list-unit-files '*clamav*' '*darkstar*scan*' --no-pager --no-legend
+systemctl list-timers --all --no-pager |
+    grep -Ei 'clamav|darkstar.*scan' || true
+
+echo "=== NATURAL SIGNATURE UPDATE OBSERVATION ==="
+for log in /var/log/clamav/freshclam.log /var/log/clamav/clamav.log; do
+    printf '%s:\n' "$log"
+    if sudo test -f "$log"; then
+        sudo tail -c 524288 "$log" |
+            grep -Ei 'SelfCheck|database (correctly )?reloaded|reading databases|database modification detected|daily\.(cvd|cld).*(updated|up.to.date)|main\.(cvd|cld).*(updated|up.to.date)|bytecode\.(cvd|cld).*(updated|up.to.date)' |
+            tail -n 12 || true
+    else
+        echo "Log unavailable."
+    fi
+done
+sudo find /var/lib/clamav -maxdepth 1 -type f \( -name daily.cvd -o -name daily.cld \) \
+    -printf 'Daily database: %f bytes=%s modified=%TY-%Tm-%TdT%TH:%TM:%TS\n'
+
+echo "=== SERVICE HEALTH ==="
+for u in clamav-daemon.service clamav-daemon.socket clamav-freshclam.service \
+         ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    printf '%-28s %s\n' "$u" "$(systemctl is-active "$u")"
+done
+
+echo "Preflight only: no file contents scanned, no timer or configuration created."
+BASH
+else
+    echo "STOP: this block belongs in Scott's MAIN-01 session."
+fi
+```
+
+Shell/Python syntax checked outside production; read-only scope output pending.
