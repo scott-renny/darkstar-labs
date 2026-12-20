@@ -3184,3 +3184,207 @@ fi
 ```
 
 Bash/Python/XML syntax checked outside production; actual Logtest acceptance, cleanup and runtime invocation checks require host execution.
+
+## CV-12 — candidate Logtest results (scoped)
+
+CV-12 owner TEST passed (2026-12-20 11:48:57–11:49:31 UTC): 15 baseline and 15 candidate Logtest scenarios passed, 12 single fixture shapes and three sequential/repetition sessions per suite. Five warning forms now 100500/5 scan_incomplete, no virus group (test asserts), four genuine detection/filename guard cases and near-match unchanged 52502/8, clean/unrelated no alert, 10 repeated genuine baseline/candidate 52502/8, 10 repeated limit warnings 100500/5, eight limit plus two genuine mixed stream 100500/5 then 52502/8. Native 52511 was NOT triggered by baseline repetitions; escalation not independently proven. Candidate syntax validated, manager invocation unchanged, exact temporary candidate removed and original ruleset revalidated. No production rule activated; scoped synthetic Logtest evidence only.
+
+## CV-13 — guarded manager-only deployment (prepared)
+
+CV-13 prepared — permanent activation of exact tested candidate only: protected candidate SHA-256 pinned, retained 15-scenario baseline/candidate JSON checked, target absent/ID unused, manager v4.14.11 active, pre-existing rule and main config hashes captured, connected agent IDs including 005 captured, nonmanager service invocations and running container IDs saved. Owner DEPLOY approval; atomic no-overwrite creation of root:wazuh 0640 custom rule; validate analysisd before manager-only restart; bounded reconnection wait for all previously connected IDs; verify new manager invocation, exact old rules unchanged, candidate matches, two post-start Logtest assertions 100500:5:clamd and 52502:8:clamd, report sync/process/service state and flag nonmanager/container drift for review. On deployment failure remove only exact installed candidate (inode/hash), validate original rules and restart only manager if restart attempted; recover prior agent connectivity; report manual review if rollback fails. Brief manager disruption expected; no indexer/dashboard/firewall/Docker restart, no active response or vendor rule edit, no independent recovery claim. Live endpoint events and indexer/dashboard receipt separate; migration regression required. References https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html and https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html.
+
+```bash
+STAGE='/root/darkstar-atlas-clamav-rule.8nCEdLk4'
+
+if [ "$(hostname -s)" = coc-srv-01 ]; then
+    sudo bash -s -- "$STAGE" <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+umask 077
+
+stage=$1
+candidate="$stage/candidate.xml"
+live=/var/ossec/etc/rules/darkstar_clamav_rules.xml
+svc=wazuh-manager.service
+other=(wazuh-indexer wazuh-dashboard ssh tailscaled docker suricata)
+
+[[ "$stage" == /root/darkstar-atlas-clamav-rule.* &&
+   -d "$stage" && ! -L "$stage" &&
+   "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
+[[ -f "$candidate" && ! -L "$candidate" && ! -e "$live" && ! -L "$live" ]]
+printf '%s  %s\n' 9f3de1f58e279a8d20bcbdfdff72466ab24ae017d1b10710a3f5651ed71af576 "$candidate" |
+    sha256sum -c -
+[[ "$(dpkg-query -W -f='${Version}' wazuh-manager)" == 4.14.11-1 ]]
+
+if grep -RPq 'id\s*=\s*["\x27]100500["\x27]' /var/ossec/etc/rules /var/ossec/ruleset/rules; then
+    echo "STOP: rule 100500 already exists"; exit 1
+else
+    [[ $? == 1 ]] || { echo "STOP: rule ID search failed"; exit 1; }
+fi
+
+python3 - "$stage" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+before = json.loads((p / "baseline-results.json").read_text())
+after = json.loads((p / "candidate-results.json").read_text())
+assert len(before) == len(after) == 15 and before.keys() == after.keys()
+warnings = {"size_limit","limit_timestamp","expanded_limit","legacy_limit","extended_limit"}
+assert all(after[n][0][:2] == [100500,5] for n in warnings)
+for n in before:
+    if n not in warnings | {"repeat_limit", "mixed"}:
+        assert after[n] == before[n], n
+assert [r[:2] for r in after["repeat_limit"]] == [[100500,5]]*10
+assert [r[:2] for r in after["mixed"]] == [[100500,5]]*8 + [r[:2] for r in before["repeat_virus"][:2]]
+print("Retained candidate regression evidence: PASS")
+PY
+
+systemctl is-active --quiet "$svc"
+for u in "${other[@]}"; do systemctl is-active --quiet "$u"; done
+if systemctl is-active --quiet filebeat; then other+=(filebeat); fi
+/var/ossec/bin/wazuh-analysisd -t
+
+connected() {
+    timeout 15s /var/ossec/bin/agent_control -lc |
+        grep -oE 'ID: [0-9]+' | awk '{print $2}' | sort -u
+}
+
+snapshot() {
+    for u in "${other[@]}"; do
+        printf '%s %s\n' "$u" "$(systemctl show "$u" -p InvocationID --value)"
+    done
+}
+
+echo "=== PRE-DEPLOYMENT BASELINE ==="
+oldinv=$(systemctl show "$svc" -p InvocationID --value)
+[[ -n "$oldinv" ]]
+deployment=$(mktemp -d "$stage/deployment.XXXXXXXX")
+echo "Protected deployment evidence: $deployment"
+
+connected > "$deployment/agents.before"
+grep -qx 005 "$deployment/agents.before"
+cat "$deployment/agents.before"
+snapshot > "$deployment/other-invocations.before"
+docker ps -q | sort > "$deployment/containers.before"
+
+find /var/ossec/etc/rules -maxdepth 1 -type f -name '*.xml' -print0 |
+    sort -z | xargs -0 -r sha256sum > "$deployment/rules.before.sha256"
+sha256sum /var/ossec/etc/ossec.conf /var/ossec/ruleset/rules/0320-clam_av_rules.xml >> "$deployment/rules.before.sha256"
+
+wait_agents() {
+    local missing
+    for ((i=0; i<36; i++)); do
+        if connected > "$deployment/agents.current"; then
+            missing=$(comm -23 "$deployment/agents.before" "$deployment/agents.current")
+            if [[ -z "$missing" ]]; then return 0; fi
+        fi
+        sleep 5
+    done
+    return 1
+}
+
+printf 'Type DEPLOY to install tested rule 100500 and restart ONLY Wazuh manager: '
+read -r approval </dev/tty
+[[ "$approval" == DEPLOY ]] || { echo "Cancelled."; exit 0; }
+
+[[ "$(systemctl show "$svc" -p InvocationID --value)" == "$oldinv" ]]
+[[ ! -e "$live" && ! -L "$live" ]]
+sha256sum -c "$deployment/rules.before.sha256" >/dev/null
+
+staged=0
+restart_attempted=0
+tmp=''
+token=''
+cleanup() {
+    rc=$?
+    trap - EXIT INT TERM
+    if [[ "$rc" != 0 && "$staged" == 1 ]]; then
+        echo "=== TARGETED ROLLBACK ==="
+        if [[ -f "$live" && ! -L "$live" && "$(stat -c '%d:%i' "$live")" == "$token" ]] &&
+           cmp -s "$candidate" "$live"; then
+            rm -- "$live"
+            if /var/ossec/bin/wazuh-analysisd -t; then
+                if [[ "$restart_attempted" == 1 ]]; then
+                    if systemctl restart "$svc" && wait_agents; then
+                        echo "Rollback restored original rules and agent connectivity."
+                    else
+                        echo "STOP: manager rollback requires manual review." >&2
+                    fi
+                else
+                    echo "Candidate removed before manager restart."
+                fi
+            else
+                echo "STOP: original ruleset validation requires manual review." >&2
+            fi
+        else
+            echo "STOP: candidate identity changed; manual review required." >&2
+        fi
+    fi
+    if [[ -n "$tmp" && -f "$tmp" && ! -L "$tmp" ]]; then rm -- "$tmp"; fi
+    exit "$rc"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+echo "=== INSTALL ONLY TESTED RULE ==="
+tmp=$(mktemp /var/ossec/etc/rules/.darkstar-clamav.XXXXXXXX)
+install -o root -g wazuh -m 640 "$candidate" "$tmp"
+token=$(stat -c '%d:%i' "$tmp")
+ln -- "$tmp" "$live"
+staged=1
+rm -- "$tmp"
+tmp=''
+
+cmp -s "$candidate" "$live"
+/var/ossec/bin/wazuh-analysisd -t
+[[ "$(systemctl show "$svc" -p InvocationID --value)" == "$oldinv" ]]
+
+echo "=== RESTART ONLY WAZUH MANAGER ==="
+restart_attempted=1
+systemctl restart "$svc"
+systemctl is-active --quiet "$svc"
+newinv=$(systemctl show "$svc" -p InvocationID --value)
+[[ -n "$newinv" && "$newinv" != "$oldinv" ]]
+wait_agents
+
+echo "=== RULE AND ALERT PATH CHECKS ==="
+printf '%s\n' 'Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: /synthetic/limit-check/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND' |
+    timeout 90s /var/ossec/bin/wazuh-logtest -l journald -U 100500:5:clamd
+printf '%s\n' 'Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: /synthetic/limit-check/eicar.zip: Eicar-Test-Signature FOUND' |
+    timeout 90s /var/ossec/bin/wazuh-logtest -l journald -U 52502:8:clamd
+
+cmp -s "$candidate" "$live"
+sha256sum -c "$deployment/rules.before.sha256" >/dev/null
+systemctl is-active --quiet "$svc"
+
+echo "=== CONNECTIVITY AND SERVICE ACCEPTANCE ==="
+/var/ossec/bin/agent_control -lc
+/var/ossec/bin/agent_groups -S -i 005
+/var/ossec/bin/wazuh-control status
+
+for u in "${other[@]}"; do
+    printf '%-20s %s\n' "$u" "$(systemctl is-active "$u" || true)"
+done
+
+snapshot > "$deployment/other-invocations.after"
+docker ps -q | sort > "$deployment/containers.after"
+
+if ! cmp -s "$deployment/other-invocations.before" "$deployment/other-invocations.after" ||
+   ! cmp -s "$deployment/containers.before" "$deployment/containers.after"; then
+    echo "REVIEW: unrelated service/container state changed; inspect before proceeding."
+fi
+
+staged=0
+echo "Rule 100500 installed; manager restart and agent reconnection passed."
+echo "Existing rules/config unchanged; two Logtest checks passed."
+echo "Retain deployment evidence: $deployment"
+echo "Fresh endpoint-to-manager alert validation remains separate."
+BASH
+else
+    echo "STOP: run on Atlas v1."
+fi
+```
+
+Bash/Python syntax checked outside production. Actual permanent deployment and live receipt not yet observed.
