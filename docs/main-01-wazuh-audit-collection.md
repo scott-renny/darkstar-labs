@@ -1,6 +1,6 @@
 # MAIN-01 Wazuh audit collection — first scoped change
 
-**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; WC-04A local event and cleanup passed after recheck; fresh central event correlation prepared. Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
+**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; WC-04A local event and cleanup passed after recheck; central positive alert correlation passed (scoped). Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
 
 ## Design and boundaries
 
@@ -546,8 +546,10 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| WC-04B-1 | Existing agent active and sync status captured | Pending | Planned |
-| WC-04B-2 | Expected write mapping/threshold summary captured | Pending | Planned |
-| WC-04B-3 | Same agent/event identity, key and audit source confirmed with actual manager alert rule/level or limited archive/no-match disposition | Pending | Planned |
+| WC-04B-1 | Existing agent active and sync status captured | Intended agent active, version aligned, synchronized | Passed (scoped) |
+| WC-04B-2 | Expected write mapping/threshold summary captured | Standard write mapping present; threshold 3 | Passed (scoped) |
+| WC-04B-3 | Same agent/event identity, key and audit source confirmed with actual manager alert rule/level or limited archive/no-match disposition | One exact correlated manager alert, rule 80781 level 3; no partial/malformed entries reported | Passed (scoped) |
 
-Synthetic correlation preflight: Bash syntax, exact event match, and exclusion of same-stamp different-agent event passed outside production. Actual Atlas manager results pending.
+Synthetic correlation preflight: Bash syntax, exact event match, and exclusion of same-stamp different-agent event passed outside production. Atlas manager results subsequently passed as above.
+
+**WC-04B result:** Local successful audit test event correlated to an exact manager alert, including stamp, decoded serial, fixture, source, and mapped key. Manager rule 80781 level 3. Timestamp difference about 1.28 s between endpoint audit and manager alert records (clock-dependent, not performance SLA). Agent active and synchronized. Local negative input produced no keyed test event; no separate central negative-event search or indexer/dashboard visibility test. This proves scoped endpoint-to-manager alert generation, not full audit coverage, sustained resilience or formal conformity. Proceed with the separate [risk-based audit baseline runtime trial](main-01-audit-baseline.md).
