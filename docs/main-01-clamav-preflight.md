@@ -1403,3 +1403,115 @@ fi
 ```
 
 References: [ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html), [systemd PrivateTmp](https://www.freedesktop.org/software/systemd/man/255/systemd.exec.html), [Ubuntu AppArmor](https://ubuntu.com/server/docs/how-to/security/apparmor/). Shell syntax checked outside production; actual retry pending.
+
+## CV-03A — local detection result and CV-04 manager correlation (prepared)
+
+CV-03A local controls passed: the prior denial was confirmed as AppArmor read denial under the enforcing clamd profile (not systemd private temporary isolation); all three inspected parents shared. Retry used /tmp without changing confinement. Clean rc0/OK, harmless EICAR rc1/Eicar-Test-Signature FOUND, both file hashes unchanged, exact cleanup passed, all ten core/scanner/updater services active. Dedicated ClamAV log and syslog contained matching detection; scoped journal query also returned matching records. Multiple output records are one fixture, not multiple detections. Central rule receipt, startup, future loaded DB update and sustained resource impact remain open.
+
+CV-04 is read-only on Atlas v1. Verify MAIN-01 agent 005 status/synchronization and correlate the exact private fixture path, signature and test start (replace placeholders) against bounded current manager alerts.json. Confirm native rule 52502 with alert level >=3 and ClamAV decoder/program identity; report actual timestamp/location and duplicate record count rather than claim unique threats. No clean FOUND match expected. If no qualifying alert, inspect only the same bounded archive if available; an archive match is receipt, not a rule alert, and no match is not exhaustive. No manager or agent config, restarts, direct syslog addition or archive enablement; review actual route and rules before new collection. Wazuh 4.14 documents the native ClamAV syslog decoder and sample rule 52502 level 8; journald acceptance must be demonstrated from actual records, not assumed. [Version-specific documentation](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html).
+
+```bash
+POSITIVE='/tmp/darkstar-clamav-test.<fixture-id>/eicar-test.txt'
+NEGATIVE='/tmp/darkstar-clamav-test.<fixture-id>/clean-control.txt'
+START_UTC='<test-start-UTC>'
+
+if [ "$(hostname -s)" = "coc-srv-01" ]; then
+    echo "=== MAIN-01 AGENT STATUS ==="
+    sudo /var/ossec/bin/agent_control -i 005 |
+        grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+    sudo /var/ossec/bin/agent_groups -S -i 005
+
+    echo "=== SCOPED CLAMAV EVENT CORRELATION ==="
+    sudo python3 - "$POSITIVE" "$NEGATIVE" "$START_UTC" <<'PY'
+from pathlib import Path
+from datetime import datetime, timedelta, timezone
+import json, re, sys
+
+positive, negative, start = sys.argv[1:4]
+earliest = datetime.fromisoformat(start) - timedelta(minutes=1)
+latest = datetime.now(timezone.utc) + timedelta(minutes=1)
+limit = 32 * 1024 * 1024
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+def path_record(raw, path):
+    return re.search(r"(?<!\S)" + re.escape(path) + r":\s*([^\r\n]+)", raw)
+
+def within_window(value):
+    try:
+        return earliest <= datetime.fromisoformat(value) <= latest
+    except (TypeError, ValueError):
+        return False
+
+def scan(filename, alerts):
+    path = Path(filename)
+    if not path.is_file():
+        print(f"{path.name}: unavailable")
+        return 0, 0
+    confirmed = partial = negative_found = malformed = 0
+    with path.open("rb") as stream:
+        size = stream.seek(0, 2)
+        stream.seek(max(0, size-limit))
+        if size > limit:
+            stream.readline()
+        for line in stream:
+            if positive.encode() not in line and negative.encode() not in line:
+                continue
+            try:
+                entry = json.loads(line)
+            except (ValueError, UnicodeError):
+                malformed += 1
+                continue
+            if not isinstance(entry, dict):
+                malformed += 1
+                continue
+            if str(obj(entry.get("agent")).get("id")) != "005":
+                continue
+            raw = str(entry.get("full_log", ""))
+            data = obj(entry.get("data"))
+            pos = path_record(raw, positive)
+            neg = path_record(raw, negative)
+            ts = entry.get("timestamp", "")
+            time_ok = within_window(ts)
+            if neg and re.search(r"\bFOUND\b", neg.group(1), re.I) and time_ok:
+                negative_found += 1
+            if not pos and data.get("url") != positive:
+                continue
+            signature_ok = bool(pos and re.search(
+                r"\bEicar-Test-Signature\b.*\bFOUND\b", pos.group(1), re.I))
+            rule = obj(entry.get("rule"))
+            rid = str(rule.get("id", ""))
+            level = rule.get("level")
+            decoder = obj(entry.get("decoder")).get("name")
+            program = obj(entry.get("predecoder")).get("program_name")
+            clamd_source = decoder == "clamd" or program == "clamd"
+            native_rule = rid == "52502" and isinstance(level, int) and level >= 3
+            ok = bool(signature_ok and time_ok and
+                      (native_rule and clamd_source if alerts else True))
+            confirmed += int(ok)
+            partial += int(not ok)
+            print(f"{path.name}: confirmed={ok} time_ok={time_ok} "
+                  f"exact_detection={signature_ok} decoded_path={data.get('url') == positive} "
+                  f"rule={rid or 'none'} level={level} decoder={decoder} "
+                  f"program={program} location={entry.get('location')} timestamp={ts}")
+    print(f"{path.name}: confirmed_records={confirmed} partial={partial} "
+          f"clean_FOUND_records={negative_found} malformed_fixture_lines={malformed} "
+          f"bounded_tail={size > limit}")
+    return confirmed, negative_found
+
+hits, negative_hits = scan("/var/ossec/logs/alerts/alerts.json", True)
+if hits and not negative_hits:
+    print("RESULT: native ClamAV alert receipt confirmed for MAIN-01.")
+    print("Multiple matching records, if present, represent one fixture test.")
+else:
+    archived, archive_negative = scan("/var/ossec/logs/archives/archives.json", False)
+    print("Archive receipt is not an alert; no configuration changed.")
+    print("RESULT: central alert acceptance not confirmed; review scoped results.")
+PY
+else
+    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+fi
+```
+
+Shell/Python syntax and synthetic positive/duplicate/wrong-agent/incorrect-rule/clean correlation checks passed outside production. Central acceptance pending.
