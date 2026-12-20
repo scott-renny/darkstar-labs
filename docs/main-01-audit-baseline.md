@@ -1,6 +1,6 @@
 # MAIN-01 — initial risk-based Linux audit baseline
 
-**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); operational event receipt, retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
+**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); local actual policy events and volume snapshot passed; manager receipt, retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024; local operational observation EVD-0025. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
 
 ## Initial rule selection
 
@@ -412,8 +412,106 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| AB-05A local actual policy event | One or more successful keyed events referencing the authorized persistence files | Pending | Planned |
+| AB-05A local actual policy event | One or more successful keyed events referencing the authorized persistence files | Three successful keyed events: one new component and two combined rule file events | Passed (scoped) |
 | AB-05B central receipt | Exact same event from intended agent correlated to manager alert | Pending | Planned |
-| AB-05C volume snapshot | Kernel health, configured thresholds, log count/bytes and sampled span recorded without changing retention | Pending | Planned |
+| AB-05C volume snapshot | Kernel health, configured thresholds, log count/bytes and sampled span recorded without changing retention | Enabled=1, lost/backlog=0; one file, rotation settings and filesystem headroom recorded; current log fully sampled | Passed (observation only) |
 
 References: [Ubuntu Noble auditd.conf(5)](https://manpages.ubuntu.com/manpages/noble/man5/auditd.conf.5.html), [Wazuh 4.14 Linux system call monitoring](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html). Retention adequacy and approved boot validation remain open.
+
+## AB-05B — manager correlation of actual authorized changes (prepared)
+
+The endpoint recorded three successful keyed events during the approved persistence change (one new component, two generated-file events). Substitute the three exact observed timestamp/serial pairs from private evidence into the procedure. Inspect intended agent connectivity/synchronization and at most a 32 MiB tail of current alerts.json and, only for unmatched events, current archives.json. For confirmed receipt require intended agent, exact audit timestamp/serial in full_log, mapped key, audit source and (for alert) numeric rule/level. Display decoded serial/path separately; a manager log may omit a path, and partial serial/path matches without the exact stamp are not accepted. Count unique events, not alert rows; exclude unrelated agent events. Archive-only matches establish receipt but not alert generation, and no-match is inconclusive. No dashboard/indexing, responses, shared config, archive enablement or changes. No raw records exported. Shell/Python syntax and synthetic two-alert/wrong-agent/one-archive scenarios passed outside production. Manager result pending.
+
+```bash
+if [ "$(hostname -s)" = "coc-srv-01" ]; then
+    echo "=== MAIN-01 AGENT STATUS ==="
+    sudo /var/ossec/bin/agent_control -i 005 |
+        grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+    sudo /var/ossec/bin/agent_groups -S -i 005
+
+    echo "=== ACTUAL POLICY-CHANGE EVENT CORRELATION ==="
+    sudo python3 - <<'PY'
+from pathlib import Path
+import json, re
+
+expected = {
+    ("<first-observed-epoch>", "<first-observed-serial>"): "/etc/audit/rules.d/50-darkstar-security.rules",
+    ("<second-observed-epoch>", "<second-observed-serial>"): "/etc/audit/audit.rules",
+    ("<third-observed-epoch>", "<third-observed-serial>"): "/etc/audit/audit.rules",
+}
+limit = 32 * 1024 * 1024
+key = "audit-wazuh-w"
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+def scan(path, wanted, alerts):
+    path = Path(path)
+    found = set()
+    if not path.is_file():
+        print(f"{path.name}: unavailable")
+        return found
+    partial = malformed = 0
+    with path.open("rb") as stream:
+        size = path.stat().st_size
+        offset = max(0, size - limit)
+        stream.seek(offset)
+        if offset:
+            stream.readline()
+        for line in stream:
+            try:
+                entry = obj(json.loads(line))
+            except (ValueError, UnicodeError):
+                malformed += 1
+                continue
+            if str(obj(entry.get("agent")).get("id", "")) != "005":
+                continue
+            audit = obj(obj(entry.get("data")).get("audit"))
+            full = str(entry.get("full_log", ""))
+            decoded = str(audit.get("id", ""))
+            for epoch, serial in sorted(wanted):
+                event = (epoch, serial)
+                path_match = (expected[event] in full or
+                              obj(audit.get("file")).get("name") == expected[event])
+                stamp_match = f"audit({epoch}:{serial})" in full
+                if not (stamp_match or (decoded == serial and path_match)):
+                    continue
+                key_match = audit.get("key") == key or bool(
+                    re.search(r'(?<!\S)key=(?:"audit-wazuh-w"|audit-wazuh-w)(?:\s|$)', full))
+                decoder = str(obj(entry.get("decoder")).get("name", ""))
+                source = (entry.get("location") == "/var/log/audit/audit.log" or
+                          decoder.startswith("auditd"))
+                rule = obj(entry.get("rule"))
+                rid, level = str(rule.get("id", "")), str(rule.get("level", ""))
+                confirmed = stamp_match and key_match and source and (
+                    not alerts or (rid.isdigit() and level.isdigit()))
+                if confirmed:
+                    found.add(event)
+                else:
+                    partial += 1
+                print(f"{path.name}: serial={serial} confirmed={confirmed} "
+                      f"exact_stamp={stamp_match} decoded_serial={decoded == serial} "
+                      f"path={path_match} key={key_match} source={source} "
+                      f"rule={rid if rid.isdigit() else 'n/a'} "
+                      f"level={level if level.isdigit() else 'n/a'} "
+                      f"manager_time={str(entry.get('timestamp', 'n/a'))[:40]}")
+    print(f"{path.name}: confirmed_unique={len(found)} partial={partial} "
+          f"malformed={malformed} bounded_tail={bool(offset)}")
+    return found
+
+alerted = scan("/var/ossec/logs/alerts/alerts.json", set(expected), True)
+missing = set(expected) - alerted
+archived = scan("/var/ossec/logs/archives/archives.json", missing, False) if missing else set()
+print("=== CORRELATION SUMMARY ===")
+for event in expected:
+    status = ("manager alert confirmed" if event in alerted else
+              "archive receipt only" if event in archived else "not confirmed in bounded files")
+    print(f"serial={event[1]}: {status}")
+print(f"Unique matched manager alerts: {len(alerted)}/{len(expected)}")
+PY
+else
+    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+fi
+```
+
+Expected: report all three exact event dispositions, including rule/level where present, agent status and bounded-scan limitations. No claim of all target/architecture coverage, steady-state retention, formal audit or boot validation.
