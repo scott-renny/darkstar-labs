@@ -1,6 +1,6 @@
 # MAIN-01 — ClamAV endpoint protection and Wazuh integration
 
-**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry prepared; scanner not active. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry passed; restricted scanner runtime ready, local detection prepared, startup enablement and receipt pending. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
 
 ## Decision and boundaries
 
@@ -86,8 +86,8 @@ fi
 | Stage | Expected acceptance | Status |
 |---|---|---|
 | CV-01 compatibility | Intended packages from trusted supported signed distribution sources; no unrelated removals/upgrades, adequate resource headroom; intended log route established and no existing listener conflict | Package candidates/simulation, resource and footprint checks passed (scoped); local journald/audit entries present, syslog route gap identified; signature/route acceptance pending |
-| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging, CV-02B masked installation and CV-02C restricted settings/initial DB verification passed; CV-02D first activation blocked before startup; masks restored; CV-02D-1 provenance passed and guarded retry prepared |
-| CV-03 local scanner | Up-to-date signature DB metadata/health, ClamD readiness, benign clean control returns clean and designated harmless EICAR fixture returns detected; no deletion/quarantine actions; fixture removed; bounded scan only; process/memory/service health observed | Planned |
+| CV-02 rollback and install | Record before-state package set/config/socket/service metadata, exact package plan, rollback/same-disk limits, owner approval; stage verified packages without installation; separate approval to install; verify signatures and updater, Unix socket and no TCP listener; no automatic on-access or unrelated changes | CV-02A staging, CV-02B masked installation and CV-02C restricted settings/initial DB verification passed; CV-02D first activation blocked before startup; masks restored; CV-02D-1 provenance and CV-02D-2 guarded runtime readiness passed |
+| CV-03 local scanner | Up-to-date signature DB metadata/health, ClamD readiness, benign clean control returns clean and designated harmless EICAR fixture returns detected; no deletion/quarantine actions; fixture removed; bounded scan only; process/memory/service health observed | Runtime readiness passed; bounded clean/EICAR local tests prepared |
 | CV-04 central detection | Existing syslog route verified; standard decoder/rule and exact positive fixture/path/agent/time received as manager alert; negative control reviewed, no automatic response, no default-group edits; if source missing, design one narrowly scoped collection change with fresh validated backup | Planned |
 | CV-05 operational coverage | Determine update freshness, log rotation, scoped on-demand scanning and resource/false-positive implications, later evaluate narrow notification-only on-access under a separate approved change | Planned |
 
@@ -879,7 +879,7 @@ Reference: [Ubuntu Noble systemd.generator(7)](https://manpages.ubuntu.com/manpa
 
 **CV-02D-1 observed outcome:** All three units inactive with /dev/null masks, no TCP 3310 listeners, expected UNIX socket absent, no scanner processes, eight core/updater services active. Three reviewed files root:root 0644: DARKSTAR socket override size 25 SHA256 1aa42cfe51425cd2c2b0cf74dbf4889ff372c6d4399a1e91018759b9799549f9 (SocketMode=0660); generated listen.conf size 253 SHA256 2394f7b372f099e8e9e6778610948ada73cb860c1dbb2b8973325ca326c856aa (clears previous listeners then single /var/run/clamav/clamd.ctl, SocketMode=660, SocketGroup=clamav); service extend.conf size 93 SHA256 73a7e14f4f968e2f6ed3de89c992fe255d217fc7f7bdb26b17e3109273ca04bd (ExecStartPre=-/bin/mkdir -p /run/clamav and ExecStartPre=/bin/chown clamav /run/clamav). Installed /usr/lib/systemd/system-generators/clamav-daemon-socket-generator matched verified staged payload; source derives listener/mode/group from clamd.conf. Installed maintainer script matched staged control and explicitly creates the two pre-start commands using configured User; no other directive in observed extension. Verified current exact contents/provenance, no edits or unmask. EVD-0032. Initial guard stopped as designed; narrowly allowlist these two exact files, do not remove vendor overrides or accept arbitrary future drop-ins.
 
-## CV-02D-2 — retry with exact verified package-generated drop-ins (prepared)
+## CV-02D-2 — retry with exact verified package-generated drop-ins (passed, scoped)
 
 Same guarded runtime trial as CV-02D; replace only original overly narrow expected DropInPaths with exact reviewed socket pair and exact service extension, require SHA256 and root-owned 0644 regular files before and after unmask and again after any startup disable. Recompare installed generator, maintainer script and both vendor unit fragments to staged verified package files. Require exact effective fragment paths, one UNIX stream, mode 0660, group clamav, expected ExecStart, no additional drop-in; validate effective configuration immediately before start. Other unchanged prerequisites: saved config/agent/updater, masks, three verified CVDs, daily ≤48h trial freshness, positive SelfCheck ≤3600, disabled admin RELOAD, no VirusEvent, group, ≥6GiB MemAvailable and core/updater health. Explicit START, no startup enablement; bounded PING, actual socket mode/owner/group and process user, no TCP or on-access process. Any discrepancy stops and re-masks daemon/socket only, retains proven config/DB; on-access remains masked. No deletion, quarantine or scan yet. Shell syntax checked locally; real service/socket acceptance pending MAIN-01. Do not rerun original guard. No independent restore or formal assurance.
 
@@ -1106,3 +1106,153 @@ else
     echo "STOP: this block belongs on MAIN-01."
 fi
 ```
+
+**CV-02D-2 observed outcome:** Owner START. All three reviewed drop-in hashes and generator/maintainer/vendor unit bytes passed before and after unmask/reload and effective properties matched single UNIX stream /run/clamav/clamd.ctl, group clamav, SocketMode 0660 and exact allowed drop-ins. Three CVD verifications passed, daily age 68529s, positive SelfCheck=3600, reload/shutdown/VirusEvent disabled, MemAvailable 26296716 KiB. Actual socket 660:clamav:clamav; live PING PONG; VERSION response COMMAND UNAVAILABLE (existing disabled command, not scanner failure; no direct loaded version claim). Daemon and socket active, startup disabled; daemon user clamav, RSS 994180 KiB, reported CPU 94.5% at startup snapshot, not steady-state average or sustained impact. No observed scanner TCP listener, on-access remains masked/nonrunning; eight existing core/updater services active and updater/Wazuh config unchanged. CV-02D-2 passed scoped runtime readiness, EVD-0033. No scan/detection, future loaded database refresh or startup persistence tested yet.
+
+## CV-03 — local clean control and harmless EICAR positive (prepared)
+
+Use industry-standard 68-byte EICAR test material only, not a genuine malicious sample; never execute fixture, never use network download or shared/synchronized user storage. Verify unchanged approved config, active restricted socket/daemon/updater/core services, on-access masked, no TCP listener. Owner TEST required. Create unique non-synchronized /var/tmp root-owned directory with access 0750 root:clamav; two files 0640 root:clamav named eicar-test.txt and clean-control.txt; standard test length and SHA256 checked, no additional test artifacts in repository. Scan only individual files through existing Unix daemon path (no broad scan; neither --remove, --move, --copy, response or quarantine). Clean rc 0 plus exact OK, EICAR rc 1 plus exact-path EICAR FOUND; rc 2/timeout/other mismatch not accepted. Confirm both hashes unchanged (no automatic file action). Capture only scoped matching log lines from current ClamAV log and syslog bounded 2MiB tails, journald tag clamd since test start bounded 200 lines; no unrelated record exports. Log absence not proof of non-generation (timing, filtering, rotation), central source/alert correlation separately. Protected scan evidence and exact event path/time retained privately; delete only two fixture files and empty unique test directory in EXIT trap (including failures), verify cleanup. Core service health after bounded scans, no startup enablement or agent/manager changes, future database reload and access/retention coverage remain separate. Shell syntax and exact fixture length/hash verified outside production without creating a fixture file there. No independent backup, formal audit or full lab completion.
+
+```bash
+PREP='<verified root-only configuration preparation directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$PREP" <<'BASH'
+set -euo pipefail
+umask 077
+prep=$1
+stage=${prep%/*}
+[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
+cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
+cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+
+echo "=== SCANNER AND PROTECTIVE STATE ==="
+for svc in clamav-daemon.service clamav-daemon.socket clamav-freshclam ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-25s active\n' "$svc"
+done
+[[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]]
+if systemctl is-active --quiet clamav-clamonacc.service || pgrep -x clamonacc; then
+    echo "STOP: unexpected on-access activation"; exit 1
+fi
+[[ -S /run/clamav/clamd.ctl && ! -L /run/clamav/clamd.ctl ]]
+metadata=$(stat -c '%a:%U:%G' /run/clamav/clamd.ctl)
+[[ "$metadata" == 660:clamav:clamav || "$metadata" == 660:root:clamav ]]
+[[ -z "$(ss -H -lnt 'sport = :3310')" ]]
+if ss -H -lntp | grep -F '("clamd"'; then
+    echo "STOP: unexpected scanner TCP listener"; exit 1
+fi
+printf 'Socket: %s; on-access: masked\n' "$metadata"
+
+printf 'Type TEST to scan one harmless EICAR fixture and one clean file, then delete only those fixtures: '
+read -r approval </dev/tty
+[[ "$approval" == TEST ]] || { echo "Cancelled."; exit 0; }
+
+evidence=$(mktemp -d "$prep/local-scan-evidence.XXXXXXXX")
+dir=$(mktemp -d /var/tmp/darkstar-clamav-test.XXXXXXXX)
+positive="$dir/eicar-test.txt"
+negative="$dir/clean-control.txt"
+printf 'Test directory: %s\nEvidence directory: %s\n' "$dir" "$evidence"
+
+cleanup() {
+    rc=$?
+    trap - EXIT
+    echo "=== EXACT FIXTURE CLEANUP ==="
+    if [[ "$dir" == /var/tmp/darkstar-clamav-test.* && -d "$dir" && ! -L "$dir" &&
+          "$(stat -c '%u' "$dir")" == 0 ]]; then
+        if rm -f -- "$positive" "$negative" && rmdir -- "$dir" &&
+           [[ ! -e "$dir" && ! -L "$dir" ]]; then
+            echo "Test fixtures and directory removed."
+        else
+            echo "STOP: cleanup requires review"; rc=1
+        fi
+    else
+        echo "STOP: unexpected fixture directory type; review cleanup"; rc=1
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+
+chgrp clamav "$dir"
+chmod 0750 "$dir"
+printf '%s\n' 'DARKSTAR authorized clean scan control.' > "$negative"
+printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$positive"
+chgrp clamav "$positive" "$negative"
+chmod 0640 "$positive" "$negative"
+[[ "$(wc -c < "$positive")" -eq 68 ]]
+positive_hash=$(sha256sum "$positive" | awk '{print $1}')
+negative_hash=$(sha256sum "$negative" | awk '{print $1}')
+[[ "$positive_hash" == 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f ]]
+start=$(date '+%F %T')
+date -u -Is
+printf 'EICAR fixture: %s\nClean control: %s\n' "$positive" "$negative"
+
+echo "=== NEGATIVE CONTROL (CLEAN FILE) ==="
+if output=$(timeout 30s clamdscan --no-summary "$negative" 2>&1); then
+    clean_rc=0
+else
+    clean_rc=$?
+fi
+printf '%s\n' "$output" | tee "$evidence/clean-result.txt"
+printf 'Clean control exit code: %s\n' "$clean_rc"
+[[ "$clean_rc" -eq 0 ]]
+grep -Fxq "$negative: OK" <<< "$output"
+
+echo "=== POSITIVE CONTROL (HARMLESS EICAR TEST FILE) ==="
+if output=$(timeout 30s clamdscan --no-summary "$positive" 2>&1); then
+    positive_rc=0
+else
+    positive_rc=$?
+fi
+printf '%s\n' "$output" | tee "$evidence/eicar-result.txt"
+printf 'EICAR exit code: %s\n' "$positive_rc"
+[[ "$positive_rc" -eq 1 ]]
+printf '%s\n' "$output" | grep -F "$positive: " | grep -Ei 'EICAR.*FOUND'
+
+echo "=== VERIFY NO AUTOMATIC FILE ACTION ==="
+[[ "$(sha256sum "$positive" | awk '{print $1}')" == "$positive_hash" ]]
+[[ "$(sha256sum "$negative" | awk '{print $1}')" == "$negative_hash" ]]
+echo "Both fixture hashes unchanged."
+
+echo "=== SCOPED LOCAL LOG ROUTES ==="
+sleep 2
+for logfile in /var/log/clamav/clamav.log /var/log/syslog; do
+    printf '\n--- %s ---\n' "$logfile"
+    if [[ -f "$logfile" && ! -L "$logfile" ]]; then
+        matches=$(tail -c 2097152 "$logfile" | grep -F "$dir/" || true)
+        if [[ -n "$matches" ]]; then
+            printf '%s\n' "$matches" | grep -F "$positive" | grep -i 'FOUND' || true
+            printf '%s\n' "$matches" | grep -F "$negative" | grep -i 'FOUND' || true
+            printf '%s\n' "$matches" > "$evidence/$(basename "$logfile").matches"
+        else
+            echo "No matching fixture record in bounded log tail"
+        fi
+    else
+        echo "Log unavailable"
+    fi
+done
+
+echo "=== CLAMD JOURNAL (TEST PATH ONLY) ==="
+matches=$(journalctl -t clamd --since "$start" -n 200 --no-pager -o short-iso-precise | grep -F "$dir/" || true)
+if [[ -n "$matches" ]]; then
+    printf '%s\n' "$matches" | tee "$evidence/journal.matches"
+else
+    echo "No matching fixture record in bounded clamd journal"
+fi
+
+echo "=== LOCAL TEST RESULT ==="
+printf 'Clean expected 0, observed %s; EICAR expected 1, observed %s\n' "$clean_rc" "$positive_rc"
+for svc in clamav-daemon.service clamav-daemon.socket clamav-freshclam ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-25s active\n' "$svc"
+done
+echo "Local detection controls: PASS; local log routes and central alert receipt require output review."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+References: [EICAR official harmless anti-malware test file](https://www.eicar.org/download-anti-malware-testfile/), [Ubuntu Noble clamdscan(1) scan exit codes](https://manpages.ubuntu.com/manpages/noble/man1/clamdscan.1.html), [Wazuh 4.14 built-in ClamAV alert example rule 52502](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html). Expected rule is a reference, not a claim of actual deployed alert. Local and manager detection outcomes pending.
