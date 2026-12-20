@@ -1941,3 +1941,162 @@ fi
 ```
 
 Shell/Python syntax checked outside production; read-only scope output pending.
+
+## CV-06 observation; CV-06A — bounded private descriptor-passing test (prepared)
+
+CV-06 observed: canonical user Downloads ext4 mode 755, no target/nested mounts, complete metadata-only inventory (12 regular files, one directory, no links/other, 5280.39 MiB logical, largest 2948.44 MiB, ten >100 MiB). Daemon account lacks directory read/traverse DAC; client supports fdpass/stream; effective MaxFileSize=25 MiB, MaxScanSize=100 MiB, StreamMaxLength=25 MiB, MaxScanTime=120000 ms, MaxRecursion=16, MaxFiles=10000, directory/file symlink following disabled, CrossFilesystems yes, AlertExceedsMax disabled, SelfCheck=3600. At least ten files exceed current top-level file limit; exact eligible count not yet known. No existing targeted scan timer; vendor FreshClam-once disabled and clamonacc masked. Hourly FreshClam checks observed, daily.cld updated v28217 at 01:57:11 local, main v63 and bytecode v339 current; daemon last SelfCheck OK at 01:42:39 before update, new loaded version/reload not confirmed. All ten services active; no scan/timer/config created.
+
+Design decision: retain existing engine limits for initial scheduled scope, explicitly count and report all top-level files above 25 MiB as unscanned, not clean; 100 MiB decompression/time/recursion/file-count limits and disabled AlertExceedsMax mean even an eligible file's clean verdict is not an exhaustive inspection claim. Larger downloads are a separate coverage gap: evaluate file categories and authentic publisher signatures/checksums where applicable and a separate justified large-file scan policy, not arbitrary maximum increases or automatic actions. CV-06A rechecks approved config and restricted active socket/mask/enforcing AppArmor, fresh target mount boundary and size eligibility counts. Use a temporary client with scott UID/primary GID and only clamav supplementary group via setpriv; no persistent membership, NNP on, effective/bounding capabilities dropped. Owner TEST creates a unique unsynchronized private fixture directory directly under the user's home (not actual Downloads), mode 0700, 0600 files; exact DAC denial for daemon user; pass clean rc0 first, then one harmless EICAR rc1, no real malware, unchanged hashes, exact cleanup. Capture local client path and test-only daemon path/descriptor records in protected evidence; descriptor labels may lose exact central path, so no automatic claim of central attribution. No new collector, restart, on-access activation, engine-limit/config change or real download scan. Observe natural reload lines only; no forced update. [ClamAV scan modes](https://docs.clamav.net/manual/Usage/Scanning.html), [clamd.conf limits (Debian)](https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html), [setpriv(1)](https://www.man7.org/linux/man-pages/man1/setpriv.1.html).
+
+```bash
+PREP='<verified root-only configuration preparation directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$PREP" <<'BASH'
+set -Eeuo pipefail
+trap 'echo "STOP: check failed at line $LINENO" >&2' ERR
+umask 077
+export LC_ALL=C
+prep=$1
+stage=${prep%/*}
+[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
+cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
+cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+[[ -S /run/clamav/clamd.ctl && ! -L /run/clamav/clamd.ctl ]]
+[[ "$(stat -c '%a:%U:%G' /run/clamav/clamd.ctl)" == 660:clamav:clamav ]]
+[[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]]
+if pgrep -x clamonacc; then exit 1; fi
+[[ -z "$(ss -H -lnt 'sport = :3310')" ]]
+for u in clamav-daemon.service clamav-daemon.socket clamav-freshclam.service; do
+    systemctl is-active --quiet "$u"
+    [[ "$(systemctl is-enabled "$u")" == enabled ]]
+done
+pid=$(systemctl show clamav-daemon.service -p MainPID --value)
+[[ "$pid" =~ ^[1-9][0-9]*$ ]]
+[[ "$(cat "/proc/$pid/attr/current")" == '/usr/sbin/clamd (enforce)' ]]
+
+echo "=== TEMPORARY LEAST-PRIVILEGE CLIENT IDENTITY ==="
+uid=$(id -u scott)
+gid=$(id -g scott)
+clamgid=$(getent group clamav | cut -d: -f3)
+[[ "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ && "$clamgid" =~ ^[1-9][0-9]*$ ]]
+[[ "$gid" != "$clamgid" ]]
+account_groups=$(id -G scott)
+client=(setpriv --reuid="$uid" --regid="$gid" --groups="$clamgid"
+    --no-new-privs --inh-caps=-all --ambient-caps=-all --bounding-set=-all --reset-env)
+as_user() { "${client[@]}" "$@"; }
+[[ "$(as_user id -u)" == "$uid" && "$(as_user id -g)" == "$gid" ]]
+expected=$(printf '%s\n' "$gid" "$clamgid" | sort -nu | paste -sd ' ' -)
+actual=$(as_user id -G | tr ' ' '\n' | sort -nu | paste -sd ' ' -)
+[[ "$actual" == "$expected" ]]
+as_user sh -c 'grep -E "^(Uid|Gid|Groups|CapEff|NoNewPrivs):" /proc/self/status'
+[[ "$(as_user sh -c "awk '/^NoNewPrivs:/ {print \$2}' /proc/self/status")" == 1 ]]
+[[ "$(as_user sh -c "awk '/^CapEff:/ {print \$2}' /proc/self/status")" == 0000000000000000 ]]
+echo "Only private client process gets the ClamAV socket group."
+
+echo "=== SIZE LIMIT COVERAGE (METADATA ONLY) ==="
+target=/home/scott/Downloads
+[[ -d "$target" && "$(realpath -e "$target")" == "$target" ]]
+python3 - "$target" <<'PY'
+import re, sys
+target = sys.argv[1]
+for line in open("/proc/self/mountinfo"):
+    mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4])
+    if mount == target or mount.startswith(target + "/"):
+        print("STOP: target or nested mount detected")
+        sys.exit(1)
+print("No target/nested mounts.")
+PY
+timeout 20s "${client[@]}" find -P "$target" -xdev -type f -printf '%s\n' |
+    awk '
+    {n++; if ($1<=26214400) {eligible++; bytes+=$1} else {skip++;skipped_bytes+=$1}
+     if ($1>2147483648) huge++}
+    END {printf "Files=%d eligible_at_25MiB=%d (%0.2f MiB) over_limit=%d (%0.2f MiB) over_2GiB=%d\n", n,eligible,bytes/1048576,skip,skipped_bytes/1048576,huge}'
+echo "No actual Downloads files scanned."
+
+printf 'Type TEST to scan only two private synthetic fixtures using descriptor passing: '
+read -r approval </dev/tty
+[[ "$approval" == TEST ]] || { echo "Cancelled."; exit 0; }
+evidence=$(mktemp -d "$prep/fdpass-evidence.XXXXXXXX")
+dir=$(as_user mktemp -d /home/scott/.darkstar-clamav-fd-test.XXXXXXXX)
+negative="$dir/clean-control.txt"
+positive="$dir/eicar-test.txt"
+cleanup() {
+    rc=$?
+    trap - EXIT
+    if [[ "$dir" == /home/scott/.darkstar-clamav-fd-test.* && -d "$dir" && ! -L "$dir" && "$(stat -c '%u' "$dir")" == "$uid" ]] &&
+       as_user rm -f -- "$negative" "$positive" && as_user rmdir -- "$dir"; then
+        echo "Private test fixtures and directory removed."
+    else
+        echo "STOP: test fixture cleanup requires review"; rc=1
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+
+[[ "$(stat -c '%a:%u' "$dir")" == "700:$uid" ]]
+start=$(date -u -Is)
+start_local=$(date '+%F %T')
+printf 'Test UTC: %s\nEvidence: %s\nClean: %s\nPositive (created only after clean PASS): %s\n' \
+    "$start" "$evidence" "$negative" "$positive"
+as_user bash -c 'umask 077; printf "%s\n" "DARKSTAR descriptor-passing clean control." > "$1"' _ "$negative"
+[[ "$(stat -c '%a:%u' "$negative")" == "600:$uid" ]]
+if runuser -u clamav -- test -r "$negative"; then
+    echo "STOP: clean fixture unexpectedly readable by daemon user"; exit 1
+fi
+echo "Daemon user cannot ordinarily read the private fixture."
+negative_hash=$(sha256sum "$negative" | awk '{print $1}')
+
+echo "=== CLEAN DESCRIPTOR-PASSING CONTROL ==="
+rc=0
+timeout 30s "${client[@]}" clamdscan --fdpass --no-summary -- "$negative" > "$evidence/clean.txt" 2>&1 || rc=$?
+cat "$evidence/clean.txt"
+printf 'Clean exit code: %s\n' "$rc"
+[[ "$rc" == 0 ]]
+grep -Fxq "$negative: OK" "$evidence/clean.txt"
+
+echo "=== HARMLESS EICAR DESCRIPTOR-PASSING CONTROL ==="
+printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' |
+    as_user bash -c 'umask 077; cat > "$1"' _ "$positive"
+[[ "$(wc -c < "$positive")" -eq 68 && "$(stat -c '%a:%u' "$positive")" == "600:$uid" ]]
+positive_hash=$(sha256sum "$positive" | awk '{print $1}')
+[[ "$positive_hash" == 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f ]]
+rc=0
+timeout 30s "${client[@]}" clamdscan --fdpass --no-summary -- "$positive" > "$evidence/eicar.txt" 2>&1 || rc=$?
+cat "$evidence/eicar.txt"
+printf 'EICAR exit code: %s\n' "$rc"
+[[ "$rc" == 1 ]]
+grep -F "$positive: " "$evidence/eicar.txt" | grep -i 'EICAR.*FOUND'
+[[ "$(sha256sum "$positive" | awk '{print $1}')" == "$positive_hash" ]]
+[[ "$(sha256sum "$negative" | awk '{print $1}')" == "$negative_hash" ]]
+echo "Both fixture hashes unchanged."
+
+echo "=== SCOPED DAEMON ATTRIBUTION ==="
+sleep 2
+journalctl -t clamd --since "$start_local" -n 100 --no-pager -o short-iso-precise |
+    grep -Ei 'fd\[[0-9]+\].*Eicar-Test-Signature.*FOUND' |
+    tee "$evidence/descriptor-journal.matches" || true
+journalctl -t clamd --since "$start_local" -n 100 --no-pager -o short-iso-precise |
+    grep -F "$dir/" | tee "$evidence/path-journal.matches" || true
+echo "Descriptor-only records are not proof of exact central path attribution."
+
+echo "=== NATURAL DATABASE RELOAD OBSERVATION ==="
+tail -c 524288 /var/log/clamav/clamav.log |
+    grep -Ei 'SelfCheck|database (correctly )?reloaded|reading databases|database modification detected' |
+    tail -n 12 || true
+
+echo "=== HEALTH AND ACCOUNT GROUPS ==="
+[[ "$(id -G scott)" == "$account_groups" ]]
+for svc in clamav-daemon.service clamav-daemon.socket clamav-freshclam.service ssh tailscaled docker ollama auditd wazuh-agent rsyslog; do
+    systemctl is-active --quiet "$svc"
+    printf '%-28s active\n' "$svc"
+done
+echo "Local descriptor controls PASS; central attribution and scheduled policy require review."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+Shell/Python syntax checked outside MAIN-01; privilege and real daemon behaviour require host evidence.
