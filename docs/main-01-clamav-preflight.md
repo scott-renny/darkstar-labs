@@ -2737,3 +2737,131 @@ fi
 ```
 
 Bash/Python syntax and standard EICAR bytes hash checked outside production. Host scan, log and performance outcomes pending.
+
+## CV-09 — results (scoped)
+
+CV-09 owner TEST passed (2026-12-20 11:33:31 UTC, detection log 11:33:34 UTC/06:33:34 Toronto): private synthetic descriptor controls sequential, clean 67108864 bytes rc0 OK, compressed archive 67129631 bytes rc1 Eicar-Test-Signature FOUND, sparse 537919488 bytes rc1 Heuristics.Limits.Exceeded.MaxFileSize FOUND. Sampled elapsed/peak daemon RSS/min free-available memory: clean 1.25s/981.6 MiB/22343 MiB; EICAR 0.25s/973.8 MiB/22347 MiB; limit 0.25s/973.8 MiB/22352 MiB; all expected_match true. 250ms sampling, not worst-case benchmark, sparse file only size-boundary control. Exact clean/archive hashes and oversize metadata verified, two distinct local log formats per positive/limit fixture (the displayed print/grep repeats are not additional events), no actual Downloads content scanned, exact cleanup, unchanged daemon PID/account memberships and protective state, core services active; audit enabled 1/lost0/backlog0. Limit flag is incomplete inspection, not actual malware; central receipt/classification pending.
+
+## CV-10 — exact scoped manager correlation (prepared)
+
+CV-10 prepared — on Atlas v1 read-only manager version / agent005 active/sync and bounded alerts.json exact synthetic archive EICAR and oversized limit record correlation, matching agent, time window, exact raw fixture path and signature and clamd/journald route. Report native rule ID/level/description and structured URL match separately, count duplicate records as one fixture per category, no clean FOUND, partial/malformed/truncation stated; if alert acceptance incomplete, read existing archives only, archive receipt not alert. Do not change manager rules or disable upstream alert; classification of a limit warning separately assessed (not infection even if native malware rule describes it as virus). No real-file scan, collector changes, agent/manager restart, timer, on-access, reboot, or independent recovery. Reference https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html and installed native Wazuh rule evidence.
+
+```bash
+if [ "$(hostname -s)" = coc-srv-01 ]; then
+    echo "=== MAIN-01 AGENT STATUS ==="
+    dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
+    sudo /var/ossec/bin/agent_control -i 005 |
+        grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+    sudo /var/ossec/bin/agent_groups -S -i 005
+
+    echo "=== EXACT SYNTHETIC ALERT CORRELATION ==="
+    sudo python3 - <<'PY'
+from pathlib import Path
+from datetime import datetime, timedelta
+from collections import Counter
+import json, re
+
+root = "/home/scott/.darkstar-clamav-limits-test.6wFLsaJv/"
+expected = {
+    "eicar-archive.zip": "Eicar-Test-Signature",
+    "over-limit.bin": "Heuristics.Limits.Exceeded.MaxFileSize",
+}
+clean = root + "clean.bin"
+start = datetime.fromisoformat("2026-12-20T11:33:31+00:00")
+earliest = start - timedelta(minutes=1)
+latest = start + timedelta(minutes=5)
+limit = 32 * 1024**2
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+def scan(filename, alerts):
+    path = Path(filename)
+    if not path.is_file():
+        print(f"{path.name}: unavailable")
+        return Counter(), 0
+
+    hits, partial, malformed, clean_found = Counter(), 0, 0, 0
+
+    with path.open("rb") as f:
+        size = f.seek(0, 2)
+        f.seek(max(0, size-limit))
+        if size > limit:
+            f.readline()
+
+        for line in f:
+            if root.encode() not in line:
+                continue
+            try:
+                event = json.loads(line)
+                if not isinstance(event, dict):
+                    raise ValueError("not an object")
+            except (ValueError, UnicodeError):
+                malformed += 1
+                continue
+
+            if str(obj(event.get("agent")).get("id")) != "005":
+                continue
+
+            try:
+                ts = datetime.fromisoformat(event.get("timestamp", ""))
+                time_ok = earliest <= ts <= latest
+            except (ValueError, TypeError):
+                time_ok = False
+
+            raw = str(event.get("full_log", ""))
+            if time_ok and re.search(re.escape(clean) + r":.*\bFOUND\b", raw):
+                clean_found += 1
+
+            for name, signature in expected.items():
+                target = root + name
+                if target + ":" not in raw and obj(event.get("data")).get("url") != target:
+                    continue
+
+                exact = bool(re.search(
+                    r"(?<!\S)" + re.escape(target) + r":\s*" +
+                    re.escape(signature) + r"(?:\([^\r\n)]*\))?\s+FOUND\b",
+                    raw
+                ))
+
+                rule = obj(event.get("rule"))
+                decoder = obj(event.get("decoder")).get("name")
+                program = obj(event.get("predecoder")).get("program_name")
+                route = (event.get("location") == "journald" and
+                         (decoder == "clamd" or program == "clamd"))
+                native = str(rule.get("id")) == "52502"
+                ok = exact and time_ok and route and (
+                    not alerts or (isinstance(rule.get("level"), int) and rule["level"] >= 3)
+                )
+
+                hits[name] += int(ok)
+                partial += int(not ok)
+
+                print(f"{path.name}: test={name} confirmed={ok} "
+                      f"time_ok={time_ok} exact_path_signature={exact} "
+                      f"decoded_path={obj(event.get('data')).get('url') == target} "
+                      f"native_52502={native} rule={rule.get('id')} level={rule.get('level')} "
+                      f"decoder={decoder} location={event.get('location')} timestamp={event.get('timestamp')}")
+                print("  rule_description=" + str(rule.get("description", "(none)")))
+
+    print(f"{path.name}: EICAR_records={hits['eicar-archive.zip']} "
+          f"limit_records={hits['over-limit.bin']} partial={partial} "
+          f"clean_FOUND={clean_found} malformed={malformed} bounded_tail={size > limit}")
+    return hits, clean_found
+
+hits, clean_hits = scan("/var/ossec/logs/alerts/alerts.json", True)
+
+if all(hits[name] > 0 for name in expected) and not clean_hits:
+    print("RESULT: both scoped manager alerts confirmed; inspect rule descriptions for classification.")
+    print("Duplicate records are one fixture exercise per category.")
+else:
+    print("RESULT: central alert acceptance incomplete; checking existing archives only.")
+    scan("/var/ossec/logs/archives/archives.json", False)
+    print("Archive receipt alone is not a manager alert.")
+PY
+else
+    echo "STOP: run on Atlas v1."
+fi
+```
+
+Bash/Python syntax checked outside production. Actual central receipt and classification pending.
