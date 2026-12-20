@@ -268,11 +268,173 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| WC-04A-1 | Temporary one-file rule loads after owner confirmation | Pending | Planned |
-| WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Pending | Planned |
-| WC-04A-3 | Exact rule removal, no remaining rules compared to baseline, disposable files removed, no reported loss | Pending | Planned |
+| WC-04A-1 | Temporary one-file rule loads after owner confirmation | Owner approved TEST; expected rule loaded | Passed (scoped) |
+| WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Reported zero successful positive and zero negative matches; positive not confirmed | Not passed; investigate |
+| WC-04A-3 | Exact rule removal, no remaining rules compared to baseline, disposable files removed, no reported loss | Exact cleanup succeeded, no rules, enabled=1 and lost/backlog=0 | Passed (scoped) |
 | WC-04B | Separate Atlas lookup correlates the same agent, audit serial/time, test key/path and alert rule where expected | Pending | Planned |
 
 Synthetic preflight: Bash syntax, a synthetic positive path/serial and a negative-control refusal passed; no live audit rule tested in that preflight.
 
 Observed local evidence alone does not prove receipt. If no alert, distinguish local source/transport/decoding/rule/threshold and bounded lookup coverage before alarm or policy change; no persistent rule approval yet.
+
+## WC-04A follow-up — diagnose nonmatching positive control (prepared)
+
+Initial temporary rule loaded with the expected b64 write key and exact fixture, owner-approved; no positive confirmed by the ausearch parser (zero positive, zero negative). Cleanup passed (No rules, enabled=1, lost/backlog=0). Do not claim no kernel event or a broken agent based on zero parsed matches. Possible reasons include raw name encoding/relative names, event grouping or a task-context difference: original shell performed builtin redirection; upstream [Linux v7.0 audit task allocation](https://github.com/torvalds/linux/blob/v7.0/kernel/auditsc.c) allocates per-task audit context at process creation. Root cause unverified. First search current audit.log and audit.log.1, max 8 MiB tail per file, only print keyed event counts and exact fixture matches. Resolve quoted/hex and relative path records using per-event CWD, require matching key on SYSCALL and success=yes. If previous positive recovered, stop without new rule. If still no match and no unexpected negative, request typed RETEST and repeat once with new external /usr/bin/tee processes started after rule loads. Same exact cleanup, no persistent rule, no global delete, no new software or restart; stop if prior inspection fails, baseline differs, lost events or unexpected negative. Resource ceiling two bounded log reads (at most 16 MiB each, current + .1), one transient rule and two small writes. Bounded search is not exhaustive; avoid printing full audit records. Supply prior disposable directory from owner transcript privately. No new lab ID or completed assertion.
+
+```bash
+PREVIOUS_FIXTURE='<previous disposable fixture directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$PREVIOUS_FIXTURE" <<'BASH'
+set -euo pipefail
+umask 077
+previous=$1
+key=audit-wazuh-w
+
+inspect() {
+    python3 - "$1" "$2" <<'PY'
+from pathlib import Path
+import os, re, sys
+
+positive, negative = sys.argv[1:3]
+events = {}
+limit = 8 * 1024 * 1024
+
+def field(line, name):
+    m = re.search(r"(?<!\S)" + name + r'=(?:"([^"]*)"|([^\s]+))', line)
+    if not m:
+        return ""
+    if m.group(1) is not None:
+        return m.group(1)
+    value = m.group(2)
+    if len(value) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", value):
+        try:
+            return bytes.fromhex(value).decode()
+        except (ValueError, UnicodeError):
+            pass
+    return value
+
+for log in (Path("/var/log/audit/audit.log.1"), Path("/var/log/audit/audit.log")):
+    if not log.exists():
+        if log.name == "audit.log":
+            sys.exit("STOP: current audit log unavailable")
+        continue
+    with log.open("rb") as f:
+        start = max(0, log.stat().st_size - limit)
+        f.seek(start)
+        if start:
+            f.readline()
+        for raw in f:
+            line = raw.decode("utf-8", errors="replace").split("\x1d", 1)[0]
+            stamp = re.search(r"msg=audit\((\d+\.\d+):(\d+)\)", line)
+            if not stamp:
+                continue
+            event = events.setdefault(stamp.groups(), {"key": False, "success": False, "paths": set(), "cwd": ""})
+            kind = field(line, "type")
+            if kind == "SYSCALL" and field(line, "key") == "audit-wazuh-w":
+                event["key"] = True
+                event["success"] = field(line, "success") == "yes"
+            elif kind == "PATH":
+                name = field(line, "name")
+                if name:
+                    event["paths"].add(name)
+            elif kind == "CWD":
+                event["cwd"] = field(line, "cwd")
+
+hits, negative_hits, keyed = [], 0, 0
+for stamp, event in events.items():
+    if not event["key"]:
+        continue
+    keyed += 1
+    paths = {os.path.normpath(os.path.join(event["cwd"], name)) for name in event["paths"]}
+    if positive in paths and event["success"]:
+        hits.append(stamp)
+    if negative in paths:
+        negative_hits += 1
+
+print("Keyed syscall events in bounded logs:", keyed)
+print("Successful positive events:", len(hits))
+for epoch, serial in hits:
+    print(f"Audit event: epoch={epoch} serial={serial} key=audit-wazuh-w")
+print("Negative control events with test key:", negative_hits)
+sys.exit(3 if negative_hits else 0 if hits else 2)
+PY
+}
+
+echo "=== RECHECK PREVIOUS FIXTURE (READ ONLY) ==="
+if inspect "$previous/positive.txt" "$previous/negative.txt"; then
+    echo "Previous event confirmed; no retest needed."
+    exit 0
+else
+    rc=$?
+    [[ "$rc" == 2 ]] || { echo "STOP: diagnostic needs review."; exit "$rc"; }
+fi
+
+echo "=== BASELINE BEFORE CONDITIONAL RETEST ==="
+systemctl is-active --quiet auditd
+systemctl is-active --quiet wazuh-agent
+state=$(auditctl -s)
+printf '%s\n' "$state" | grep -E '^(enabled|lost|backlog) '
+grep -qx 'enabled 1' <<< "$state"
+grep -qx 'lost 0' <<< "$state"
+before=$(auditctl -l)
+[[ "$before" == "No rules" ]] || { echo "STOP: unexpected rules"; exit 1; }
+
+printf 'Type RETEST to run one fresh-process write test: '
+read -r approval </dev/tty
+[[ "$approval" == RETEST ]] || { echo "Cancelled."; exit 0; }
+
+dir=$(mktemp -d /tmp/darkstar-audit-test.XXXXXXXX)
+fixture="$dir/positive.txt"
+control="$dir/negative.txt"
+rule=(always,exit -F arch=b64 -F path="$fixture" -F perm=w -k "$key")
+loaded=0
+
+cleanup() {
+    rc=$?
+    trap - EXIT
+    echo "=== CLEANUP ==="
+    if (( loaded )); then
+        if ! auditctl -d "${rule[@]}"; then
+            echo "STOP: temporary rule removal failed; fixture retained at $fixture"
+            exit 1
+        fi
+    fi
+    [[ "$(auditctl -l)" == "$before" ]] || { echo "STOP: baseline differs; fixture retained at $fixture"; exit 1; }
+    rm -f -- "$fixture" "$control"
+    rmdir -- "$dir"
+    echo "Temporary rule removed; original rule baseline restored."
+    auditctl -l
+    after=$(auditctl -s)
+    printf '%s\n' "$after" | grep -E '^(enabled|lost|backlog) '
+    grep -qx 'lost 0' <<< "$after" || exit 1
+    exit "$rc"
+}
+trap cleanup EXIT
+
+printf 'seed\n' > "$fixture"
+printf 'seed\n' > "$control"
+printf 'Positive fixture: %s\nNegative control: %s\n' "$fixture" "$control"
+auditctl -a "${rule[@]}"
+loaded=1
+auditctl -l
+printf 'benign positive write\n' | /usr/bin/tee -a -- "$fixture" >/dev/null
+printf 'benign negative write\n' | /usr/bin/tee -a -- "$control" >/dev/null
+sleep 4
+echo "=== RETEST AUDIT EVIDENCE ==="
+inspect "$fixture" "$control"
+echo "Local positive/negative test: PASS"
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+``
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| WC-04A-R1 | Recover original keyed positive if present, distinguish missing evidence from parser omission | Pending | Planned |
+| WC-04A-R2 | Only if not confirmed, one fresh-process test with exact keyed positive and no keyed negative; owner approval | Pending | Planned |
+| WC-04A-R3 | If retest executed, exact cleanup, baseline restored, lost=0 | Pending | Planned |
+
+Manager correlation remains pending and no persistent audit changes authorized. If retest does not produce positive evidence, stop and review actual rule/kernel/log behavior before additional modifications.
+
+Synthetic follow-up preflight: Bash syntax, hex-encoded relative path with CWD, matching success/key and negative refusal passed in separate workspace, not a production test.
