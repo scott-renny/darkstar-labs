@@ -1515,3 +1515,159 @@ fi
 ```
 
 Shell/Python syntax and synthetic positive/duplicate/wrong-agent/incorrect-rule/clean correlation checks passed outside production. Central acceptance pending.
+
+## CV-04 observed and CV-05 — restricted scanner startup configuration (prepared)
+
+CV-04 passed scoped: MAIN-01 agent 005 active/synchronized, two records for the one EICAR fixture matched exact raw path/signature/time and native ClamAV rule 52502 level 8, decoder/program clamd, location journald. Zero clean FOUND records, no partial/malformed fixture lines, bounded tail not reached. Decoded path was not an exact match in either record; raw log correlation confirmed, structured path extraction not validated. Existing journal source delivers native alerts; no redundant syslog/dedicated file source, custom decoder or response needed for this result. Dashboard/indexer receipt and generalized scanning coverage not checked.
+
+CV-05: Both runtime scanner units active but disabled; verify approved configuration bytes, three exact drop-in hashes/effective properties, verified package generator/vendor units, install directives (Also limited to the same two units), restricted Unix socket/no TCP, masked on-access, clamd user and enforcing AppArmor. FreshClam must already be active/enabled; stop rather than assume if not. Snapshot core and scanner invocation IDs/PIDs/active timestamps. Owner ENABLE permits only daemon/socket startup links (no --now). systemctl enable implicitly reloads manager configuration/generators but does not start the units; verify effective settings and links, updater and mask unchanged, same service invocations, bounded PING, resource snapshot. Failure reverses startup enablement only without stop/restart. No actual reboot or startup outcome claim, no changes to updater/agent/firewall/AppArmor/on-access, no scan or automated action. Future first boot and loaded signature update remain separate. [systemctl(1), version 255](https://www.freedesktop.org/software/systemd/man/255/systemctl.html#enable%20UNIT%E2%80%A6).
+
+```bash
+PREP='<verified root-only configuration preparation directory>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$PREP" <<'BASH'
+set -euo pipefail
+export LC_ALL=C
+umask 077
+prep=$1
+stage=${prep%/*}
+units=(clamav-daemon.service clamav-daemon.socket)
+core=(ssh tailscaled docker ollama auditd wazuh-agent rsyslog clamav-freshclam.service)
+drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
+generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
+extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
+
+[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
+
+verify_config() {
+    cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
+    cmp -s "$prep/candidate/10-darkstar-socket.conf" "$drop"
+    cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
+    cmp -s "$stage/ossec.conf.before" /var/ossec/etc/ossec.conf
+    for path in "$drop" "$generated" "$extension"; do
+        [[ -f "$path" && ! -L "$path" && "$(stat -c '%a:%u:%g' "$path")" == 644:0:0 ]]
+    done
+    printf '%s  %s\n' \
+        1aa42cfe51425cd2c2b0cf74dbf4889ff372c6d4399a1e91018759b9799549f9 "$drop" \
+        2394f7b372f099e8e9e6778610948ada73cb860c1dbb2b8973325ca326c856aa "$generated" \
+        73a7e14f4f968e2f6ed3de89c992fe255d217fc7f7bdb26b17e3109273ca04bd "$extension" |
+        sha256sum -c -
+    [[ "$(systemctl show clamav-daemon.socket -p Listen --value)" == '/run/clamav/clamd.ctl (Stream)' ]]
+    [[ "$(systemctl show clamav-daemon.socket -p SocketMode --value)" == 0660 ]]
+    [[ "$(systemctl show clamav-daemon.socket -p SocketGroup --value)" == clamav ]]
+    [[ "$(systemctl show clamav-daemon.socket -p DropInPaths --value)" == "$drop $generated" ]]
+    [[ "$(systemctl show clamav-daemon.service -p DropInPaths --value)" == "$extension" ]]
+    for u in "${units[@]}"; do
+        [[ "$(systemctl show "$u" -p FragmentPath --value)" == "/usr/lib/systemd/system/$u" ]]
+    done
+    [[ "$(readlink /etc/systemd/system/clamav-clamonacc.service)" == /dev/null ]]
+    [[ "$(systemctl is-enabled clamav-clamonacc.service 2>/dev/null || true)" == masked ]]
+    if systemctl is-active --quiet clamav-clamonacc.service || pgrep -x clamonacc; then
+        echo "STOP: unexpected on-access activation"; return 1
+    fi
+    [[ -S /run/clamav/clamd.ctl && ! -L /run/clamav/clamd.ctl ]]
+    [[ "$(stat -c '%a:%U:%G' /run/clamav/clamd.ctl)" == 660:clamav:clamav ]]
+    [[ -z "$(ss -H -lnt 'sport = :3310')" ]]
+    if ss -H -lntp | grep -F '"clamd"'; then
+        echo "STOP: ClamD TCP listener detected"; return 1
+    fi
+}
+
+echo "=== CURRENT CONFIGURATION AND STARTUP STATE ==="
+verify_config
+mapfile -t generators < <(find "$stage/payload/clamav-daemon" -type f -name clamav-daemon-socket-generator)
+[[ "${#generators[@]}" -eq 1 ]]
+cmp -s "${generators[0]}" /usr/lib/systemd/system-generators/clamav-daemon-socket-generator
+
+for u in "${units[@]}"; do
+    mapfile -t vendors < <(find "$stage/payload/clamav-daemon" -type f -name "$u")
+    [[ "${#vendors[@]}" -eq 1 ]]
+    cmp -s "${vendors[0]}" "/usr/lib/systemd/system/$u"
+    state=$(systemctl is-enabled "$u" 2>/dev/null || true)
+    printf '%s startup=%s\n' "$u" "$state"
+    [[ "$state" == disabled ]]
+    echo "--- $u install section ---"
+    sed -n '/^\[Install\]/,/^\[/p' "/usr/lib/systemd/system/$u"
+    while IFS= read -r related; do
+        [[ "$related" == clamav-daemon.service || "$related" == clamav-daemon.socket ]] || {
+            echo "STOP: unexpected Also= unit: $related"; exit 1;
+        }
+    done < <(awk '/^\[Install\]$/ {i=1;next} /^\[/ {i=0} i && /^[[:space:]]*Also[[:space:]]*=/ {sub(/^[^=]*=/, ""); for(n=1;n<=NF;n++) print $n}' "/usr/lib/systemd/system/$u")
+done
+
+updater=$(systemctl is-enabled clamav-freshclam.service 2>/dev/null || true)
+printf 'clamav-freshclam.service startup=%s\n' "$updater"
+[[ "$updater" == enabled ]] || { echo "STOP: updater startup state requires review"; exit 1; }
+
+snapshot() {
+    for svc in "${units[@]}" "${core[@]}"; do
+        systemctl is-active --quiet "$svc" || return 1
+        printf '%s\n' "$svc"
+        systemctl show "$svc" -p MainPID -p InvocationID -p ActiveEnterTimestampMonotonic || return 1
+    done
+}
+before=$(snapshot)
+pid=$(systemctl show clamav-daemon.service -p MainPID --value)
+[[ "$pid" =~ ^[1-9][0-9]*$ ]]
+[[ "$(ps -p "$pid" -o user= | xargs)" == clamav ]]
+[[ "$(cat "/proc/$pid/attr/current")" == '/usr/sbin/clamd (enforce)' ]]
+printf 'ClamD PID=%s; profile enforcing\n' "$pid"
+
+printf 'Type ENABLE to enable only the scanner service and socket at boot (no --now): '
+read -r approval </dev/tty
+[[ "$approval" == ENABLE ]] || { echo "Cancelled."; exit 0; }
+
+accepted=0
+rollback() {
+    rc=$?
+    trap - EXIT
+    if (( !accepted )); then
+        echo "=== REVERT SCANNER STARTUP ENABLEMENT ONLY ==="
+        systemctl disable "${units[@]}" || rc=1
+        for u in "${units[@]}"; do
+            [[ "$(systemctl is-enabled "$u" 2>/dev/null || true)" == disabled ]] || rc=1
+        done
+        echo "No service stop or restart requested; review any failed checks."
+    fi
+    exit "$rc"
+}
+trap rollback EXIT
+
+echo "=== ENABLE SCANNER STARTUP ==="
+systemctl enable "${units[@]}"
+
+echo "=== POST-ENABLE CHECKS ==="
+verify_config
+for u in "${units[@]}" clamav-freshclam.service; do
+    [[ "$(systemctl is-enabled "$u")" == enabled ]]
+    printf '%s: active=%s startup=enabled\n' "$u" "$(systemctl is-active "$u")"
+done
+
+after=$(snapshot)
+[[ "$before" == "$after" ]] || { echo "STOP: service invocation state changed"; exit 1; }
+echo "Service invocation IDs, PIDs and active timestamps unchanged."
+
+python3 - <<'PY'
+import socket
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+    s.settimeout(5)
+    s.connect("/run/clamav/clamd.ctl")
+    s.sendall(b"zPING\0")
+    reply = s.recv(64).rstrip(b"\0\n")
+    assert reply == b"PONG", repr(reply)
+    print("ClamD readiness: PONG")
+PY
+
+ps -p "$pid" -o user,pid,rss,pcpu,etime,comm
+free -h
+accepted=1
+echo "Startup configuration PASS; actual boot still requires separate validation."
+echo "No services restarted, no on-access activation, no reboot."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+Shell and socket probe syntax checked outside production; actual startup configuration pending.
