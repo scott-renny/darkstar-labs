@@ -1,6 +1,6 @@
 # MAIN-01 security hardening — integrated lab validation plan
 
-**Prepared:** 2026-12-19 · **Status:** planning / Phase 1 scoped discovery steps 1–9 observed; local rollback rehearsal passed (scoped); first workstation-local log collection applied and passed local checks; temporary local audit positive/negative test and cleanup passed; central positive alert receipt passed (scoped); initial risk-based runtime policy prepared, persistent rules and independent recovery gates pending. This is an integration of existing lab references, not a new lab, new platform or completed assessment. Catalogue remains 95 reference IDs and 12 workstreams.
+**Prepared:** 2026-12-19 · **Status:** planning / Phase 1 scoped discovery steps 1–9 observed; local rollback rehearsal passed (scoped); first workstation-local log collection applied and passed local checks; temporary local audit positive/negative test and cleanup passed; central positive alert receipt passed (scoped); initial risk-based runtime policy passed local checks; persistence prepared, further event/volume and independent recovery gates pending. This is an integration of existing lab references, not a new lab, new platform or completed assessment. Catalogue remains 95 reference IDs and 12 workstreams.
 
 ## Purpose and ownership
 

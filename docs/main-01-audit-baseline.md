@@ -1,6 +1,6 @@
 # MAIN-01 — initial risk-based Linux audit baseline
 
-**Prepared:** 2026-12-19 · **Status:** runtime trial planned, not executed; persistence separately gated. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
+**Prepared:** 2026-12-19 · **Status:** runtime trial passed (scoped); persistence prepared, pending operator approval. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
 
 ## Initial rule selection
 
@@ -152,12 +152,164 @@ fi
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| AB-01 baseline | Existing persistent before-state intact, no loaded rules, all 13 targets present, 26 candidate rules | Pending | Planned |
-| AB-02 runtime | Explicit LOAD, 26 rules accepted and mapped key listed; no persistent modification | Pending | Planned |
-| AB-03 health | Enabled mutable audit, lost=0, backlog measured, six services active | Pending | Planned |
+| AB-01 baseline | Existing persistent before-state intact, no loaded rules, all 13 targets present, 26 candidate rules | Confirmed all preconditions; candidate 26 lines | Passed (scoped) |
+| AB-02 runtime | Explicit LOAD, 26 rules accepted and mapped key listed; no persistent modification | Operator approved; all 26 b64/b32 rules listed, exact target/key reviewed | Passed (scoped) |
+| AB-03 health | Enabled mutable audit, lost=0, backlog measured, six services active | enabled 1, lost/backlog 0, six active services; log +32,449 bytes during trial | Passed (scoped) |
 | AB-04 persistence | Separate approval after scoped trial, verify current rule identity and original config, compile one new component with augenrules (without --load), validate merged output | Pending | Planned |
 | AB-05 operational follow-up | Measure audit size/loss/backlog and manager receipt of legitimate change, verify startup persistence only with approved reboot/recovery, tuning and retention | Pending | Planned |
 
 Runtime trial is deliberately separate from persistence: [augenrules](https://manpages.ubuntu.com/manpages/noble/man8/augenrules.8.html) merges components; --load loads the rules and the existing baseline has -D. Avoid globally clearing/reloading just to persist a validated runtime ruleset. Subsequent step will use the exact reviewed candidate and generate the persistent rule file without loading again; verify both. Retention/thresholds and other controls remain unaccepted. No high-impact changes or reboot pending independent recovery.
 
 Synthetic preflight: Bash syntax and empty rollback-list handling passed in the separate assistant workspace. Actual audit rule acceptance, path types and resource impact are not verified until MAIN-01 runs the trial.
+
+## AB-04 — persist exact validated policy (prepared)
+
+AB-01–03 passed: operator LOAD, 26 expected file/directory rules (both b64 and b32) loaded and reviewed; mutable enabled=1, lost/backlog=0, backlog limit 8192; all six core services active, no restart. Audit log bytes 699114 to 731563 (+32449 during short trial including rule additions; not steady-state rate or long-term capacity evidence). Candidate path recorded privately. Persistent rules still unchanged. **This step writes one new component and regenerates the combined rules file but does not load it.** Use the [Noble augenrules 3.1.2 manual](https://manpages.ubuntu.com/manpages/noble/man8/augenrules.8.html): ordinary augenrules merges components; --check compares; --load performs kernel load, deliberately omitted. Baseline includes -D and existing control directives; do not remove or globally reload them. Require exact recorded candidate root-only regular mode 0600, compare current kernel list normalized solely for observed auditctl -S all and -F key spelling, all 26 rules match in order. Verify original auditd, source and generated files identical to saved baseline, only one old component, target absent. Typed PERSIST. Atomically create new /etc/audit/rules.d/50-darkstar-security.rules with root:root 0600 and no overwrite, verify candidate content. Run augenrules alone, compare sorted active generated lines to original generated directives plus exact candidate; verify --check and unchanged runtime list, lost=0, service health and descriptive auditd startup properties. Start-up property does not prove a boot test. No edits to auditd.conf, access controls, package install, global reset, runtime reload, immutable mode or reboot. Automatic best-effort rollback on failure removes only exact new component and restores saved generated file atomically if no concurrent component changes; leaves already validated runtime rules in place. If interruption/rollback failure, stop and inspect files/runtime, remove only matching new component, restore verified original combined file (not auditctl -R or augenrules --load), then compare runtime list and system services; no independent backup claim. No raw logs, bounded operation, stop on loss, unexpected state or workload impact. Use exact private path from trial, not latest-file heuristic.
+
+```bash
+ROLLBACK_DIR='<verified root-only rollback directory>'
+CANDIDATE='<validated runtime policy file>'
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s -- "$ROLLBACK_DIR" "$CANDIDATE" <<'BASH'
+set -euo pipefail
+umask 077
+base=$1
+candidate=$2
+persistent=/etc/audit/rules.d/50-darkstar-security.rules
+generated=/etc/audit/audit.rules
+saved_generated="$base/before/etc/audit/audit.rules"
+
+echo "=== VERIFY APPROVED RUNTIME POLICY ==="
+[[ "$base" == /root/darkstar-main-01-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
+[[ "$candidate" == "$base"/audit-runtime-policy.* && -f "$candidate" && ! -L "$candidate" ]]
+[[ "$(stat -c '%a:%u' -- "$candidate")" == 600:0 ]]
+[[ "$(wc -l < "$candidate")" -eq 26 ]]
+for path in /etc/audit/auditd.conf /etc/audit/rules.d/audit.rules "$generated"; do
+    cmp -s -- "$path" "$base/before/${path#/}" || { echo "STOP: baseline changed: $path"; exit 1; }
+done
+shopt -s nullglob
+components=(/etc/audit/rules.d/*.rules)
+[[ "${#components[@]}" -eq 1 && "${components[0]}" == /etc/audit/rules.d/audit.rules ]]
+[[ ! -e "$persistent" && ! -L "$persistent" ]]
+command -v augenrules >/dev/null
+runtime=$(auditctl -l)
+normalize() { sed -e 's/ -S all / /g' -e 's/ -F key=/ -k /g'; }
+cmp -s -- "$candidate" <(printf '%s\n' "$runtime" | normalize) ||
+    { echo "STOP: active rules do not exactly match the approved candidate"; exit 1; }
+
+state=$(auditctl -s)
+printf '%s\n' "$state" | grep -E '^(enabled|lost|backlog|backlog_limit) '
+grep -qx 'enabled 1' <<< "$state"
+grep -qx 'lost 0' <<< "$state"
+stat -c 'Audit log bytes before persistence=%s' /var/log/audit/audit.log
+echo "Runtime candidate comparison: PASS"
+
+printf 'Type PERSIST to save the validated rules without reloading them: '
+read -r approval </dev/tty
+[[ "$approval" == PERSIST ]] || { echo "Cancelled; runtime rules unchanged."; exit 0; }
+[[ "$(auditctl -l)" == "$runtime" ]]
+[[ ! -e "$persistent" && ! -L "$persistent" ]]
+cmp -s -- "$generated" "$saved_generated"
+
+created=0
+merge_attempted=0
+accepted=0
+temp=''
+rollback_on_exit() {
+    rc=$?
+    trap - EXIT
+    if [[ -n "$temp" ]]; then rm -f -- "$temp" || true; fi
+    if (( !accepted )); then
+        echo "=== REVERSE PERSISTENT CHANGES ONLY ==="
+        failed=0
+        if (( created )); then
+            if cmp -s -- "$persistent" "$candidate"; then
+                rm -- "$persistent" || failed=1
+            else
+                echo "STOP: new component changed unexpectedly; retained for review."
+                failed=1
+            fi
+        fi
+        if (( merge_attempted )); then
+            components=(/etc/audit/rules.d/*.rules)
+            if (( !failed )) &&
+               [[ "${#components[@]}" -eq 1 && "${components[0]}" == /etc/audit/rules.d/audit.rules ]] &&
+               cmp -s -- /etc/audit/rules.d/audit.rules "$base/before/etc/audit/rules.d/audit.rules"; then
+                if restore=$(mktemp /etc/audit/.darkstar-restore.XXXXXXXX) &&
+                   cp -a -- "$saved_generated" "$restore" &&
+                   mv -T -- "$restore" "$generated" &&
+                   cmp -s -- "$generated" "$saved_generated"; then
+                    echo "Original generated rule file restored."
+                else
+                    echo "STOP: generated file restoration requires review."
+                    failed=1
+                fi
+            else
+                echo "STOP: unexpected component state; original backup retained."
+                failed=1
+            fi
+        fi
+        if [[ "$(auditctl -l)" != "$runtime" ]]; then
+            echo "STOP: runtime rule state differs; review required."
+            failed=1
+        fi
+        if (( failed )); then rc=1; else echo "Persistence reversed; existing runtime rules retained."; fi
+    fi
+    exit "$rc"
+}
+trap rollback_on_exit EXIT
+
+echo "=== INSTALL PERSISTENT COMPONENT ==="
+temp=$(mktemp /etc/audit/rules.d/.darkstar-policy.XXXXXXXX)
+install -o root -g root -m 0600 -- "$candidate" "$temp"
+ln -- "$temp" "$persistent"
+created=1
+rm -- "$temp"
+temp=''
+cmp -s -- "$candidate" "$persistent"
+stat -c '%n mode=%a owner=%U:%G' "$persistent"
+
+echo "=== GENERATE RULE FILE (NO --load) ==="
+merge_attempted=1
+augenrules
+
+active_lines() { sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$1"; }
+expected=$( { active_lines "$saved_generated"; cat "$candidate"; } | LC_ALL=C sort)
+actual=$(active_lines "$generated" | LC_ALL=C sort)
+[[ "$actual" == "$expected" ]] ||
+    { echo "STOP: generated rule content differs from baseline plus approved policy"; exit 1; }
+echo "Generated rules comparison: PASS"
+augenrules --check
+
+echo "=== VERIFY RUNTIME WAS NOT RELOADED ==="
+[[ "$(auditctl -l)" == "$runtime" ]]
+echo "Active runtime rules unchanged: 26"
+state=$(auditctl -s)
+printf '%s\n' "$state" | grep -E '^(enabled|lost|backlog|backlog_limit) '
+grep -qx 'enabled 1' <<< "$state"
+grep -qx 'lost 0' <<< "$state"
+stat -c 'Audit log bytes after persistence=%s' /var/log/audit/audit.log
+
+echo "=== CORE SERVICES AND STARTUP CONFIGURATION ==="
+for service in ssh tailscaled auditd wazuh-agent docker ollama; do
+    systemctl is-active --quiet "$service"
+    printf '%-20s active\n' "$service"
+done
+systemctl show auditd.service -p ExecStartPost -p UnitFileState --no-pager
+accepted=1
+echo "Persistent policy preparation: PASS"
+echo "No audit rules reloaded and no services restarted. Reboot validation remains separate."
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+```
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| AB-04A exact baseline and runtime | Validated candidate matches current list and original persistent config, owner types PERSIST | Pending | Planned |
+| AB-04B saved policy | New component root:root 0600, exact bytes, generated active lines equal baseline plus all 26 rules, check no changes | Pending | Planned |
+| AB-04C post-change | Runtime list unchanged, mutable audit lost=0, six services active, startup properties recorded; no reload/restart | Pending | Planned |
+
+Verify follow-up normal policy-write event receipt, measured retention/volume and boot persistence only under separate approval/recovery prerequisites. Completed local/manager fixture does not prove all new target events or formal control acceptance.
