@@ -1,6 +1,6 @@
 # MAIN-01 Wazuh audit collection — first scoped change
 
-**Prepared:** 2026-12-19 · **Status:** planned, not executed. Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
+**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; fresh central event validation pending. Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
 
 ## Design and boundaries
 
@@ -154,9 +154,125 @@ On MAIN-01 only, substitute the same privately recorded verified directory. Conf
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
-| WC-01 candidate | Original baseline matches saved copy; candidate has exactly one new source and passes logcollector test | Pending | Planned |
-| WC-02 approved application | Owner types APPLY; atomic replace, preserved owner/mode, installed syntax pass | Pending | Planned |
-| WC-03 local health | Agent restart only; six core services active, five Wazuh processes running | Pending | Planned |
+| WC-01 candidate | Original baseline matches saved copy; candidate has exactly one new source and passes logcollector test | Candidate contained exactly one source; test passed | Passed (scoped) |
+| WC-02 approved application | Owner types APPLY; atomic replace, preserved owner/mode, installed syntax pass | Owner typed APPLY; installed configuration test passed; script metadata checks completed | Passed (scoped) |
+| WC-03 local health | Agent restart only; six core services active, five Wazuh processes running | All six services active and five Wazuh agent processes running | Passed (scoped) |
 | WC-04 manager and event receipt | Verify existing agent identity/connection and new audit delivery with scoped benign fixture; separate documented step | Pending | Planned |
 
 If local checks fail, record automatic reversal outcome; no repeat without assessment. Local checks alone do not establish ingestion or rule coverage, independent restore, detection effectiveness or lab acceptance. Continue to separately scoped manager event validation and targeted audit rules only after reviewed results.
+
+## WC-04A — temporary audit write fixture (prepared)
+
+**Scope:** WC-01–03 observed passed on December 19. Confirm a single benign locally generated event and its negative control before checking central receipt. Wazuh 4.14 ships a standard [audit key mapping](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html) for audit-wazuh-w:write and [version-matched upstream rules 80780/80781](https://github.com/wazuh/wazuh/blob/v4.14.11/ruleset/rules/0365-auditd_rules.xml). Those are expectations, not proof of local manager configuration or alert threshold. Use [Noble auditctl](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html) and [ausearch](https://manpages.ubuntu.com/manpages/noble/en/man8/ausearch.8.html). Use one single-file b64 write rule with the mapped key on a newly created root-only disposable fixture; a second unwatched file serves as negative control, which must not have a keyed test event. No target outside the unique scratch directory. Require mutable audit state and no lost events or unexpected loaded rules; no broad audit rule, immutable mode, global deletion, persistent rules, Wazuh policy modification, service restart or malicious fixture. Owner types TEST to authorize this transient rule. Script traps exit to remove the exact added rule (not all rules), compare the original runtime baseline and remove only the two files and named directory; if removal fails preserve fixture and stop. No guarantee of cleanup under forced termination; if interrupted inspect auditctl -l, remove only the exact added rule using the recorded path and identical arch/path/perm/key arguments with -d always,exit, confirm baseline, then clean the named fixture. Never use auditctl -D. Expected runtime seconds, one rule, two short writes, bounded recent search; stop on any failure, increased loss or unexpected service behavior. Print only disposable path and test event epoch/serial, not raw logs or real account data. Keep record of those correlation IDs privately; no archive enablement or manager edits.
+
+```bash
+if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+    sudo bash -s <<'BASH'
+set -euo pipefail
+umask 077
+
+echo "=== BASELINE ==="
+systemctl is-active --quiet auditd
+systemctl is-active --quiet wazuh-agent
+state=$(auditctl -s)
+printf '%s\n' "$state" | grep -E '^(enabled|lost|backlog) '
+grep -qx 'enabled 1' <<< "$state"
+grep -qx 'lost 0' <<< "$state"
+before=$(auditctl -l)
+[[ "$before" == "No rules" ]] || { echo "STOP: audit rules differ from baseline"; exit 1; }
+
+printf 'Type TEST to load one temporary file-write audit rule: '
+read -r approval </dev/tty
+[[ "$approval" == TEST ]] || { echo "Cancelled."; exit 0; }
+
+dir=$(mktemp -d /tmp/darkstar-audit-test.XXXXXXXX)
+fixture="$dir/positive.txt"
+control="$dir/negative.txt"
+key=audit-wazuh-w
+rule=(always,exit -F arch=b64 -F path="$fixture" -F perm=w -k "$key")
+loaded=0
+
+cleanup() {
+    rc=$?
+    trap - EXIT
+    echo "=== CLEANUP ==="
+    if (( loaded )); then
+        if ! auditctl -d "${rule[@]}"; then
+            echo "STOP: temporary rule removal failed; fixture retained at $fixture"
+            exit 1
+        fi
+    fi
+    if [[ "$(auditctl -l)" != "$before" ]]; then
+        echo "STOP: runtime rule baseline differs; fixture retained at $fixture"
+        exit 1
+    fi
+    rm -f -- "$fixture" "$control"
+    rmdir -- "$dir"
+    echo "Temporary rule removed; original rule baseline restored."
+    auditctl -l
+    after=$(auditctl -s)
+    printf '%s\n' "$after" | grep -E '^(enabled|lost|backlog) '
+    if ! grep -qx 'lost 0' <<< "$after"; then
+        echo "STOP: lost audit events reported; review before proceeding."
+        exit 1
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+
+printf 'seed\n' > "$fixture"
+printf 'seed\n' > "$control"
+
+echo "=== TEMPORARY RULE AND FIXTURES ==="
+printf 'Positive fixture: %s\nNegative control: %s\n' "$fixture" "$control"
+auditctl -a "${rule[@]}"
+loaded=1
+auditctl -l
+
+printf 'benign positive write\n' >> "$fixture"
+printf 'benign negative write\n' >> "$control"
+sleep 3
+
+echo "=== LOCAL AUDIT EVIDENCE (TEST EVENTS ONLY) ==="
+ausearch -ts recent -k "$key" --raw | python3 -c '
+import re, sys
+positive, negative = sys.argv[1:3]
+events = {}
+for line in sys.stdin:
+    stamp = re.search(r"msg=audit\((\d+\.\d+):(\d+)\)", line)
+    if not stamp:
+        continue
+    event = events.setdefault(stamp.groups(), {"success": False, "paths": set()})
+    if re.search(r"\btype=SYSCALL\b", line) and re.search(r"\bsuccess=yes\b", line):
+        event["success"] = True
+    if re.search(r"\btype=PATH\b", line):
+        name = re.search(r"\bname=\"([^\"]+)\"", line)
+        if name:
+            event["paths"].add(name.group(1))
+hits = [(epoch, serial) for (epoch, serial), event in events.items()
+        if event["success"] and positive in event["paths"]]
+negative_hits = sum(negative in event["paths"] for event in events.values())
+print("Successful positive audit events:", len(hits))
+for epoch, serial in hits:
+    print(f"Audit event: epoch={epoch} serial={serial} key=audit-wazuh-w")
+print("Negative control events with test key:", negative_hits)
+if not hits or negative_hits:
+    sys.exit(1)
+' "$fixture" "$control"
+echo "Local positive/negative test: PASS"
+BASH
+else
+    echo "STOP: this block belongs on MAIN-01."
+fi
+``
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| WC-04A-1 | Temporary one-file rule loads after owner confirmation | Pending | Planned |
+| WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Pending | Planned |
+| WC-04A-3 | Exact rule removal, no remaining rules compared to baseline, disposable files removed, no reported loss | Pending | Planned |
+| WC-04B | Separate Atlas lookup correlates the same agent, audit serial/time, test key/path and alert rule where expected | Pending | Planned |
+
+Synthetic preflight: Bash syntax, a synthetic positive path/serial and a negative-control refusal passed; no live audit rule tested in that preflight.
+
+Observed local evidence alone does not prove receipt. If no alert, distinguish local source/transport/decoding/rule/threshold and bounded lookup coverage before alarm or policy change; no persistent rule approval yet.
