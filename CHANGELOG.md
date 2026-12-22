@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21 — Wazuh 5 production acceptance
+
+- Recorded Wazuh 5 production acceptance and reconciled the migration milestone, with residual recovery, update and detection coverage work tracked separately.
+
 ## 2026-12-13 — Program foundation
 
 - Established DARKSTAR-LABS as a separate engineering program succeeding COC.
