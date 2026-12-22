@@ -4,6 +4,8 @@
 
 Status: planned, 2026-12-16. Scope: AWS, Azure, GCP and OCI only. Use the existing centralized Floci lab from MAIN-01 and LT-01. See [commissioning evidence](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/floci/README.md). No new hardware or billable cloud resources required for planning. Live deployments require explicit approval.
 
+The [reference lab completion register](../lab-completion-register.md) maps existing AWS and emulator evidence to partial module progress as of December 22. The provider-specific matrix below remains the execution baseline; no full module passed through this reconciliation.
+
 ## Curriculum and capability register
 
 V = verified basic operation; U = unverified. A module is not complete until applicable exercises pass. Record unsupported operations separately, with evidence.

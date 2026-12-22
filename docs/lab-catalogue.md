@@ -1,6 +1,6 @@
 # Planned lab catalogue
 
-All entries below are proposed exercises, not completed deployments. Select bounded deliverables by need and available resources; a deliverable may cover multiple catalogue entries. Historical COC outcomes are referenced in [inheritance register](coc-transition.md). New exercises reflect MAIN-01 KVM/Docker, Floci, existing toolkits, cloud learning and approved future systems. No new purchases or live cloud spend are authorized.
+The entries below define reference exercises, not deployment status. See the [completion register](lab-completion-register.md) for current scoped acceptance, evidence and outstanding requirements. Select bounded deliverables by need and available resources; a deliverable may cover multiple catalogue entries. Historical COC outcomes are referenced in [inheritance register](coc-transition.md). New exercises reflect MAIN-01 KVM/Docker, Floci, existing toolkits, cloud learning and approved future systems. No new purchases or live cloud spend are authorized.
 
 Before each lab define objective, prerequisites, authorized scope, resource ceiling, isolation, expected positive and negative tests, rollback and evidence. Use synthetic data and disposable guests; default libvirt NAT is not an isolated adversary range. Never expose vulnerable services to household networks or the internet. ARES offensive exercises remain deferred. Verify licenses and current capabilities before selecting tools. Record lab results and sanitized evidence in DARKSTAR-LABS; system repositories link here and retain operational records.
 

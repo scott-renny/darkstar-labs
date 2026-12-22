@@ -23,6 +23,8 @@ Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstr
 
 95 reference labs: 77 non-cloud entries plus 18 cloud modules, across the existing 12 workstreams. Redesigned DS projects and cloud capstones are overlapping integration targets, not additional reference labs. LT-01 diagnostics, WSL2 and isolated application testing are INF-08–10; other Windows exercises reuse existing IDs. Preserve school readiness and existing customization.
 
+Current completion and evidence status is maintained in the [reference lab completion register](lab-completion-register.md). Workstreams remain an execution guide, not a second denominator.
+
 ## Execution rules
 
 - Essential: required for existing infrastructure or recovery. Career: directly relevant to certifications or employment. Advanced: dependent on foundations. Optional: exploratory, only when justified.

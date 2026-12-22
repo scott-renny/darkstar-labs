@@ -6,6 +6,10 @@ DARKSTAR-LABS is my hands-on engineering and research program. I build, secure, 
 
 DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governance and assurance. This repository is the authoritative home for all lab definitions, procedures, validation and lab evidence. System repositories own architecture, commissioning, configuration and operations and link to relevant labs.
 
+## Lab completion — December 22, 2026
+
+**9/95 reference labs complete within their scoped learning objectives (9.5%); 34 partial, 18 deferred, 34 planned/unassessed.** Current in-scope evidence coverage: 43/95 (45.3%), not completion. See the [reference lab completion register](docs/lab-completion-register.md) for individual IDs, evidence, closure dates and outstanding gates. USB toolkit work is excluded at owner direction; media benchmarking is not yet accepted. Historical phases, supplementary sub-labs and operational milestones are not counted twice.
+
 ## Start here
 
 | Resource | Purpose |

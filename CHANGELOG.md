@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Reference lab evidence reconciliation
+
+- Added the authoritative 95-ID [completion register](docs/lab-completion-register.md). Nine scoped learning objectives closed from existing evidence, 34 partial, 18 deferred and 34 planned/unassessed; no new execution or formal control assurance claimed.
+- USB toolkit work deferred at owner direction; existing USB repositories unchanged. Cloud provider-specific gates, ARES training gate and independent recovery remain open. Public dashboard uses the same counts.
+
 ## 2026-12-22 — Atlas maintenance checkpoint
 
 - Linked scoped production maintenance and retained recovery/migration gates; no new lab counted.
