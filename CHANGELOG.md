@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Atlas maintenance checkpoint
+
+- Linked scoped production maintenance and retained recovery/migration gates; no new lab counted.
+
 ## 2026-12-21 — Wazuh 5 production acceptance
 
 - Recorded Wazuh 5 production acceptance and reconciled the migration milestone, with residual recovery, update and detection coverage work tracked separately.

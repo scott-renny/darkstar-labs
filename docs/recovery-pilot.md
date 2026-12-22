@@ -35,3 +35,5 @@ Related: INF-02/06 for encrypted recovery and representative Nextcloud restore, 
 - Coverage, elapsed time, recovery point and limits are recorded. Production control effectiveness, actual disaster recovery readiness and all live implementation remain pending.
 
 Use the [engineering workstreams](engineering-workstreams.md) and [roadmap](../ROADMAP.md). No new test result is claimed by this procedure.
+
+December 22 operational checkpoint: temporary rollback artifacts were retired following scoped Atlas acceptance. Historical on-host recovery archives remain, but are not independent backup evidence. Prioritize the planned pilot and measured application-consistent restore; this maintenance did not complete GRC-04–08. [Sanitized maintenance acceptance](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-production-maintenance-2026-12-22.md).
