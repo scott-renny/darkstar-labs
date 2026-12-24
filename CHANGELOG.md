@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Storage optimization checkpoint
+
+- Linked interim capacity evidence, confirmed logical reduction and open recovery/playback/final measurement gates; no new reference lab counted. HOST-01 storage candidate subject to sizing review.
+
 ## 2026-12-22 — Reference lab evidence reconciliation
 
 - Added the authoritative 95-ID [completion register](docs/lab-completion-register.md). Nine scoped learning objectives closed from existing evidence, 34 partial, 18 deferred and 34 planned/unassessed; no new execution or formal control assurance claimed.

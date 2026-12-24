@@ -5,7 +5,7 @@
 | Linux workstation, encryption, SSH, KVM | Operational; scoped tests; Dec 19 SSH recovery after Tailscale restart and full reboot passed | MAIN-01 |
 | Floci local learning lab: four-cloud storage lifecycle and remote access | Validated locally | MAIN-01 / DARKSTAR-CLOUDS |
 | AWS live learning projects | Historical completed scoped projects | DARKSTAR-CLOUDS |
-| Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; Dec 19 ext4 recovery, Docker/Hestia restoration and ~213 GiB capacity reclaimed; planned service-by-service migration and independent recovery verification | Atlas / HOST-01 |
+| Shared homelab services (including household media, private cloud and centralized SOC/security) | Operational legacy services on Atlas; Dec 19 ext4 recovery, Docker/Hestia restoration and ~213 GiB capacity reclaimed; Dec 24 interim comparable net media reduction 1,042.916 GiB and volume 63% utilized; planned service-by-service migration and independent recovery verification | Atlas / HOST-01 |
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; Atlas wired primary and Wi-Fi link-loss fallback/timed restoration verified Dec 19; segmentation and future changes planned | DARKSTAR-NET |
 | Wazuh and observability | Scoped LT-01 and MAIN-01 private-overlay telemetry and FIM verified; broader coverage unassessed | LT-01 / MAIN-01 / Atlas (interim) / GRC |
