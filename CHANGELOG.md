@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Atlas IDS engineering evidence
+
+- Added scoped Suricata 8 production acceptance and controlled detection evidence to existing SOC learning objectives; no new lab count or formal control closure. [Evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md).
+
+
 ## 2026-12-24 — Storage optimization checkpoint
 
 - Linked interim capacity evidence, confirmed logical reduction and open recovery/playback/final measurement gates; no new reference lab counted. HOST-01 storage candidate subject to sizing review.
