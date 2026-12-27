@@ -9,7 +9,7 @@
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; Atlas wired primary and Wi-Fi link-loss fallback/timed restoration verified Dec 19; segmentation and future changes planned | DARKSTAR-NET |
 | Wazuh and observability | Scoped LT-01 and MAIN-01 private-overlay telemetry and FIM verified; broader coverage unassessed | LT-01 / MAIN-01 / Atlas (interim) / GRC |
-| Suricata passive network IDS | Atlas Ethernet capture restored and enabled Dec 19; scoped packet capture/connectivity only; reduced coverage on Wi-Fi fallback | [Atlas evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wired-network-and-storage-recovery-2026-12-19.md) |
+| Suricata passive network IDS | Atlas and MAIN-01 scoped production detection and central telemetry verified on 8.0.9; Atlas first scheduled maintenance passed, MAIN timer enabled but first run/boot pending; wider visibility and IPS open | [Atlas evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md) / [MAIN evidence](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/operations/suricata-ids-acceptance-2026-12-27.md) |
 | NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
 | DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — MAIN-01 passive IDS engineering evidence
+
+- Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Record](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/operations/suricata-ids-acceptance-2026-12-27.md).
+
+
 ## 2026-12-26 — Atlas IDS engineering evidence
 
 - Added scoped Suricata 8 production acceptance and controlled detection evidence to existing SOC learning objectives; no new lab count or formal control closure. [Evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md).
