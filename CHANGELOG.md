@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 — Cross-system security maintenance closeout
+
+- Linked host-owned acceptance records and private governance follow-up; no new lab completion or formal control acceptance. [Record](docs/security-maintenance-closeout-2026-12-28.md).
+
 ## 2026-12-27 — MAIN-01 passive IDS engineering evidence
 
 - Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Record](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/operations/suricata-ids-acceptance-2026-12-27.md).
