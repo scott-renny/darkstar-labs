@@ -104,3 +104,5 @@ December 24 interim storage optimization: 1,042.916 GiB (1.019 TiB) comparable n
 ## December 26 — Atlas IDS migration and detection validation
 
 [Sanitized Atlas acceptance](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md): Suricata 8.0.9 passive IDS, 93.28% observed central event-volume reduction (equal 15-minute durations, not traffic-normalized), controlled 0 negative/3 positive local and central alerts, verified log rotation and scoped maintenance recovery. Original production rules restored, no policy changes. Further evidence supports existing SOC-01/SOC-06 objectives; no new reference lab is counted. Offline PCAP exercises, independent recovery, scheduled maintenance observation, MAIN-01 closeout and IPS/roaming endpoint assessment remain open. [Journal](https://scott-renny.github.io/journal/atlas-suricata8-production-acceptance.html).
+
+- [December 28 Wazuh capacity and retention assessment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh-capacity-audit-2026-12-28.md) — read-only operational checkpoint; no new lab completion or formal control acceptance.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 — Central capacity assurance checkpoint
+
+- Linked [read-only Wazuh capacity and retention assessment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh-capacity-audit-2026-12-28.md); separate signature review and recovery remain open. No new lab count.
+
 ## 2026-12-28 — Cross-system security maintenance closeout
 
 - Linked host-owned acceptance records and private governance follow-up; no new lab completion or formal control acceptance. [Record](docs/security-maintenance-closeout-2026-12-28.md).
