@@ -19,7 +19,7 @@ DARKSTAR SYSTEMS is the infrastructure ecosystem; DARKSTAR-GRC provides governan
 | [Roadmap](ROADMAP.md) | Requirements-driven priorities |
 | [Engineering standards](docs/engineering-standards.md) | KISS, security, licensing and evidence |
 | [Capability register](docs/capability-register.md) | Current and historical capabilities |
-| [COC inheritance](docs/coc-transition.md) | Review and transfer of relevant knowledge |
+| [COC inheritance](docs/coc-transition.md) | All 27 historical phase entries and 12 campaigns mapped to current lab plans |
 | [Planned lab catalogue](docs/lab-catalogue.md) | Engineering exercises and execution gates |
 | [Four-cloud curriculum](docs/cloud/LAB-CURRICULUM.md) · [Plans and tracker](docs/cloud/LAB-PLANS.md) · [CLD-01 procedure](docs/cloud/labs/CLD-01/README.md) | AWS, Azure, GCP and OCI lab definitions and acceptance criteria |
 | [Historical lab evidence](docs/historical-labs.md) | Completed COC work and partial identity baseline |
@@ -47,7 +47,7 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Redesigned COC labs
 
-[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems, including MAIN-01 hardware security key authentication.
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. Planning only; no lab execution or completion claim.
 
 ## Network application engineering
 

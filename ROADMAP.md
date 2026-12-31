@@ -4,7 +4,9 @@ No mandatory sequential phases. Prioritize safety, actual need, cost and learnin
 
 | Priority | Work | Gate |
 |---|---|---|
-| Now | Reconcile inherited COC material | Compare source and destination; preserve evidence |
+| Dec 31 (planning reconciled) | [COC inheritance](docs/coc-transition.md): 27 phase entries and 12 campaigns | Individual procedure readiness and runtime acceptance remain open; preserve history |
+| First practical build | [DS-11 enterprise identity engineering](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) | MAIN-01 resource and isolation preflight; Windows guests first; Kali/adversary validation separately gated; no production changes |
+| Next practical builds | [Prioritized engineering projects](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) | One verified implementation milestone at a time; virtual network, DevSecOps, detection, recovery and local cloud |
 | Now | MAIN-01 acceptance, LT-01 follow-up and legacy migration | Actual validation and documented closure; scoped LT-01 maintenance passed |
 | Now | GRC disaster recovery design and [synthetic pilot](docs/recovery-pilot.md) | Design direction recorded; essential RTO 14 days; general RPO 7 days; irreplaceable personal RPO 24 hours; near-zero recurring cost. Capacity, implementation and measured feasibility open; verify local recovery before migrations. |
 | Dec 21–22 (scoped technical acceptance passed) | [Atlas Wazuh 5 deployment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh5-2026-12-21.md) | Three agents reporting, native sensor/antivirus tests, 21/21 retention assignments and reboot verified; independent recovery, ongoing patching and retention observation open |

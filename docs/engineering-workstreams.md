@@ -70,3 +70,20 @@ Reuse the [MAIN-01 engineering commissioning record](https://github.com/scott-re
 ## MAIN-01 security hardening integration (December 19)
 
 Use the [integrated MAIN-01 security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
+
+
+## Practical build sequence — December 31, 2026
+
+Owner-approved direction: carry forward useful COC learning outcomes as substantial engineering projects rather than a checklist of installations. [Phase/campaign crosswalk](coc-transition.md) retains the entire legacy plan. Priorities below apply to learning sessions alongside (not instead of or duplicating) operational hardening. Start one project, validate a meaningful milestone, and only then expand. All runtime work requires scoped approval; the sequence is a recommendation, not a completion claim.
+
+| Priority | Integrated practical project | Demonstrable artifact / skill | Existing IDs / dependency |
+|---|---|---|---|
+| 1 | [Enterprise identity engineering](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) | Isolated AD/DNS and Windows domain client; delegated access, GPO, event analysis, actual remediation and recovery; Kali later with separate gate | DS-11; INF-03; NET-02/05; SOC-02/06; MAIN-01 preflight |
+| 2 | Virtual network architecture and troubleshooting | Network diagram, isolated segments, DNS/DHCP test matrix, packet analysis and diagnosed connectivity fault | INF-03; NET-01/02/03/04/05; no household changes |
+| 3 | Reproducible infrastructure and DevSecOps | Git-controlled Ansible or IaC, CI checks, policy-as-code, SBOM and drift/rebuild tests on disposable resources | AUTO-01/02/03/04/08/09; CLD-11/12 |
+| 4 | Detection engineering and local SOC analyst practice | Versioned synthetic event/PCAP dataset, regression-tested detections, manual alert explanation, false-positive measurement and public indicator enrichment | SOC-02/03/06/07/08; AI optional; SOC-09 and DFIR remain deferred |
+| 5 | Service engineering and data recovery | Disposable application, database migration, verified restore, hash comparison and timed recovery | INF-04/06; AUTO-06; GRC-05/06; no independent backup coverage claim |
+| 6 | Multi-cloud infrastructure and security | Reusable IaC modules and policy tests against local emulators; explain provider differences and unsupported behavior | CLD-01 onward per existing curriculum; emulator first; approval for live resources or spend |
+| Later | Forensics, ARES/purple team, centralized automation/SOC and optional maker/IoT | Reuse earlier artifacts as capstone inputs; choose tools only for a demonstrated learning or operating need | DFIR and ARES gate retained; AUTO/HOST after commissioning; hardware conditional |
+
+Each milestone should produce something runnable or inspectable (configuration, test, code, analysis or design with measured implementation result), plus a short case record: objective, design decision, expected and observed result, fault/root cause if encountered, corrective action and retest, cleanup/recovery, what was learned and what remains open. Explain tradeoffs in one's own words; do not present copied instructions or an installation screenshot alone as proof of ability. Sanitize public artifacts and use evidence links rather than duplicating reports. Map relevant NIST CSF 2.0 functions and CIS Controls v8.1 IG1 controls only where demonstrated; distinguish scoped lab validation from enterprise assurance. The reference count remains 95; no duplicate credit across DS, resident or cloud capstones. 

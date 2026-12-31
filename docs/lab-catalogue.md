@@ -37,7 +37,7 @@ Execution boundary: MAIN-01 isolated virtual networks; LT-01 authorized SSH, DNS
 
 ## Security operations
 
-Execution boundary: Synthetic logs now; ARES for adversary exercises.
+Execution boundary: Synthetic logs and benign guest-local telemetry only; ARES for gated adversary exercises. See [DS-11](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) for the separately approved direction for isolated defensive Windows identity engineering.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -53,7 +53,7 @@ Execution boundary: Synthetic logs now; ARES for adversary exercises.
 
 ## Identity and adversary validation — ARES
 
-Execution boundary: Deferred until training and Network+; isolated independent Proxmox hosts.
+Execution boundary: Dedicated ARES and adversary exercises deferred until training and Network+; isolated independent Proxmox hosts. The [DS-11 defensive rebuild on MAIN-01](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) is a separate learning project; no authorization to execute deferred ARES references or count them complete.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|

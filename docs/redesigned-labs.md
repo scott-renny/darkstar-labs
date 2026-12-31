@@ -14,7 +14,7 @@ These are proposed implementation and validation projects derived from historica
 | DS-08 | Phase 7 telemetry | Right-sized DARKSTAR observability | Measure resource use, prove collection and alert delivery, avoid duplicate platforms |
 | DS-09 | Phase 8 endpoint security | MAIN-01 and LT-01 endpoint assurance | Verify platform-specific controls and exceptions; avoid duplicate agents |
 | DS-10 | Phase 9 Nextcloud | HOST-01 private cloud migration | Test TLS trust, sync, antivirus failure handling, database restore and reboot |
-| DS-11 | Phase 10 identity baseline | ARES isolated AD lab redesign | Rebuild privilege separation and audit baseline, then authorized defensive validation; deferred until training and Network+ |
+| DS-11 | Phase 10 identity baseline | MAIN-01 isolated enterprise identity engineering; dedicated ARES remains deferred | Rebuild and test AD, DNS, delegated access, audit telemetry and recovery; Kali and adversary validation separately gated |
 | DS-12 | Phase 0 governance | GRC control and evidence reconciliation | Map existing evidence to NIST CSF and CIS IG1, record gaps and avoid duplicate records |
 
 ## DS-01 — hardware security key on DARKSTAR-MAIN-01
@@ -37,3 +37,30 @@ Approved; paused for repository work. TrustKey T110 USB detection and installed 
 ## MAIN-01 security hardening integration (December 19)
 
 Use the [integrated MAIN-01 security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
+
+
+## DS-11 — enterprise identity engineering (COC Phase 10)
+
+**Planning approved December 31, 2026; execution not started.** First practical lab in the renewed program. [Historical Phase 10 evidence](https://github.com/scott-renny/cyber-operations-center-engineering-program/blob/b65c7bcd4e8455432ee42a668fd46fef7c0be0b8/phases/phase-10-identity-services/README.md) establishes a validated Windows Server 2025 and Windows 11 Enterprise pre-attack baseline in the former VirtualBox lab. Kali, logging validation, vulnerability management, investigation and closure remained pending. Rebuild deliberately on MAIN-01 using KVM/libvirt, not by assuming the old images or snapshots still exist or are usable. Existing ARES references are future overlap only, not credit or a waiver of the training/Network+ gate.
+
+### Build and validation sequence
+
+| Stage | Hands-on deliverable | Acceptance evidence |
+|---|---|---|
+| 0. Resource and isolation preflight | Verify available virtualization support, free RAM/storage, host load, image provenance/license and isolated virtual network design; select sustainable guest allocations | Recorded actual capacity and headroom, explicit go/no-go, network diagram and rollback plan; no host changes until separately approved |
+| 1. Enterprise Windows foundation | Windows Server 2025 and Windows 11 Enterprise evaluation guests; AD DS, DNS and domain join using synthetic identities | Domain health checks, DNS/service resolution and client secure channel; reproduce and troubleshoot a benign domain/DNS fault |
+| 2. Identity administration | OUs, grouped role assignment, delegated administration, separate daily/admin/privileged identities, GPO and managed service identity | Expected/observed allowed and denied access, policy validation; standard account cannot administer; recovery access maintained |
+| 3. Monitoring and detection | Guest-local Windows auditing, Sysmon and local/offline log processing; isolated Wazuh option only if needed and capacity permits | Relevant benign log fixtures, time correlation, reproducible positive/negative detection tests and false-positive notes; no production SIEM enrollment |
+| 4. Kali and vulnerability assessment (separate gate) | Kali is explicitly retained as the isolated testing VM from COC; plan controlled authorized identity and vulnerability-validation exercises; assess Greenbone/OpenVAS feasibility or a smaller lab-only assessment tool | Owner-approved scope, isolation verification, resource and licensing review, clean restore path and telemetry before any exercise; adversary exercise execution remains deferred under existing training/Network+ gate; no exploitation or scanning of production |
+| 5. Remediate and retest | Resolve observed benign configuration findings; apply approved lab-only changes and rerun same test cases | Before/after results, explained root cause, reproducible verification and residual limitations |
+| 6. Recover and demonstrate | Document and perform controlled guest restoration/rebuild and compare post-recovery domain health | Measured recovery time, validated identity and client health, cleaned-up guests/network and sanitized case study; guest snapshots are not independent production backup verification |
+
+Start with only the two Windows guests, then add Kali or isolated supporting services only when capacity and scope are accepted. A full concurrent SOC stack is not assumed viable. Prefer FOSS hypervisor and supporting tooling; Windows evaluation media is a scoped learning exception for authentic enterprise AD administration, subject to valid license, official provenance and evaluation expiration.
+
+### Execution boundary
+
+Private disposable lab network with no forwarding, bridge, routing to production/household/overlay, external listeners or production credentials/data. Default libvirt NAT is not sufficient. Updates and downloads, if required, use an explicitly reviewed clean provisioning path before isolation; no Internet access during validation exercises. Verify guest-to-host and guest-to-outside denial and stop on unexpected connectivity, resource pressure or monitoring failure. Do not alter production security policy or use MAIN-01 itself as a target. Dedicated ARES infrastructure and adversary execution remain gated; no new hardware, subscriptions or live cloud. Before guest creation, approve preflight and rollback; before any later exercise, approve its distinct scope. No tabletop required for the initial build.
+
+### Portfolio evidence
+
+Deliver a sanitized topology, versioned guest provisioning/configuration artifacts as appropriate, identity and detection tests with expected versus observed results, actual troubleshooting and reasoned remediation, and measured guest recovery evidence. Explain why the chosen solution works and what remains untested. Link to existing reference IDs (INF-03, NET-02/05, SOC-02/06; future ARES overlap), updating their register only when scope is satisfied and verified. Never publish credentials, raw event data, secrets, local addresses or operational identifiers. Keep GRC evidence mapping brief (NIST CSF 2.0 and CIS v8.1 IG1); focus on demonstrable implementation skills rather than documentation volume. This lab neither duplicates ongoing production hardening nor asserts formal control compliance.

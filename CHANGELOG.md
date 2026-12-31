@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — COC practical lab plan migration
+
+- Mapped 27 historical phase entries and 12 campaigns to existing DARKSTAR lab references; prioritize DS-11 isolated enterprise identity engineering on MAIN-01 with Kali/adversary work separately gated. Added practical project sequence and artifact acceptance guidance. No execution, production changes or revised completion counts.
+
 ## 2026-12-28 — Central capacity assurance checkpoint
 
 - Linked [read-only Wazuh capacity and retention assessment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh-capacity-audit-2026-12-28.md); separate signature review and recovery remain open. No new lab count.
