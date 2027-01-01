@@ -38,6 +38,7 @@ Historical register snapshot, not a fresh audit. Partial evidence is not lab com
 | [Four-cloud curriculum](docs/cloud/LAB-CURRICULUM.md) · [Plans and tracker](docs/cloud/LAB-PLANS.md) · [CLD-01 procedure](docs/cloud/labs/CLD-01/README.md) | AWS, Azure, GCP and OCI lab definitions and acceptance criteria |
 | [Historical lab evidence](docs/historical-labs.md) | Completed COC work and partial identity baseline |
 | [Redesigned implementation labs](docs/redesigned-labs.md) | Adapted exercises and current progress |
+| [ROMULUS engineering sandbox](docs/romulus/README.md) | Security-controlled pre-production sandbox, commissioning and operational procedure |
 | [Changelog](CHANGELOG.md) | Program history |
 
 ## Engineering evidence and project navigation
@@ -61,7 +62,7 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Redesigned COC labs
 
-[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. Planning only; no lab execution or completion claim.
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. The [ROMULUS sandbox foundation](docs/romulus/README.md) is under commissioning; Windows provisioning and DS-11 completion remain open.
 
 ## Network application engineering
 
