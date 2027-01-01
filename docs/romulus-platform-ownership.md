@@ -1,6 +1,6 @@
 # ROMULUS platform ownership and repository transition
 
-**Decision:** ROMULUS is a standalone DARKSTAR infrastructure engineering project. Its dedicated repository is intended to be `scott-renny/darkstar-romulus`. Repository creation is pending because the currently connected GitHub capability can read and write existing repositories but does not expose repository-creation or repository-administration operations.
+**Decision:** ROMULUS is a standalone DARKSTAR infrastructure engineering project. Its dedicated repository is intended to be `scott-renny/darkstar-romulus`. The public repository has been created at https://github.com/scott-renny/darkstar-romulus. Sanitized platform documentation has been published and the program index updated.
 
 ## Project boundaries
 
