@@ -38,7 +38,7 @@ Historical register snapshot, not a fresh audit. Partial evidence is not lab com
 | [Four-cloud curriculum](docs/cloud/LAB-CURRICULUM.md) · [Plans and tracker](docs/cloud/LAB-PLANS.md) · [CLD-01 procedure](docs/cloud/labs/CLD-01/README.md) | AWS, Azure, GCP and OCI lab definitions and acceptance criteria |
 | [Historical lab evidence](docs/historical-labs.md) | Completed COC work and partial identity baseline |
 | [Redesigned implementation labs](docs/redesigned-labs.md) | Adapted exercises and current progress |
-| [ROMULUS engineering sandbox](docs/romulus/README.md) | Security-controlled pre-production sandbox, commissioning and operational procedure |
+| [ROMULUS engineering platform](docs/romulus-platform-ownership.md) · [Current commissioning record](docs/romulus/README.md) | Standalone virtualization and sandbox platform; dedicated repository migration pending |
 | [Changelog](CHANGELOG.md) | Program history |
 
 ## Engineering evidence and project navigation
@@ -62,7 +62,7 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Redesigned COC labs
 
-[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. The [ROMULUS sandbox foundation](docs/romulus/README.md) has passed scoped supervised-workload acceptance, including 17/17 stopped-state checks, live dual-stack validation and automatic shutdown on tested runtime deviations. Cold-start, complete live policy loss, independent recovery, Windows provisioning and DS-11 completion remain open.
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. [ROMULUS](docs/romulus-platform-ownership.md) is a standalone virtualization and containment platform; its dedicated repository migration is pending. Its foundation passed restricted supervised-workload acceptance (17/17 stopped-state checks, tested dual-stack boundaries and automatic shutdown on tested runtime deviations). Complete live policy loss, cold-start/recovery and independent backup restoration remain open. DC-11 (the original COC Phase 10 identity-security lab) is a separate consumer project; Windows provisioning and DC-11 completion remain open.
 
 ## Network application engineering
 
