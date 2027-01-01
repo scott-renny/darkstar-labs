@@ -1,6 +1,6 @@
 # ROMULUS — commissioning and control validation
 
-Checkpoint: 2026-12-31 local / 2027-01-01 UTC. Scope: sandbox foundation and benign disposable test guests only. **Restricted foundation milestone complete; not full security commissioning.** Windows provisioning has not started.
+Checkpoint: 2026-12-31 local / 2027-01-01 UTC. Scope: sandbox foundation and benign disposable test guests only. **Restricted supervised-workload acceptance passed; not unrestricted containment or recovery acceptance.** Windows provisioning has not started.
 
 ## Design and measured implementation
 
@@ -25,6 +25,14 @@ The pre-existing default network was preserved, its autostart disabled, and the 
 | R-11 | Final IPv6-test regression | Host firewall before/after exact match, six protected service active states and evidence-manifest checks passed | Scoped pass |
 | R-12 | Reusable stopped-state control assurance and foundation closeout | 17 checks passed, 0 failed; 2 defined disposable guests stopped; host firewall before/after exact match; configuration and evidence manifests verified | Restricted foundation accepted; point-in-time checks only |
 
+| R-13 | Independent cross-network forwarding | Positive unfiltered routing in both directions for IPv4 and IPv6; all four probes blocked with policy applied; deny counters 6/6 | Pass in independent namespaces, not actual production-network probing |
+| R-14 | Session startup and supervision | Actual unsupervised startup denied; supervised start passed; stopping guard automatically stopped enrolled guest; service static and inactive afterward | Scoped pass |
+| R-15 | Runtime restrictive policy drift | Redundant restrictive drop added only to lab-owned table; guard detected mismatch and automatically stopped enrolled guest; identified test rule removed; original policy and protected service state matched | Scoped pass; no live policy removal |
+| R-16 | Actual dual-stack guests | IPv6 3/3 replies each direction, mean RTT 0.278 and 0.272 ms; IPv4 and IPv6 connected routes only, no default routes shown | Pass |
+| R-17 | Live IPv6 synthetic boundary | Three echo requests captured at guest interface, zero replies; bridge input drops 580 → 584; no capture kernel drops; temporary route and neighbor removed | Scoped pass; shared counter not exclusively attributed to test |
+| R-18 | Unexpected live interface | Additional interface attached only to the isolated network; issue logged then automatic response recorded one second later; both enrolled guests stopped; persistent definitions unchanged | Scoped pass; not an external interface or instantaneous guarantee |
+| R-19 | Final assurance and regression | 17/17 stopped-state checks; no guests running; session guard inactive; protected service states/PIDs and stateless firewall comparison exact at final attachment checkpoint; updated integrity manifest verified | Restricted supervised-workload acceptance; no production service restart observed |
+
 Local evidence is retained in access-restricted checkpoint directories with integrity manifests. The public ledger summarizes user-observed terminal output and screenshots; it is not a publication of raw system evidence.
 
 ## Engineering decisions, failures and corrective actions
@@ -35,7 +43,7 @@ Local evidence is retained in access-restricted checkpoint directories with inte
 4. **Avoid competing firewall managers.** The standard nftables service was disabled and its global configuration/stop behavior used a ruleset flush. It was not enabled. The existing scoped IPS policy had no detected reference to the lab tables or global flush. Lab policy is restored on demand, never by a global firewall reload.
 5. **Fail closed, then fix compatibility.** The first installed startup hook rejected the invalid guest correctly but denied a compliant guest because it could not execute a custom helper. Direct root execution worked. The effective AppArmor profile permitted the normal nft executable; the hook was simplified to inspect and hash canonical rule text directly. The compliant libvirt startup then passed, with production services and firewall unchanged. No AppArmor profile or broad filesystem permission changes were made. The permission-denial cause was not conclusively logged by AppArmor.
 6. **Measure the correct firewall layer.** The initial IPv6 host-to-guest test showed no replies but no bridge-output counter increase, so its acceptance assertion failed. The retest measured both bridge and IP-layer counters and established an IP-layer output drop while bridge output remained zero. The initial failure was not reported as a completed test.
-7. **Keep operational evidence separate from portfolio claims.** The two disposable guests were stopped. No Windows guest, dedicated adversary infrastructure, independent backup or continuous policy watcher was deployed.
+7. **Keep operational evidence separate from portfolio claims.** The two disposable guests were stopped. No Windows guest, dedicated adversary infrastructure or independent backup was deployed. A session-only periodic runtime guard was subsequently implemented; it is not always-on monitoring.
 
 ## Reusable stopped-state control assurance
 
@@ -45,16 +53,17 @@ This utility is a stopped-state readiness assessment, not a full active guest te
 
 ## Restricted operating position
 
-Trusted, supervised experiments may be considered only after a fresh policy and approved guest-definition check, within separately approved workload/resource limits. No unrestricted hostile systems, real malware, exploitation, production scanning, credential reuse, bridges to live networks, or internet-facing honeynets. Stop lab guests before production firewall maintenance. Direct guest hot-plug or network reconfiguration is outside the validated startup guard scope.
+Trusted, supervised experiments may be considered only after a fresh policy and approved guest-definition check, within separately approved workload/resource limits. No unrestricted hostile systems, real malware, exploitation, production scanning, credential reuse, bridges to live networks, or internet-facing honeynets. Stop lab guests before production firewall maintenance. Direct guest hot-plug or network reconfiguration is prohibited in routine sessions. A controlled same-network extra-interface test confirmed automatic shutdown of both enrolled disposable guests; no external connection was attempted.
 
-### Open acceptance gates
+### Runtime supervision and remaining acceptance gates
 
-- Actual libvirt guest IPv6 validation; simulated namespace results are not a substitute.
-- Independent exercise of cross-network forwarding deny rules, including alternate traffic paths; their counters were zero in the IPv6 simulation.
-- Continuous runtime assurance and behavior under unexpected firewall removal; the startup gate does not supervise running guests.
-- Host reboot, explicit policy restoration and cold-start validation in a separately scheduled change window; independent backup restoration is not verified.
-- Fresh package/security-advisory and resource assessment before introducing Windows or any new workload.
-- Final full-scope acceptance review and later disposable guest cleanup; the reusable stopped-state report has passed. No DS-11 or reference-lab completion credit claimed.
+The session-only guard periodically checks the approved policy, enrolled guest identity, live and saved network attachments, bridge membership and selected configuration integrity. Startup requires the guard to be active. Its emergency response force-stops only enrolled disposable guests; the guard is not enabled at boot. Policy drift, loss of supervision and unexpected same-network attachment were tested with actual running guests. Polling and shutdown are not instantaneous; privileged host compromise, a hung watcher or unavailable hypervisor management are not covered by these tests. Force-stop can lose guest data; persistent workloads require separate review and recovery design.
+
+- Complete live policy removal while guests run was deliberately not exercised; direct missing-policy rejection and restoration were tested in isolated namespaces.
+- Host reboot, explicit policy restoration and cold-start validation require a separately scheduled change window; independent backup restoration is not verified.
+- Fresh package/security-advisory, resource, licensing and guest-enrollment assessment before introducing Windows or any new workload.
+- Actual host-to-guest IPv6 and cross-network forwarding were validated in independent namespaces, not by routing through production. Actual guest-to-host synthetic boundary and internal IPv6 tests passed.
+- No DS-11 or reference-lab completion credit claimed. No hostile workloads authorized.
 
 ## Control-alignment examples (not compliance)
 
