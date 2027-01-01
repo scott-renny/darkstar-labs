@@ -1,7 +1,7 @@
 ## 2027-01-01 — ROMULUS project ownership clarified
 
 - Established ROMULUS as a standalone virtualization and sandbox engineering platform, distinct from DC-11 (the original COC Phase 10 identity-security lab) and the future ARES multi-range environment.
-- Added the repository ownership and migration plan. Dedicated `scott-renny/darkstar-romulus` repository creation is pending; detailed commissioning and runbook records remain in this repository until destination creation, migration and link verification are complete.
+- Added the repository ownership and migration plan. Created public `scott-renny/darkstar-romulus` and published sanitized architecture, security model, networking, runtime supervision, commissioning, operations, recovery, engineering decisions and validation documentation. Updated program navigation and retained DARKSTAR-LABS as the central catalogue.
 - Updated program navigation, architecture and roadmap. No new VM provisioned, no host configuration changed, no DC-11 lab completion claimed, and no ARES implementation implied.
 
 # Changelog
