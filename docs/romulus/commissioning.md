@@ -1,6 +1,6 @@
 # ROMULUS — commissioning and control validation
 
-Checkpoint: 2026-12-31 local / 2027-01-01 UTC. Scope: sandbox foundation and benign disposable test guests only. **Interim checkpoint; not full security commissioning.** Windows provisioning has not started.
+Checkpoint: 2026-12-31 local / 2027-01-01 UTC. Scope: sandbox foundation and benign disposable test guests only. **Restricted foundation milestone complete; not full security commissioning.** Windows provisioning has not started.
 
 ## Design and measured implementation
 
@@ -23,6 +23,7 @@ The pre-existing default network was preserved, its autostart disabled, and the 
 | R-09 | Simulated IPv6 guest-to-host | 3 transmitted, 0 replies; bridge input counter 11 → 15, IP-layer input 0 → 0 | Pass; counter delta includes possible background traffic |
 | R-10 | Simulated IPv6 host-to-guest | 3 transmitted, 0 replies; bridge output 0 → 0, IP-layer output 6 → 10 | Pass; output blocked at IP layer; bridge output not independently exercised by this probe |
 | R-11 | Final IPv6-test regression | Host firewall before/after exact match, six protected service active states and evidence-manifest checks passed | Scoped pass |
+| R-12 | Reusable stopped-state control assurance and foundation closeout | 17 checks passed, 0 failed; 2 defined disposable guests stopped; host firewall before/after exact match; configuration and evidence manifests verified | Restricted foundation accepted; point-in-time checks only |
 
 Local evidence is retained in access-restricted checkpoint directories with integrity manifests. The public ledger summarizes user-observed terminal output and screenshots; it is not a publication of raw system evidence.
 
@@ -36,7 +37,13 @@ Local evidence is retained in access-restricted checkpoint directories with inte
 6. **Measure the correct firewall layer.** The initial IPv6 host-to-guest test showed no replies but no bridge-output counter increase, so its acceptance assertion failed. The retest measured both bridge and IP-layer counters and established an IP-layer output drop while bridge output remained zero. The initial failure was not reported as a completed test.
 7. **Keep operational evidence separate from portfolio claims.** The two disposable guests were stopped. No Windows guest, dedicated adversary infrastructure, independent backup or continuous policy watcher was deployed.
 
-## Restricted interim operating position
+## Reusable stopped-state control assurance
+
+A root-owned, read-only utility now checks the authorized host and execution context, configuration integrity, live policy, installed startup guard, isolated network definition and autostart, unaddressed bridge and host bridge IPv6 state, related guest definitions and autostart, empty bridge membership, and six protected operational service active states. The closeout run reported 17 passed, 0 failed. Both diskless disposable guest definitions were retained and stopped. A separate before/after firewall comparison was an exact match and the closeout evidence manifest verified. No production services were restarted or live firewall rules changed in this step.
+
+This utility is a stopped-state readiness assessment, not a full active guest test suite, runtime monitor, automatic remediation mechanism, reboot recovery test, or proof that a running workload remains contained. Any failure is a hold for review. It does not replay adversary exercises or re-test the startup hook's rejection behavior on each run.
+
+## Restricted operating position
 
 Trusted, supervised experiments may be considered only after a fresh policy and approved guest-definition check, within separately approved workload/resource limits. No unrestricted hostile systems, real malware, exploitation, production scanning, credential reuse, bridges to live networks, or internet-facing honeynets. Stop lab guests before production firewall maintenance. Direct guest hot-plug or network reconfiguration is outside the validated startup guard scope.
 
@@ -47,7 +54,7 @@ Trusted, supervised experiments may be considered only after a fresh policy and 
 - Continuous runtime assurance and behavior under unexpected firewall removal; the startup gate does not supervise running guests.
 - Host reboot, explicit policy restoration and cold-start validation in a separately scheduled change window; independent backup restoration is not verified.
 - Fresh package/security-advisory and resource assessment before introducing Windows or any new workload.
-- Reusable control-assurance report, final acceptance review and disposable guest cleanup. No DS-11 or reference-lab completion credit claimed.
+- Final full-scope acceptance review and later disposable guest cleanup; the reusable stopped-state report has passed. No DS-11 or reference-lab completion credit claimed.
 
 ## Control-alignment examples (not compliance)
 

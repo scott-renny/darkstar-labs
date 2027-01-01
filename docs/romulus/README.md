@@ -1,6 +1,6 @@
 # ROMULUS — pre-production engineering sandbox
 
-**Status:** Restricted interim engineering checkpoint, 2026-12-31 (local date; evidence captured through 2027-01-01 UTC). Full containment acceptance and Windows provisioning remain open.
+**Status:** Restricted foundation milestone complete, 2026-12-31 (local date; evidence captured through 2027-01-01 UTC). Reusable stopped-state assurance: 17/17 checks passed. Full containment acceptance and Windows provisioning remain open.
 
 ROMULUS is a reusable, security-controlled virtual engineering sandbox hosted on an existing operational workstation. Its purpose is to assess, reproduce and validate changes before they are considered for operational infrastructure. It is not a production service, a dedicated adversary range, or an assurance claim that workloads cannot escape their host.
 
@@ -40,7 +40,7 @@ The diagram is a logical boundary, not a claim of physical isolation. The hyperv
 | Startup authorization | Native libvirt hook checks the guest's network attachment and compares the live containment policy against its approved reference |
 | Recovery | Root-owned on-demand policy restoration; idempotent if policy is already valid, rejects partial or altered policy |
 | Evidence | Local access-restricted evidence captures with integrity manifests; only sanitized summaries are published |
-| Operations | Supervised trusted workloads only; guests stopped before production firewall maintenance; no new firewall management service |
+| Operations | Supervised trusted workloads only; root-owned read-only stopped-state assurance utility; guests stopped before production firewall maintenance; no new firewall management service |
 
 ## Relationship to other workstreams
 

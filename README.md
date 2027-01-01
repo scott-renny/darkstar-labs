@@ -62,7 +62,7 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Redesigned COC labs
 
-[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. The [ROMULUS sandbox foundation](docs/romulus/README.md) is under commissioning; Windows provisioning and DS-11 completion remain open.
+[Practical DARKSTAR implementation labs](docs/redesigned-labs.md) adapt earlier work to current systems. The first new hands-on project is [enterprise identity engineering (COC Phase 10)](docs/redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10): isolated Windows AD, DNS, delegated administration, detection, remediation and recovery; Kali is retained for later authorized validation. Dedicated ARES remains deferred. Follow the [practical build sequence](docs/engineering-workstreams.md#practical-build-sequence--december-31-2026) and publish verified, sanitized engineering artifacts rather than installation counts. The [ROMULUS sandbox foundation](docs/romulus/README.md) has passed its restricted stopped-state foundation checks (17/17); full containment acceptance, Windows provisioning and DS-11 completion remain open.
 
 ## Network application engineering
 
