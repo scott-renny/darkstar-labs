@@ -5,7 +5,7 @@ Scope: owner-executed maintenance on three operational systems. Scoped technical
 | System | Scoped outcome | Authoritative record |
 |---|---|---|
 | Linux workstation | Selective intrusion prevention with controlled positive/benign checks, reboot and central attribution | [Linux workstation](https://scott-renny.github.io/journal/scoped-security-hardening-and-validation.html) |
-| legacy server | Selective prevention and central Linux/Windows event correlation; platform healthy | [Atlas](https://scott-renny.github.io/journal/scoped-security-hardening-and-validation.html) |
+| legacy server | Selective prevention and central Linux/Windows event correlation; platform healthy | [legacy server](https://scott-renny.github.io/journal/scoped-security-hardening-and-validation.html) |
 | Windows endpoint | Native Windows firewall telemetry, Defender correlation, ASR audit configuration, retention and reboot/collection checks | [Windows endpoint](https://scott-renny.github.io/journal/windows-endpoint-monitoring-validation.html) |
 
 The engineering decision was to validate narrowly defined security behavior instead of treating installed software or a running service as proof of protection. Three controlled Linux prevention events were matched centrally. Windows selected firewall records matched 2/2 before reboot and 8/8 afterward; initial observed forwarding reduction was 98.4%. All seven ASR configuration changes matched centrally, but runtime ASR enforcement is not accepted. Three fresh firewall events followed the final collection adjustment without observed historical replay.
