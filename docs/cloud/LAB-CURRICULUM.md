@@ -69,4 +69,4 @@ Follow the [DARKSTAR-LABS engineering workstreams](../engineering-workstreams.md
 
 ## December 19 workstation tooling checkpoint
 
-[primary Linux workstation commissioning](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19): Terraform 1.17.3, Ansible core 2.21.7 and Conftest 0.71.1 available; local Ansible ping and synthetic Conftest allow/deny tests passed. These are prerequisites for IaC, DevSecOps and governance work, not provider-specific lab acceptance. No IaC apply or live-cloud spend was authorized or performed. Existing module outcomes are unchanged.
+[primary Linux workstation commissioning](https://scott-renny.github.io/journal/): Terraform 1.17.3, Ansible core 2.21.7 and Conftest 0.71.1 available; local Ansible ping and synthetic Conftest allow/deny tests passed. These are prerequisites for IaC, DevSecOps and governance work, not provider-specific lab acceptance. No IaC apply or live-cloud spend was authorized or performed. Existing module outcomes are unchanged.
