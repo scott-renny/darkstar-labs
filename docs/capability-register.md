@@ -9,7 +9,7 @@
 | Recovery | Historical COC restores; current DRP open | GRC |
 | Network segmentation and remote access | Interim Tailscale; Atlas wired primary and Wi-Fi link-loss fallback/timed restoration verified Dec 19; segmentation and future changes planned | DARKSTAR-NET |
 | Wazuh and observability | Scoped Windows endpoint and primary workstation private-overlay telemetry and FIM verified; broader coverage unassessed | Windows endpoint / primary workstation / legacy server (interim) / GRC |
-| Suricata passive network IDS | Atlas and MAIN-01 scoped production detection and central telemetry verified on 8.0.9; Atlas first scheduled maintenance passed, MAIN timer enabled but first run/boot pending; wider visibility and IPS open | [Legacy server evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md) / [public engineering journal](https://scott-renny.github.io/journal/) |
+| Suricata passive network IDS | legacy server and primary Linux workstation scoped production detection and central telemetry verified on 8.0.9; legacy server first scheduled maintenance passed, primary workstation timer enabled but first run/boot pending; wider visibility and IPS open | [Legacy server evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md) / [public engineering journal](https://scott-renny.github.io/journal/) |
 | NET-WATCH | Historical predecessor; current operation not revalidated | [Historical repository](https://github.com/scott-renny/netwatch) |
 | DARKSTAR-NOSTROMO | Successor; modernization and redeployment planned | [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) |
 | Identity, detection, incident exercises | Historical identity baseline; future exercises deferred | ARES |
@@ -18,7 +18,7 @@
 | Automation orchestration | Kestra Core OSS selected; dedicated automation platform remains planned, hardware not acquired and runtime not deployed | Automation platform / [assessment](automation-platform.md) |
 | Engineering toolkit / policy as code | Terraform, Ansible, PowerShell and Conftest functional checks completed; no lab or production enforcement claimed | Primary workstation commissioning evidence, summarized in the [public engineering journal](https://scott-renny.github.io/journal/) |
 | Local AI inference | Ollama/Qwen3 4B synthetic GPU test passed; cloud sign-in linked but HTTP 402 blocked inference | Primary Linux workstation project |
-| AI-assisted SOC and BISHOP | Future SOC reporting; BISHOP in development; planned centralized SOC on HOST-01; exact AI SOC product and resources undecided | [integration plan](ai-assisted-soc.md) |
+| AI-assisted SOC and BISHOP | Future SOC reporting; BISHOP in development; planned centralized SOC on the shared-services platform; exact AI SOC product and resources undecided | [integration plan](ai-assisted-soc.md) |
 | Fabrication | Planned | MAKER-01 |
 
 No blanket acceptance or service deployment is implied. Update only with evidence.
