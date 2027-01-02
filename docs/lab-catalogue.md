@@ -92,7 +92,7 @@ Execution boundary: primary Linux workstation Git, Docker, VS Code; dedicated au
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
-| automation platform | Git branching and pull request validation | Scoped test record, expected vs actual result, limitations and cleanup |
+| AUTO-01 | Git branching and pull request validation | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-02 | CI guardrails and secret detection | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-03 | Ansible disposable guest configuration | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-04 | Declarative infrastructure drift and rollback | Scoped test record, expected vs actual result, limitations and cleanup |
