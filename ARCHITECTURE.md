@@ -1,26 +1,43 @@
 # Architecture
 
-DARKSTAR-LABS is a logical engineering program, not a separate physical environment. DARKSTAR SYSTEMS supplies infrastructure; DARKSTAR-GRC owns governance and risk.
+DARKSTAR-LABS is the logical engineering program and cross-project catalogue. DARKSTAR SYSTEMS provides the infrastructure; DARKSTAR-GRC owns governance, risk and assurance records.
 
 | System or workstream | Role | State |
 |---|---|---|
-| MAIN-01 | Linux engineering, KVM, local Floci | Operational; final acceptance open |
-| LT-01 | Education, Windows and remote administration | Operational; scoped Dec 18 maintenance and Wazuh overlay telemetry verified |
-| Atlas v1 | Legacy household and security services; planned hardware reuse for independent recovery after service-role retirement | Operational legacy role; migration, recovery acceptance and repurpose pending |
-| [HOST-01](docs/host-01-scope.md) | Consolidated shared homelab hosting, media/private cloud, centralized SOC and security services | Planned; recovery, capacity and service migration required |
-| AUTO-01 | Dedicated orchestration; Kestra Core OSS selected | Private repository foundation established; hardware not acquired; pilot runtime and commissioning pending |
-| DARKSTAR-NET | Networking and network security; successor name to OLYMPUS | Existing project; changes conditional |
-| DARKSTAR-NOSTROMO | Network visibility and household DNS policy application; DARKSTAR-NET owns network boundaries | Planned modernization; no deployment claimed |
-| ARES | Two independent isolated Proxmox hosts | Deferred until training and Network+ |
-| [ROMULUS](docs/romulus-platform-ownership.md) | Reusable KVM/libvirt virtualization, isolation, startup authorization, runtime supervision and sandbox assurance on MAIN-01 | Restricted supervised-workload foundation accepted; dedicated repository migration pending; complete live policy loss, cold-start and independent recovery open |\n| DC-11 | Original COC Phase 10 enterprise identity-security lab; consumes ROMULUS as its virtualization foundation | Planning approved; Windows guests and lab exercises not yet provisioned |\n| [ROMULUS](https://github.com/scott-renny/darkstar-romulus) | Reusable KVM/libvirt virtualization, isolation, startup authorization, runtime supervision and sandbox assurance on MAIN-01 | Restricted supervised-workload foundation accepted; dedicated repository established; complete live policy loss, cold-start and independent recovery open |\n| DC-11 | Original COC Phase 10 enterprise identity-security lab; planned ROMULUS consumer | Planning approved; Windows guests and lab exercises not yet provisioned |\n| MAKER-01 | Fabrication and embedded research | Planned |
-| DARKSTAR-CLOUDS | Live cloud engineering and local Floci learning lab | Scoped AWS and local validation; further work planned |
-| BISHOP | Private AI analysis and operational reporting | Owner-led development; no operational integration |
-| AI-assisted SOC | Whole-environment alert triage, enrichment and analyst reporting to BISHOP (in development) | Planned on HOST-01 centralized SOC; exact product and resources undecided |
+| Primary Linux workstation | Daily engineering, local virtualization, development and cloud emulation | Operational; hardening, extended acceptance and independent recovery remain open |
+| Windows endpoint | Education, Windows administration and remote access | Operational; scoped maintenance and telemetry validation passed; formal assessment and independent recovery remain open |
+| Legacy server | Existing household services and security monitoring; future recovery hardware reuse after service-role retirement | Production; replacement, recovery acceptance and repurposing remain pending |
+| Shared-services host | Planned consolidated hosting for media, private cloud and centralized security operations | Not deployed; capacity, recovery and migration gates remain open |
+| Automation host | Planned dedicated orchestration using Kestra Core OSS | Not implemented; not a prerequisite for current security validation |
+| DARKSTAR-NET | Network boundaries and network security | Existing project; changes conditional on validated need |
+| DARKSTAR-NOSTROMO | Network visibility and household DNS policy application | Modernization planned; no deployment claimed |
+| ARES | Separate, broader isolated cybersecurity range | Deferred until training and Network+ gates are met |
+| ROMULUS | Reusable KVM/libvirt virtualization, isolation, startup authorization, runtime supervision and sandbox assurance | Restricted supervised-workload foundation accepted; complete live policy loss, cold-start and independent recovery remain open |
+| DC-11 | Enterprise identity-security exercises, originally planned as COC Phase 10 | Planning approved; Windows guests and exercises not yet provisioned |
+| MAKER-01 | Fabrication and embedded research | Planned |
+| DARKSTAR-CLOUDS | Live cloud engineering and local multi-cloud learning lab | Scoped AWS and local validation; further work planned |
+| BISHOP | Owner-developed local AI assistant | Development ongoing; no operational SOC integration |
+| AI-assisted SOC | Whole-environment alert triage, enrichment and advisory reporting | Planned; synthetic triage and governance gates precede integration |
 
-Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains interim; NetBird migration requires validation. See [MAIN-01](https://github.com/scott-renny/darkstar-main-01) and [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds).
+Use existing infrastructure first. No Kubernetes, mandatory cluster or duplicate services. Keep production and authorized lab traffic separate. Tailscale remains the interim private overlay; any migration requires validation.
 
-See [orchestration assessment](docs/automation-platform.md) and [AI-assisted SOC plan](docs/ai-assisted-soc.md). Wazuh remains authoritative; no auto-remediation from model output. LT-01 monitoring uses the interim private overlay; actual off-site behavior remains unverified.
+## Project ownership
 
-## Confirmed platform and lab ownership
+- DARKSTAR-LABS owns the central learning catalogue, exercise definitions and cross-project index.
+- System repositories own implementation records, operational procedures and host-specific evidence.
+- DARKSTAR-GRC owns governance, risk registers, assurance plans and restricted evidence references.
+- ROMULUS owns the reusable virtualization and containment platform.
+- DC-11 owns enterprise identity lab exercises and their evidence; it consumes ROMULUS as its virtualization foundation.
+- ARES remains a separate future cyber range, not an extension of ROMULUS.
+- DARKSTAR-CLOUDS owns operational cloud engineering and local Floci learning records.
+- BISHOP remains owner-led development. The planned AI-assisted SOC has no authority to remediate production systems.
 
-AUTO-01: Debian 13 Stable, Kestra Core OSS. HOST-01: Ubuntu Server 26.04.1 LTS, consolidated services and centralized SOC. Both planned, headless bare metal. BISHOP is the owner-developed DARKSTAR AI. Daedalus and n8n are retired; physical shutdown is unverified. DARKSTAR-LABS owns the lab catalogue, learning objectives and cross-project index. ROMULUS owns its platform engineering and operational record in a dedicated repository (creation/migration pending); DC-11 owns Phase 10 identity exercises and lab evidence; ARES remains the later broader cyber range. System repositories link to the relevant authoritative project records.
+## Security and lifecycle boundaries
+
+Treat every existing system as production until its replacement is commissioned and validated. Continue patching, hardening, monitoring, maintenance and recovery planning throughout that period. Planned replacement is not evidence of retirement.
+
+The shared-services and automation hosts are not deployed. The automation host must not be a prerequisite for environment-wide security validation. Until it exists, security validation remains manually controlled and operator-led from an isolated testing environment.
+
+Disaster recovery objectives are documented, but independent backup restoration is not verified. Do not describe recovery as tested or accepted until an independent restoration exercise succeeds.
+
+No formal NIST or CIS compliance certification is claimed. Framework references organize the work; they do not establish control effectiveness by themselves.
