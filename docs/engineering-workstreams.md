@@ -10,7 +10,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 | Multi-cloud infrastructure | CLD-05–07, CLD-11 | Career: Terraform, networking, compute, databases |
 | Cloud application engineering | CLD-08–10 | Career / advanced: extend existing ticket application where appropriate |
 | Security operations | SOC-01–09; CLD-13–14 | Career: synthetic telemetry first |
-| DevSecOps and automation | AUTO-01–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS selected; private automation repository foundation with offline starter tests, runtime not deployed |
+| DevSecOps and automation | automation platform–09; CLD-11–12 | Career: reusable validation and automation; Kestra Core OSS selected; private automation repository foundation with offline starter tests, runtime not deployed |
 | Disaster recovery | GRC-04–08; CLD-16; INF-02/06 | Essential: design direction documented; [synthetic recovery pilot](recovery-pilot.md); capacity, independent restore and authorized deployment before migration |
 | Digital forensics | DFIR-01–08 | Career: disposable evidence and USB-02 |
 | Adversary simulation | ARES-01–09 | Advanced: deferred until classes and Network+ complete |
@@ -55,7 +55,7 @@ Consolidate five practical projects within the existing 95 reference labs and 12
 |---|---|---|
 | 1 | Read-only cross-platform health and availability, including missing/stale evidence and bounded failure handling | AUTO-05/07, INF-04/05/07, SOC-01/04, GRC-01 |
 | 2 | Patch assessment, then explicit canary approval and verified maintenance | INF-01/08, AUTO-03/04/07, GRC-03 |
-| 3 | Baseline drift and security evidence review | AUTO-01/02/04/09, GRC-01/02/03/09, DS-09/12 |
+| 3 | Baseline drift and security evidence review | automation platform/02/04/09, GRC-01/02/03/09, DS-09/12 |
 | 4 | Backup verification and isolated recovery assurance | GRC-04–08, INF-02/06, AUTO-06/07, CLD-16, DS-06 |
 | 5 | SOC alert workflow and analyst-reviewed reporting | SOC-01/02/06/07/09, AUTO-05/07/09, AI-03/04/05/08, DFIR-08, GRC-03 |
 
@@ -80,7 +80,7 @@ Owner-approved direction: carry forward useful COC learning outcomes as substant
 |---|---|---|---|
 | 1 | [Enterprise identity engineering](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) | Isolated AD/DNS and Windows domain client; delegated access, GPO, event analysis, actual remediation and recovery; Kali later with separate gate | DS-11; INF-03; NET-02/05; SOC-02/06; primary workstation preflight |
 | 2 | Virtual network architecture and troubleshooting | Network diagram, isolated segments, DNS/DHCP test matrix, packet analysis and diagnosed connectivity fault | INF-03; NET-01/02/03/04/05; no household changes |
-| 3 | Reproducible infrastructure and DevSecOps | Git-controlled Ansible or IaC, CI checks, policy-as-code, SBOM and drift/rebuild tests on disposable resources | AUTO-01/02/03/04/08/09; CLD-11/12 |
+| 3 | Reproducible infrastructure and DevSecOps | Git-controlled Ansible or IaC, CI checks, policy-as-code, SBOM and drift/rebuild tests on disposable resources | automation platform/02/03/04/08/09; CLD-11/12 |
 | 4 | Detection engineering and local SOC analyst practice | Versioned synthetic event/PCAP dataset, regression-tested detections, manual alert explanation, false-positive measurement and public indicator enrichment | SOC-02/03/06/07/08; AI optional; SOC-09 and DFIR remain deferred |
 | 5 | Service engineering and data recovery | Disposable application, database migration, verified restore, hash comparison and timed recovery | INF-04/06; AUTO-06; GRC-05/06; no independent backup coverage claim |
 | 6 | Multi-cloud infrastructure and security | Reusable IaC modules and policy tests against local emulators; explain provider differences and unsupported behavior | CLD-01 onward per existing curriculum; emulator first; approval for live resources or spend |
