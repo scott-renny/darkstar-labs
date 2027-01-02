@@ -1,12 +1,12 @@
-# AUTO-01 resident automation labs
+# Resident automation labs
 
-Status: planned; no hardware acquisition, deployment, migration or live execution claimed.
+**Status:** planned; no hardware acquisition, deployment, migration or live execution claimed.
 
-The selected implementation host is GMKtec NucBox G10 (Ryzen 5 3500U, 16 GB RAM, 256 GB SSD, 2.5 GbE). Kestra Core OSS is selected; Debian 13 Stable is selected for AUTO-01. DARKSTAR-LABS owns all lab definitions and evidence; AUTO-01 owns deployment and operations. All accepted resident workflows execute on AUTO-01; MAIN/LT may be used for offline development only. HOST-01 remains the authoritative shared services and SOC host.
+A dedicated automation platform is planned for workflow orchestration. Kestra Core OSS is selected; the Linux base has been selected, but hardware has not been acquired and the runtime is not deployed. DARKSTAR-LABS owns all lab definitions and evidence; the automation platform owns deployment and operations. Accepted resident workflows will execute on that platform after commissioning. Engineering workstations may be used for offline development only. The planned shared-services platform remains the intended home for centralized shared services and security operations.
 
 ## Small lab backlog
 
-Local identifiers below are sub-labs, not additions to the 95 reference labs. Reuse existing AUTO workstream references and the five integration projects in [lab integration plan](https://github.com/scott-renny/darkstar-auto-01/blob/main/docs/lab-integration-plan.md). Each lab is planned and may share a workflow with another lab.
+Local identifiers below are sub-labs, not additions to the 95 reference labs. Reuse existing automation workstream references and the five integration projects in the [automation platform assessment](automation-platform.md). Each lab is planned and may share a workflow with another lab.
 
 | Local ID | Lab | Acceptance evidence |
 |---|---|---|
@@ -29,13 +29,13 @@ Local identifiers below are sub-labs, not additions to the 95 reference labs. Re
 | RES-17 | Regression testing | Known inputs, expected outputs and negative cases |
 | RES-18 | Idempotency | Repeated execution produces no duplicate side effects |
 | RES-19 | Recovery | Restore definitions and approved state in isolation under DRP |
-| RES-20 | BISHOP reporting | Conditional on accepted interface; sanitized advisory output only |
+| RES-20 | Assistant reporting | Conditional on accepted interface; sanitized advisory output only |
 | RES-21 | Legacy retirement | Verified disposition, recovery and dependency checks before shutdown |
 
 ## Modernization scope
 
-[Daedalus README](https://github.com/scott-renny/project-daedalus/blob/main/README.md) documents DAE-002 and DAE-003 as historically implemented. Current reliability is not established. Other Daedalus modules were planned, not verified existing workflows. Prioritize those two actual modernization candidates after the core health pilot; treat other resident labs as small new exercises or conditional extensions, not mandatory ports. Review sanitized export and implementation records before writing new flows; preserve private lifecycle data and delivery history as required. Daedalus has no selected license; do not assume its source is openly licensed. Verify Kestra release/plugin licenses and avoid unnecessary services.
+The public [Daedalus README](https://github.com/scott-renny/project-daedalus/blob/main/README.md) documents DAE-002 and DAE-003 as historically implemented. Current reliability is not established. Other Daedalus modules were planned, not verified existing workflows. Prioritize those two actual modernization candidates after the core health pilot; treat other resident labs as small new exercises or conditional extensions, not mandatory ports. Review sanitized export and implementation records before writing new flows; preserve private lifecycle data and delivery history as required. Daedalus has no selected license; do not assume its source is openly licensed. Verify Kestra release/plugin licenses and avoid unnecessary services.
 
 ## Execution gates
 
-Offline synthetic tests first, then isolated runtime validation, physical AUTO-01 commissioning, scoped credentials and explicit approval for live schedules/delivery. No duplicate production workflow delivery during migration. Keep domain logic with its owning repository and link to it rather than copying it. n8n and Project Daedalus are retired by owner decision effective December 18, 2026. Verify safe physical decommissioning and preservation of required data; shutdown is not yet evidenced. No additional hardware, autonomous remediation, or public publishing authorized.
+Offline synthetic tests first, then isolated runtime validation, commissioning of the dedicated automation platform, scoped credentials and explicit approval for live schedules/delivery. No duplicate production workflow delivery during migration. Keep domain logic with its owning repository and link to it rather than copying it. n8n and Project Daedalus are retired by owner decision effective December 18, 2026. Verify safe physical decommissioning and preservation of required data; shutdown is not yet evidenced. No additional hardware, autonomous remediation, or public publishing authorized.
