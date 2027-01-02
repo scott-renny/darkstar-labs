@@ -178,4 +178,4 @@ The Windows endpoint baseline records observed tooling, Docker and controlled Sy
 
 ## primary Linux workstation security hardening integration (December 19)
 
-Use the [integrated primary Linux workstation security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
+Use the [integrated primary Linux workstation security validation plan](linux-workstation-hardening-labs.md) and [Phase 1 discovery procedure](linux-workstation-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.

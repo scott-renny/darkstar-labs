@@ -29,6 +29,17 @@ The program is deliberately evidence-led. It distinguishes implemented, tested, 
 
 Evidence is linked from the individual project records and the [engineering journal](https://scott-renny.github.io/journal/). Dates and scope matter: these are recorded results from specific exercises, not claims that every capability remains continuously available or has passed a fresh audit.
 
+## Detailed Linux security engineering records
+
+The following sanitized records preserve the technical decision trail, scoped test outcomes, failed approaches, rollback preparation and outstanding acceptance gates. Hostnames, SSH aliases and personal home paths have been replaced with placeholders; command examples containing placeholders are not executable as published.
+
+- [Security discovery and read-only baseline](docs/linux-workstation-security-discovery.md) — platform posture, access, firewall, monitoring and recovery readiness.
+- [Audit rollback preparation](docs/linux-workstation-audit-rollback-preparation.md) — protected copies, scratch restoration and boundaries of the rehearsal.
+- [Wazuh audit collection](docs/linux-workstation-wazuh-audit-collection.md) — scoped local audit events and central alert correlation.
+- [Risk-based audit baseline](docs/linux-workstation-audit-baseline.md) — policy selection, persistence and observed manager receipts.
+- [ClamAV endpoint protection](docs/linux-workstation-clamav-preflight.md) — package provenance, confinement, bounded scanning and detection validation.
+- [Integrated hardening plan](docs/linux-workstation-hardening-labs.md) — phased work packages, acceptance criteria and remaining gates.
+
 ## Program and project navigation
 
 | Resource | Purpose |

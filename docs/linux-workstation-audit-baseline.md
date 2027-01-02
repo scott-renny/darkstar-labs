@@ -1,6 +1,8 @@
-# MAIN-01 — initial risk-based Linux audit baseline
+# Linux workstation — initial risk-based Linux audit baseline
 
-**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); local actual policy events and volume snapshot passed; manager receipt passed (3/3 actual events); retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024; local operational observation EVD-0025; manager correlation EVD-0026. No new lab ID/complete claim. [Prior Wazuh validation](main-01-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
+> **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
+
+**Prepared:** 2026-12-19 · **Status:** runtime trial and persistent configuration preparation passed (scoped); local actual policy events and volume snapshot passed; manager receipt passed (3/3 actual events); retention and boot validation pending. Existing references DS-02/09, INF-07, SOC-01/06, GRC-03/08/09. Private change CHG-REC-021; prior evidence EVD-0021/EVD-0022; runtime evidence EVD-0023; persistence evidence EVD-0024; local operational observation EVD-0025; manager correlation EVD-0026. No new lab ID/complete claim. [Prior Wazuh validation](linux-workstation-wazuh-audit-collection.md) proved one benign positive endpoint-to-manager audit alert and local negative control; no full coverage or formal audit claimed.
 
 ## Initial rule selection
 
@@ -23,7 +25,7 @@ Substitute the privately confirmed RB-01 root-only backup directory. This script
 
 ```bash
 ROLLBACK_DIR='<verified root-only rollback directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$ROLLBACK_DIR" <<'BASH'
 set -euo pipefail
 umask 077
@@ -31,7 +33,7 @@ base=$1
 
 echo "=== AUDIT BASELINE GUARDS ==="
 [[ "$(uname -m)" == x86_64 ]]
-[[ "$base" == /root/darkstar-main-01-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 for path in /etc/audit/auditd.conf /etc/audit/rules.d/audit.rules /etc/audit/audit.rules; do
     cmp -s -- "$path" "$base/before/${path#/}" || { echo "STOP: audit config differs from backup: $path"; exit 1; }
@@ -146,7 +148,7 @@ echo "Persistent audit rules unchanged; no services restarted."
 printf 'Retain candidate for persistence review: %s\n' "$candidate"
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -160,7 +162,7 @@ fi
 
 Runtime trial is deliberately separate from persistence: [augenrules](https://manpages.ubuntu.com/manpages/noble/man8/augenrules.8.html) merges components; --load loads the rules and the existing baseline has -D. Avoid globally clearing/reloading just to persist a validated runtime ruleset. Subsequent step will use the exact reviewed candidate and generate the persistent rule file without loading again; verify both. Retention/thresholds and other controls remain unaccepted. No high-impact changes or reboot pending independent recovery.
 
-Synthetic preflight: Bash syntax and empty rollback-list handling passed in the separate assistant workspace. Actual audit rule acceptance, path types and resource impact are not verified until MAIN-01 runs the trial.
+Synthetic preflight: Bash syntax and empty rollback-list handling passed in the separate assistant workspace. Actual audit rule acceptance, path types and resource impact are not verified until Linux workstation runs the trial.
 
 ## AB-04 — persist exact validated policy (passed, scoped)
 
@@ -169,7 +171,7 @@ AB-01–03 passed: operator LOAD, 26 expected file/directory rules (both b64 and
 ```bash
 ROLLBACK_DIR='<verified root-only rollback directory>'
 CANDIDATE='<validated runtime policy file>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$ROLLBACK_DIR" "$CANDIDATE" <<'BASH'
 set -euo pipefail
 umask 077
@@ -180,7 +182,7 @@ generated=/etc/audit/audit.rules
 saved_generated="$base/before/etc/audit/audit.rules"
 
 echo "=== VERIFY APPROVED RUNTIME POLICY ==="
-[[ "$base" == /root/darkstar-main-01-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 [[ "$candidate" == "$base"/audit-runtime-policy.* && -f "$candidate" && ! -L "$candidate" ]]
 [[ "$(stat -c '%a:%u' -- "$candidate")" == 600:0 ]]
@@ -302,7 +304,7 @@ echo "Persistent policy preparation: PASS"
 echo "No audit rules reloaded and no services restarted. Reboot validation remains separate."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -319,7 +321,7 @@ Verify follow-up normal policy-write event receipt, measured retention/volume an
 Use actual authorized AB-04 file-change events rather than introducing an additional synthetic write on the workstation. Read only audit health, rotation and failure thresholds, filesystem headroom, numeric current/rotated log file sizes, and at most a bounded tail of the current and first rotated logs. Group by audit timestamp/serial and require a successful SYSCALL with the mapped key and an exact resolved PATH for either persistence file in the change-time window. Print only counts, selected event identities and target paths; do not export raw records. A no-match is not proof that no event occurred (rotation, encoding, time window, event grouping or delayed collection). Use one confirmed local event for separate manager correlation; no new agent or manager changes. Log sizes and sampled timestamp span are observations, not a measured steady-state rate, guaranteed days of retention or rotation stress test. No reboot, new test event, rule changes or service restarts.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     echo "=== AUDIT HEALTH AND RETENTION SETTINGS ==="
     date -Is
     sudo auditctl -s | grep -E '^(enabled|lost|backlog|backlog_limit) '
@@ -406,7 +408,7 @@ for target in targets:
 print("No writes or test events generated. No steady-state retention claim.")
 PY
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -423,8 +425,8 @@ References: [Ubuntu Noble auditd.conf(5)](https://manpages.ubuntu.com/manpages/n
 The endpoint recorded three successful keyed events during the approved persistence change (one new component, two generated-file events). Substitute the three exact observed timestamp/serial pairs from private evidence into the procedure. Inspect intended agent connectivity/synchronization and at most a 32 MiB tail of current alerts.json and, only for unmatched events, current archives.json. For confirmed receipt require intended agent, exact audit timestamp/serial in full_log, mapped key, audit source and (for alert) numeric rule/level. Display decoded serial/path separately; a manager log may omit a path, and partial serial/path matches without the exact stamp are not accepted. Count unique events, not alert rows; exclude unrelated agent events. Archive-only matches establish receipt but not alert generation, and no-match is inconclusive. No dashboard/indexing, responses, shared config, archive enablement or changes. No raw records exported. Shell/Python syntax and synthetic two-alert/wrong-agent/one-archive scenarios passed outside production. Manager result recorded below.
 
 ```bash
-if [ "$(hostname -s)" = "coc-srv-01" ]; then
-    echo "=== MAIN-01 AGENT STATUS ==="
+if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
+    echo "=== Linux workstation AGENT STATUS ==="
     sudo /var/ossec/bin/agent_control -i 005 |
         grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
     sudo /var/ossec/bin/agent_groups -S -i 005
@@ -510,10 +512,10 @@ for event in expected:
 print(f"Unique matched manager alerts: {len(alerted)}/{len(expected)}")
 PY
 else
-    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+    echo "STOP: this block belongs on legacy server (LEGACY_SERVER_HOSTNAME)."
 fi
 ```
 
 Expected: report all three exact event dispositions, including rule/level where present, agent status and bounded-scan limitations. No claim of all target/architecture coverage, steady-state retention, formal audit or boot validation.
 
-**AB-05B outcome:** Intended Wazuh 4.14.11 agent active and synchronized; all three local policy-change identities matched current manager alerts with exact stamp, decoded serial, target path, mapped key and audit source. One new-component event rule 80790 and two combined-file events rule 80781, all level 3. Three confirmed unique, zero partial/malformed entries, current alert file not tail-truncated; archive lookup unnecessary. No indexing/dashboard test, coverage of every rule/architecture, sustained retention or boot test; no formal assurance/lab completion. Proceed with the separate [ClamAV endpoint protection preflight](main-01-clamav-preflight.md).
+**AB-05B outcome:** Intended Wazuh 4.14.11 agent active and synchronized; all three local policy-change identities matched current manager alerts with exact stamp, decoded serial, target path, mapped key and audit source. One new-component event rule 80790 and two combined-file events rule 80781, all level 3. Three confirmed unique, zero partial/malformed entries, current alert file not tail-truncated; archive lookup unnecessary. No indexing/dashboard test, coverage of every rule/architecture, sustained retention or boot test; no formal assurance/lab completion. Proceed with the separate [ClamAV endpoint protection preflight](linux-workstation-clamav-preflight.md).

@@ -1,16 +1,18 @@
-# MAIN-01 Wazuh audit collection — first scoped change
+# Linux workstation Wazuh audit collection — first scoped change
 
-**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; WC-04A local event and cleanup passed after recheck; central positive alert correlation passed (scoped). Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](main-01-audit-rollback-preparation.md) and [discovery](main-01-security-discovery.md).
+> **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
+
+**Prepared:** 2026-12-19 · **Status:** WC-01–03 applied and passed locally; WC-04A local event and cleanup passed after recheck; central positive alert correlation passed (scoped). Existing references SOC-01, DS-02/09, INF-07, GRC-03/08/09. Private change CHG-REC-020, baseline EVD-0021; implementation evidence EVD-0022. This is not a completed lab or formal assurance result. See [rollback preparation](linux-workstation-audit-rollback-preparation.md) and [discovery](linux-workstation-security-discovery.md).
 
 ## Design and boundaries
 
-Wazuh agent/central 4.14.11 match, existing shared group has no configured localfile entries in inspected file, and local direct audit source not evidenced. Auditd active; no targeted rules loaded. Add only one workstation-local source with log_format audit and location /var/log/audit/audit.log, per [Wazuh 4.14 configuration](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html). Use [version-specific logcollector -t/-c](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html). Preserve all other bytes; refuse exact/glob overlap in local XML, stop if parse structure unexpected. No assertion this detects every selector, wildcard or effective config. Do not change auditd rules, manager/default group, SSH, firewall, Tailscale, packages, AppArmor, active response or reboot. A temporary interruption in the Wazuh agent is expected during approved restart; independent backup media unavailable, low-impact local rollback only. Keep existing LT SSH and Atlas sessions. Scope is configuration and local service checks only; fresh manager receipt and bounded positive/negative validation separate. No malicious fixtures. Resource limit: one small file copy and config validation, one agent restart (additional restart only on rollback); no load generation; stop if unexpected failure, prolonged restart, loss of SSH, resource pressure, or unrelated workload degradation.
+Wazuh agent/central 4.14.11 match, existing shared group has no configured localfile entries in inspected file, and local direct audit source not evidenced. Auditd active; no targeted rules loaded. Add only one workstation-local source with log_format audit and location /var/log/audit/audit.log, per [Wazuh 4.14 configuration](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html). Use [version-specific logcollector -t/-c](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html). Preserve all other bytes; refuse exact/glob overlap in local XML, stop if parse structure unexpected. No assertion this detects every selector, wildcard or effective config. Do not change auditd rules, manager/default group, SSH, firewall, Tailscale, packages, AppArmor, active response or reboot. A temporary interruption in the Wazuh agent is expected during approved restart; independent backup media unavailable, low-impact local rollback only. Keep existing LT SSH and legacy server sessions. Scope is configuration and local service checks only; fresh manager receipt and bounded positive/negative validation separate. No malicious fixtures. Resource limit: one small file copy and config validation, one agent restart (additional restart only on rollback); no load generation; stop if unexpected failure, prolonged restart, loss of SSH, resource pressure, or unrelated workload degradation.
 
 Use the verified directory from RB-01 privately in place of the placeholder. The script stops if current original differs from backup, parses candidate under root-only storage, checks version-matched collector syntax, requires typed APPLY, rechecks the baseline, performs same-directory atomic replacement retaining original mode/UID/GID, tests current configuration, restarts ONLY Wazuh agent, verifies all six core service statuses and five agent processes. Automatic best-effort reversal on failure following atomic replacement restores exact saved file and restarts the agent only if attempted. This does not guarantee recovery after power/SSH interruption or independent host loss; if terminal disconnects or rollback fails, stop and use the manual rollback below after reviewing status. No raw config or validation log content in public evidence. Candidate test log retained root-only. No automatic containment.
 
 ```bash
 ROLLBACK_DIR='<verified root-only rollback directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$ROLLBACK_DIR" <<'BASH'
 set -euo pipefail
 umask 077
@@ -20,7 +22,7 @@ saved="$base/before/var/ossec/etc/ossec.conf"
 collector=/var/ossec/bin/wazuh-logcollector
 
 metadata() { stat -c '%f:%u:%g:%y' -- "$1"; }
-[[ "$base" == /root/darkstar-main-01-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 [[ -f "$live" && ! -L "$live" && -f "$saved" && ! -L "$saved" ]]
 cmp -s -- "$saved" "$live" || { echo "STOP: live file differs from backup"; exit 1; }
@@ -142,7 +144,7 @@ echo "Local configuration and service checks: PASS"
 echo "Manager-side receipt and audit rules still require separate validation."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -150,7 +152,7 @@ fi
 
 ## Manual reversal if required (separate owner-approved recovery)
 
-On MAIN-01 only, substitute the same privately recorded verified directory. Confirm baseline before-copy exists, mode/owner and bytes match saved scratch copy; do not select an unverified newest backup. Preserve any unexpected concurrent edits for review. Use a unique temporary file in /var/ossec/etc, copy saved ossec.conf with cp -a and atomically replace /var/ossec/etc/ossec.conf using mv -T. Check byte equality and selected metadata; run /var/ossec/bin/wazuh-logcollector -t. If it passes restart wazuh-agent only, verify agent/other core services locally and agent 005 status centrally. If a check fails, stop, preserve evidence and use authorized recovery; no SSH or network change. The protected same-disk copy is not a disaster backup.
+On Linux workstation only, substitute the same privately recorded verified directory. Confirm baseline before-copy exists, mode/owner and bytes match saved scratch copy; do not select an unverified newest backup. Preserve any unexpected concurrent edits for review. Use a unique temporary file in /var/ossec/etc, copy saved ossec.conf with cp -a and atomically replace /var/ossec/etc/ossec.conf using mv -T. Check byte equality and selected metadata; run /var/ossec/bin/wazuh-logcollector -t. If it passes restart wazuh-agent only, verify agent/other core services locally and agent 005 status centrally. If a check fails, stop, preserve evidence and use authorized recovery; no SSH or network change. The protected same-disk copy is not a disaster backup.
 
 | Test | Expected | Actual | Result |
 |---|---|---|---|
@@ -166,7 +168,7 @@ If local checks fail, record automatic reversal outcome; no repeat without asses
 **Scope:** WC-01–03 observed passed on December 19. Confirm a single benign locally generated event and its negative control before checking central receipt. Wazuh 4.14 ships a standard [audit key mapping](https://documentation.wazuh.com/4.14/user-manual/capabilities/system-calls-monitoring/audit-configuration.html) for audit-wazuh-w:write and [version-matched upstream rules 80780/80781](https://github.com/wazuh/wazuh/blob/v4.14.11/ruleset/rules/0365-auditd_rules.xml). Those are expectations, not proof of local manager configuration or alert threshold. Use [Noble auditctl](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html) and [ausearch](https://manpages.ubuntu.com/manpages/noble/en/man8/ausearch.8.html). Use one single-file b64 write rule with the mapped key on a newly created root-only disposable fixture; a second unwatched file serves as negative control, which must not have a keyed test event. No target outside the unique scratch directory. Require mutable audit state and no lost events or unexpected loaded rules; no broad audit rule, immutable mode, global deletion, persistent rules, Wazuh policy modification, service restart or malicious fixture. Owner types TEST to authorize this transient rule. Script traps exit to remove the exact added rule (not all rules), compare the original runtime baseline and remove only the two files and named directory; if removal fails preserve fixture and stop. No guarantee of cleanup under forced termination; if interrupted inspect auditctl -l, remove only the exact added rule using the recorded path and identical arch/path/perm/key arguments with -d always,exit, confirm baseline, then clean the named fixture. Never use auditctl -D. Expected runtime seconds, one rule, two short writes, bounded recent search; stop on any failure, increased loss or unexpected service behavior. Print only disposable path and test event epoch/serial, not raw logs or real account data. Keep record of those correlation IDs privately; no archive enablement or manager edits.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s <<'BASH'
 set -euo pipefail
 umask 077
@@ -262,7 +264,7 @@ if not hits or negative_hits:
 echo "Local positive/negative test: PASS"
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ``
 
@@ -271,7 +273,7 @@ fi
 | WC-04A-1 | Temporary one-file rule loads after owner confirmation | Owner approved TEST; expected rule loaded | Passed (scoped) |
 | WC-04A-2 | Local successful audit event with exact fixture path and test key; no keyed event for unwatched control | Initial query zero matches; subsequent read-only raw log recheck confirmed one successful positive event and zero negative keyed events | Passed after diagnostic (scoped) |
 | WC-04A-3 | Exact rule removal, no remaining rules compared to baseline, disposable files removed, no reported loss | Exact cleanup succeeded, no rules, enabled=1 and lost/backlog=0 | Passed (scoped) |
-| WC-04B | Separate Atlas lookup correlates the same agent, audit serial/time, test key/path and alert rule where expected | Pending | Planned |
+| WC-04B | Separate legacy server lookup correlates the same agent, audit serial/time, test key/path and alert rule where expected | Pending | Planned |
 
 Synthetic preflight: Bash syntax, a synthetic positive path/serial and a negative-control refusal passed; no live audit rule tested in that preflight.
 
@@ -283,7 +285,7 @@ Initial temporary rule loaded with the expected b64 write key and exact fixture,
 
 ```bash
 PREVIOUS_FIXTURE='<previous disposable fixture directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREVIOUS_FIXTURE" <<'BASH'
 set -euo pipefail
 umask 077
@@ -425,7 +427,7 @@ inspect "$fixture" "$control"
 echo "Local positive/negative test: PASS"
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ``
 
@@ -441,14 +443,14 @@ Synthetic follow-up preflight: Bash syntax, hex-encoded relative path with CWD, 
 
 ## WC-04B — central audit alert correlation (prepared)
 
-Read-only diagnostic confirmed the original local event (one matching successful keyed write, zero negative matches); no retest, rule load or user action needed. Preserve initial zero-match observation as query limitation; exact cause unconfirmed. Initial cleanup already restored no loaded rules with zero loss/backlog. Private evidence retains exact epoch, serial and disposable path. Now return to authorized separate Atlas v1 SSH session, leave MAIN-01 connected. Supply private observed correlation values in placeholders: expected agent 005, key audit-wazuh-w, exact audit epoch/serial; verify active connection/group sync and only selected mapping/alert threshold. Use [Wazuh 4.14 alert management](https://documentation.wazuh.com/4.14/user-manual/manager/alert-management.html) and [event logging](https://documentation.wazuh.com/4.14/user-manual/manager/event-logging.html). Match same agent and exact original audit stamp or decoded serial plus unique disposable fixture, require audit source and expected key; report rule ID/level and match booleans, not full logs or other agent details. Current alerts.json last 32 MiB, archives.json last 32 MiB only if no confirmed alert and available; no archive enablement, indexing config changes, manager restarts, recursive search, raw log disclosure or credentials. No-match is limited to current bounded files (could have rotated, been filtered, or not enabled); check actual threshold and scope before concluding failure. Expected default write alert 80780/80781 or matched related rule; actual rule may differ. Manager alert proves receipt and alert generation for fixture, not indexer/dashboard visibility, negative central behavior, sustained coverage or independent recovery. Stop after output review, no persistent rule yet.
+Read-only diagnostic confirmed the original local event (one matching successful keyed write, zero negative matches); no retest, rule load or user action needed. Preserve initial zero-match observation as query limitation; exact cause unconfirmed. Initial cleanup already restored no loaded rules with zero loss/backlog. Private evidence retains exact epoch, serial and disposable path. Now return to authorized separate legacy server SSH session, leave Linux workstation connected. Supply private observed correlation values in placeholders: expected agent 005, key audit-wazuh-w, exact audit epoch/serial; verify active connection/group sync and only selected mapping/alert threshold. Use [Wazuh 4.14 alert management](https://documentation.wazuh.com/4.14/user-manual/manager/alert-management.html) and [event logging](https://documentation.wazuh.com/4.14/user-manual/manager/event-logging.html). Match same agent and exact original audit stamp or decoded serial plus unique disposable fixture, require audit source and expected key; report rule ID/level and match booleans, not full logs or other agent details. Current alerts.json last 32 MiB, archives.json last 32 MiB only if no confirmed alert and available; no archive enablement, indexing config changes, manager restarts, recursive search, raw log disclosure or credentials. No-match is limited to current bounded files (could have rotated, been filtered, or not enabled); check actual threshold and scope before concluding failure. Expected default write alert 80780/80781 or matched related rule; actual rule may differ. Manager alert proves receipt and alert generation for fixture, not indexer/dashboard visibility, negative central behavior, sustained coverage or independent recovery. Stop after output review, no persistent rule yet.
 
 ```bash
 EVENT_EPOCH='<observed audit epoch>'
 EVENT_SERIAL='<observed audit serial>'
 FIXTURE='<observed disposable positive file>'
-if [ "$(hostname -s)" = "coc-srv-01" ]; then
-    echo "=== MAIN-01 AGENT CONNECTION ==="
+if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
+    echo "=== Linux workstation AGENT CONNECTION ==="
     sudo /var/ossec/bin/agent_control -i 005 |
         grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
     sudo /var/ossec/bin/agent_groups -S -i 005
@@ -540,7 +542,7 @@ else:
         print("RESULT: no confirmed match in bounded current files; investigate before drawing a conclusion.")
 PY
 else
-    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+    echo "STOP: this block belongs on legacy server (LEGACY_SERVER_HOSTNAME)."
 fi
 ``
 
@@ -550,8 +552,8 @@ fi
 | WC-04B-2 | Expected write mapping/threshold summary captured | Standard write mapping present; threshold 3 | Passed (scoped) |
 | WC-04B-3 | Same agent/event identity, key and audit source confirmed with actual manager alert rule/level or limited archive/no-match disposition | One exact correlated manager alert, rule 80781 level 3; no partial/malformed entries reported | Passed (scoped) |
 
-Synthetic correlation preflight: Bash syntax, exact event match, and exclusion of same-stamp different-agent event passed outside production. Atlas manager results subsequently passed as above.
+Synthetic correlation preflight: Bash syntax, exact event match, and exclusion of same-stamp different-agent event passed outside production. legacy server manager results subsequently passed as above.
 
-**WC-04B result:** Local successful audit test event correlated to an exact manager alert, including stamp, decoded serial, fixture, source, and mapped key. Manager rule 80781 level 3. Timestamp difference about 1.28 s between endpoint audit and manager alert records (clock-dependent, not performance SLA). Agent active and synchronized. Local negative input produced no keyed test event; no separate central negative-event search or indexer/dashboard visibility test. This proves scoped endpoint-to-manager alert generation, not full audit coverage, sustained resilience or formal conformity. Proceed with the separate [risk-based audit baseline runtime trial](main-01-audit-baseline.md).
+**WC-04B result:** Local successful audit test event correlated to an exact manager alert, including stamp, decoded serial, fixture, source, and mapped key. Manager rule 80781 level 3. Timestamp difference about 1.28 s between endpoint audit and manager alert records (clock-dependent, not performance SLA). Agent active and synchronized. Local negative input produced no keyed test event; no separate central negative-event search or indexer/dashboard visibility test. This proves scoped endpoint-to-manager alert generation, not full audit coverage, sustained resilience or formal conformity. Proceed with the separate [risk-based audit baseline runtime trial](linux-workstation-audit-baseline.md).
 
-**Lifecycle note (December 21–22):** this is historical Wazuh 4.14 evidence and its commands/IDs/rollback paths are not current instructions. Wazuh 5 deployment and fresh telemetry passed scoped acceptance. [Current central evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh5-2026-12-21.md).
+**Lifecycle note (December 21–22):** this is historical Wazuh 4.14 evidence and its commands/IDs/rollback paths are not current instructions. Wazuh 5 deployment and fresh telemetry passed scoped acceptance. Current central Wazuh 5 evidence is retained in the private governance record..

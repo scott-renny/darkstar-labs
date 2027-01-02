@@ -69,7 +69,7 @@ Reuse the [primary workstation engineering commissioning evidence](https://scott
 
 ## Primary workstation security hardening integration (December 19)
 
-Use the [integrated primary workstation security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
+Use the [integrated primary workstation security validation plan](linux-workstation-hardening-labs.md) and [Phase 1 discovery procedure](linux-workstation-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
 
 
 ## Practical build sequence — December 31, 2026

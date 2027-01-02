@@ -1,20 +1,22 @@
-# MAIN-01 security discovery — Phase 1 procedure
+# Linux workstation security discovery — Phase 1 procedure
+
+> **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
 
 **Prepared:** 2026-12-19 · **Status:** Steps 1–9 observed and reviewed (scoped); change-specific local rollback rehearsal passed (scoped). Independent recovery remains deferred.  
-**Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
+**Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](linux-workstation-hardening-labs.md).
 
 ## Objective and preconditions
 
-Record current observed platform, hardware trust, health, listeners, firewall status, container status and audit subsystem before proposing any changes. Compare with the owning workstation's [acceptance matrix](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/testing/test-plan.md) and [commissioning journal](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md). Previous results are historical, not current assurance. Formal live GRC audits remain on their existing schedule; this is engineering discovery.
+Record current observed platform, hardware trust, health, listeners, firewall status, container status and audit subsystem before proposing any changes. Compare with the owning workstation's private acceptance matrix and commissioning journal; these operational records are not linked in this sanitized public copy. Previous results are historical, not current assurance. Formal live GRC audits remain on their existing schedule; this is engineering discovery.
 
-- Owner administers the approved workstation through an already authorized SSH connection. Verify the prompt/host is the intended MAIN-01 before continuing; no alternate access or new firewall opening.
+- Owner administers the approved workstation through an already authorized SSH connection. Verify the prompt/host is the intended Linux workstation before continuing; no alternate access or new firewall opening.
 - Use authorized sudo only. These commands read status; normal authentication and audit log events may be generated. No installs, network policy updates, package metadata refresh, service restart, snapshot, reboot, scanning or configuration write.
 - Resource ceiling: one sequential status pass (target under two minutes excluding legitimate interactive authentication), no load generation, no raw packet capture, no recursive filesystem scans, no new network connections beyond authorized SSH. Stop on unexpected host, loss of remote access, sudo authentication failure, a time-consuming command or other unexpected behavior. Record unavailable commands rather than installing them.
 - Do not enter credentials anywhere except genuine local prompts on your own system. Never share or commit secrets, keys, raw logs, internal topology, hardware serials, identifiers or full effective private configuration.
 
 ## Step 1 — Initial status capture
 
-On the authorized **LT-01** PowerShell terminal, use the existing alias if not already connected: `ssh darkstar-main-01`. Verify the destination before running the following single block on **MAIN-01**, in Bash. Wait for operator/reviewer assessment after this block before selecting the next procedure.
+On the authorized **Windows endpoint** PowerShell terminal, use the existing alias if not already connected: `ssh WORKSTATION_HOSTNAME`. Verify the destination before running the following single block on **Linux workstation**, in Bash. Wait for operator/reviewer assessment after this block before selecting the next procedure.
 
 ```bash
 echo "=== SYSTEM BASELINE ==="
@@ -95,7 +97,7 @@ Owner-provided terminal transcript, observed workstation clock 15:11:45 (UTC off
 
 ## Step 2 — Read-only SSH effective policy (observed)
 
-**Existing references:** DS-02, DS-09, NET-06, NET-04, GRC-01/03. Stay in the original authorized SSH session on MAIN-01. Inspect the service launch information and selected effective daemon directives using the current connection context, without connecting again or editing files. `sshd -T -C` evaluates configuration and applicable conditional settings; it is not proof of live enforcement or the effective running daemon if service arguments differ. The numeric remote address is passed for the host context; if hostname-based matching or DNS resolution matters, inspect that condition separately. See [OpenSSH daemon manual](https://man.openbsd.org/sshd.8) and [configuration manual](https://man.openbsd.org/sshd_config.5). Redact private user/group names, peer addresses, paths or destinations consistently before sharing beyond the approved operational boundary; preserve directive names, yes/no values, loopback distinctions and port numbers. No keys, key file contents or full daemon config are requested.
+**Existing references:** DS-02, DS-09, NET-06, NET-04, GRC-01/03. Stay in the original authorized SSH session on Linux workstation. Inspect the service launch information and selected effective daemon directives using the current connection context, without connecting again or editing files. `sshd -T -C` evaluates configuration and applicable conditional settings; it is not proof of live enforcement or the effective running daemon if service arguments differ. The numeric remote address is passed for the host context; if hostname-based matching or DNS resolution matters, inspect that condition separately. See [OpenSSH daemon manual](https://man.openbsd.org/sshd.8) and [configuration manual](https://man.openbsd.org/sshd_config.5). Redact private user/group names, peer addresses, paths or destinations consistently before sharing beyond the approved operational boundary; preserve directive names, yes/no values, loopback distinctions and port numbers. No keys, key file contents or full daemon config are requested.
 
 ```bash
 echo "=== SSH SERVICE AND SOCKET CONFIGURATION ==="
@@ -131,7 +133,7 @@ Owner-provided terminal output confirms the intended restricted administrative p
 
 ## Step 3 — Effective firewall backend and rule inventory (observed)
 
-**Existing references:** NET-04, NET-06, DS-02, DS-09, INF-04, GRC-01/03. Remain in the approved existing SSH session on MAIN-01. Obtain untruncated SSH startup details from Step 2, firewall backend versions, interface names/states, forwarding settings, nftables table inventory, and IPv4/IPv6 iptables rule dumps from all currently available tables. The save commands without a filename write to stdout; omitting a table selector avoids loading otherwise absent table modules solely to inspect them. See [iptables-save manual](https://manpages.ubuntu.com/manpages/noble/en/man8/iptables-save.8.html), [Docker firewall and filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) and [Tailscale netfilter modes](https://tailscale.com/docs/reference/netfilter-modes). This captures existing configuration, not proof of reachability or end-to-end security. Any native nftables rules not represented in iptables output need subsequent scoped inspection before rule-matrix decisions. Do not use restore, flush, policy, forwarding write or service actions.
+**Existing references:** NET-04, NET-06, DS-02, DS-09, INF-04, GRC-01/03. Remain in the approved existing SSH session on Linux workstation. Obtain untruncated SSH startup details from Step 2, firewall backend versions, interface names/states, forwarding settings, nftables table inventory, and IPv4/IPv6 iptables rule dumps from all currently available tables. The save commands without a filename write to stdout; omitting a table selector avoids loading otherwise absent table modules solely to inspect them. See [iptables-save manual](https://manpages.ubuntu.com/manpages/noble/en/man8/iptables-save.8.html), [Docker firewall and filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) and [Tailscale netfilter modes](https://tailscale.com/docs/reference/netfilter-modes). This captures existing configuration, not proof of reachability or end-to-end security. Any native nftables rules not represented in iptables output need subsequent scoped inspection before rule-matrix decisions. Do not use restore, flush, policy, forwarding write or service actions.
 
 ```bash
 echo "=== SSH STARTUP DETAILS (UNTRUNCATED) ==="
@@ -293,7 +295,7 @@ The owner returned installed version information, kernel audit state, loaded/per
 
 ## Step 6 — Platform confinement, package and clock readiness (observed)
 
-**Existing references:** DS-02, DS-09, INF-01/07, AUTO-09, GRC-01/03. Remain on the authorized MAIN-01 SSH session. Summarize AppArmor loaded policy and process counts (not individual profile names), query selected package records and executable presence, inspect dpkg audit, holds and available upgrades using the existing local cached package index, check package timer state, clock synchronization and reboot marker. See [AppArmor status manual](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) and [APT manual](https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html). An absent binary on current PATH or package record does not prove software was never installed through another method. Profile count does not prove individual workload confinement. Cached upgrade list is not a fresh vulnerability assessment. Timer listing is scheduling evidence, not proof of successful updates; reboot marker only one indicator. No update/refresh, upgrade, install, package hold change, profile enforcement or restart authorized. Do not paste private package URLs or profile/process names; only status summaries are needed.
+**Existing references:** DS-02, DS-09, INF-01/07, AUTO-09, GRC-01/03. Remain on the authorized Linux workstation SSH session. Summarize AppArmor loaded policy and process counts (not individual profile names), query selected package records and executable presence, inspect dpkg audit, holds and available upgrades using the existing local cached package index, check package timer state, clock synchronization and reboot marker. See [AppArmor status manual](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) and [APT manual](https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html). An absent binary on current PATH or package record does not prove software was never installed through another method. Profile count does not prove individual workload confinement. Cached upgrade list is not a fresh vulnerability assessment. Timer listing is scheduling evidence, not proof of successful updates; reboot marker only one indicator. No update/refresh, upgrade, install, package hold change, profile enforcement or restart authorized. Do not paste private package URLs or profile/process names; only status summaries are needed.
 
 ```bash
 echo "=== APPARMOR PROFILE AND PROCESS SUMMARY ==="
@@ -353,11 +355,11 @@ fi
 
 ## Step 7 — Central monitoring and group policy readiness (observed)
 
-**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. On LT-01, keep the existing MAIN-01 SSH session open and use a separate PowerShell window to run `ssh atlas-v1`. Confirm the prompt is Atlas v1 (legacy hostname coc-srv-01). This is a local manager read-only observation, not a manager change or event-generation test. Compare installed central versions and active status, status of manager processes, existing MAIN-01 agent identity/status, group membership and shared-file sync. Agent 005 is the previously recorded identity; stop and review if identity does not match. See the version-specific [agent_control](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html) and [agent_groups](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-groups.html) references (in 4.14 lowercase -s shows groups, uppercase -S shows shared-file sync). Do not paste keys, private addresses, unrelated agents, raw event records or shared configuration contents; use only status output. No restarts, scans, group edits, agent enrollment or active response.
+**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. On Windows endpoint, keep the existing Linux workstation SSH session open and use a separate PowerShell window to run `ssh LEGACY_SERVER_SSH_ALIAS`. Confirm the prompt is legacy server (legacy hostname LEGACY_SERVER_HOSTNAME). This is a local manager read-only observation, not a manager change or event-generation test. Compare installed central versions and active status, status of manager processes, existing Linux workstation agent identity/status, group membership and shared-file sync. Agent 005 is the previously recorded identity; stop and review if identity does not match. See the version-specific [agent_control](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html) and [agent_groups](https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-groups.html) references (in 4.14 lowercase -s shows groups, uppercase -S shows shared-file sync). Do not paste keys, private addresses, unrelated agents, raw event records or shared configuration contents; use only status output. No restarts, scans, group edits, agent enrollment or active response.
 
 ```bash
-if [ "$(hostname -s)" = "coc-srv-01" ]; then
-    echo "=== ATLAS V1 WAZUH PACKAGE VERSIONS ==="
+if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
+    echo "=== LEGACY SERVER WAZUH PACKAGE VERSIONS ==="
     dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager wazuh-indexer wazuh-dashboard
 
     echo "=== CENTRAL SERVICE STATUS ==="
@@ -368,35 +370,35 @@ if [ "$(hostname -s)" = "coc-srv-01" ]; then
     echo "=== WAZUH MANAGER PROCESSES ==="
     sudo /var/ossec/bin/wazuh-control status
 
-    echo "=== MAIN-01 AGENT STATUS (005) ==="
+    echo "=== Linux workstation AGENT STATUS (005) ==="
     sudo /var/ossec/bin/agent_control -i 005 | grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Name|Status|Operating system|Client version|Version|Last keep alive|Last keepalive|Syscheck last started|Syscheck last ended|Rootcheck last started|Rootcheck last ended):'
 
-    echo "=== MAIN-01 GROUP MEMBERSHIP ==="
+    echo "=== Linux workstation GROUP MEMBERSHIP ==="
     sudo /var/ossec/bin/agent_groups -s -i 005
 
-    echo "=== MAIN-01 GROUP SYNCHRONIZATION ==="
+    echo "=== Linux workstation GROUP SYNCHRONIZATION ==="
     sudo /var/ossec/bin/agent_groups -S -i 005
 else
-    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+    echo "STOP: this block belongs on legacy server (LEGACY_SERVER_HOSTNAME)."
 fi
 ```
 
 | Observation | Expected / review criterion | Actual | Result |
 |---|---|---|---|
 | P1-31 central components | Installed versions and service/process health recorded | All three central services active and versions aligned; manager processes reported | Observed (scoped) |
-| P1-32 workstation agent | Prior agent identity confirmed and manager-reported connection/version captured | MAIN-01 identity confirmed; active connection and matching agent version | Observed (scoped) |
+| P1-32 workstation agent | Prior agent identity confirmed and manager-reported connection/version captured | Linux workstation identity confirmed; active connection and matching agent version | Observed (scoped) |
 | P1-33 centrally managed policy | Group membership and synchronization status captured; exact applicable policy review separate | Existing group membership recorded; shared-file sync reported | Observed (scoped) |
 
 **Acceptance:** scoped status captured or blocker recorded, no policy change/no interruption. Connected and synchronized does not prove receipt of all events; explicit benign-event delivery and workload safety tests remain subsequent acceptance gates. Stop for review before any further action.
 
-**Step 7 result:** Atlas v1 confirmed version alignment, central service health, intended enrolled agent active and shared configuration synchronized. Optional manager processes not running are not by themselves faults; feature applicability must be assessed separately. No new audit events, end-to-end delivery, active response or service changes tested. Retain detailed group/agent metadata privately.
+**Step 7 result:** legacy server confirmed version alignment, central service health, intended enrolled agent active and shared configuration synchronized. Optional manager processes not running are not by themselves faults; feature applicability must be assessed separately. No new audit events, end-to-end delivery, active response or service changes tested. Retain detailed group/agent metadata privately.
 
 ## Step 8 — Shared policy scope and automatic response review (observed)
 
-**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. Stay in the separate authorized Atlas v1 SSH session; leave MAIN-01 session open. The observed MAIN-01 agent is assigned to the default group. Determine potential group-wide change scope from the member count without printing other agent identities. Inspect the existing shared agent.conf and manager ossec.conf read-only; parse XML fragments (ignoring commented-out elements) and report only counts of selectors/localfile/active-response blocks, exact audit log source/format matches and bounded response fields. See [4.14 shared configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html) and [4.14 active response](https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/active-response.html). Parsed file summaries do not establish effective active settings, selector matching, duplicate wildcard coverage, runtime response risk or event delivery; a parsing failure or absent count is a review blocker, not absence of controls. No raw config, credential, unrelated agent name or log output. No group edits, restarts, enrollment, scans, events or automated response. Never enable audit collection by changing a shared default policy for unrelated endpoints; favor a narrowly scoped local workstation change or dedicated policy if justified and approved.
+**Existing references:** SOC-01, DS-02, INF-07, GRC-01/03/09. Stay in the separate authorized legacy server SSH session; leave Linux workstation session open. The observed Linux workstation agent is assigned to the default group. Determine potential group-wide change scope from the member count without printing other agent identities. Inspect the existing shared agent.conf and manager ossec.conf read-only; parse XML fragments (ignoring commented-out elements) and report only counts of selectors/localfile/active-response blocks, exact audit log source/format matches and bounded response fields. See [4.14 shared configuration](https://documentation.wazuh.com/4.14/user-manual/reference/centralized-configuration.html) and [4.14 active response](https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/active-response.html). Parsed file summaries do not establish effective active settings, selector matching, duplicate wildcard coverage, runtime response risk or event delivery; a parsing failure or absent count is a review blocker, not absence of controls. No raw config, credential, unrelated agent name or log output. No group edits, restarts, enrollment, scans, events or automated response. Never enable audit collection by changing a shared default policy for unrelated endpoints; favor a narrowly scoped local workstation change or dedicated policy if justified and approved.
 
 ```bash
-if [ "$(hostname -s)" = "coc-srv-01" ]; then
+if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
     echo "=== DEFAULT GROUP SCOPE (COUNT ONLY) ==="
     sudo /var/ossec/bin/agent_groups -l -g default |
         awk '/agent\(s\) in group/{print; found=1} END{if (!found) print "Group count not reported; review locally."}'
@@ -443,7 +445,7 @@ if manager is not None:
         print(f"Section {number}: disabled={disabled}, location={location}, command_configured={command}")
 PY
 else
-    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+    echo "STOP: this block belongs on legacy server (LEGACY_SERVER_HOSTNAME)."
 fi
 ```
 
@@ -459,10 +461,10 @@ fi
 
 ## Step 9 — Workstation change-specific rollback and recovery readiness (observed)
 
-**Existing references:** DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. Return to the existing MAIN-01 session on LT-01; leave Atlas v1 available separately. Do not run the block on Atlas. Inspect current core service health, disk/inode headroom, metadata of candidate audit and agent config files, auditd stop/reload properties and kernel audit state, SSH syntax and existing Wazuh logcollector configuration validation, and selected backup-tool package records. The logcollector `-t` is a configuration test per [Wazuh 4.14 daemon documentation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html); capture only exit status and review errors locally. Auditctl `-s` reports status without loading rules; see [Ubuntu Noble auditctl manual](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html). No files copied, snapshots mounted/created, policies loaded, services restarted or backup tools installed; normal sudo/log activity may occur. Package presence does not establish an actual recoverable backup, and current filesystem capacity is not retention assurance.
+**Existing references:** DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. Return to the existing Linux workstation session on Windows endpoint; leave legacy server available separately. Do not run the block on legacy server. Inspect current core service health, disk/inode headroom, metadata of candidate audit and agent config files, auditd stop/reload properties and kernel audit state, SSH syntax and existing Wazuh logcollector configuration validation, and selected backup-tool package records. The logcollector `-t` is a configuration test per [Wazuh 4.14 daemon documentation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html); capture only exit status and review errors locally. Auditctl `-s` reports status without loading rules; see [Ubuntu Noble auditctl manual](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html). No files copied, snapshots mounted/created, policies loaded, services restarted or backup tools installed; normal sudo/log activity may occur. Package presence does not establish an actual recoverable backup, and current filesystem capacity is not retention assurance.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     echo "=== WORKSTATION HEALTH ==="
     systemctl --failed --no-pager
     for service in ssh tailscaled auditd wazuh-agent docker ollama; do
@@ -501,7 +503,7 @@ if [ "$(hostname -s)" = "darkstar-main-01" ]; then
             printf '%s: no matching dpkg record\n' "$pkg"
     done
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -516,4 +518,4 @@ fi
 
 **Acceptance:** Read-only baseline information captured or blocker recorded, no changes. This is NOT a completed rollback or DR test. Before any approved live change, specify narrow scope, root-only before-state copy, demonstrate scratch restore with integrity/metadata checks, document precise reversal and stop conditions; rehearse disruptive changes in isolation. Keep remote access controls, SSH, firewall, network, encryption, kernel boot, reboot and high-impact changes gated by physical and independent recovery prerequisites. Low-risk local audit/log collection work may only proceed after change-specific rollback is tested and owner explicitly approves scope and residual recovery limitations. Independent backup/restore acceptance stays separate under the private DRP.
 
-**Step 9 result:** Technical readiness passed within its scope. Owner directed reuse of prior commissioning recovery evidence rather than repetition; the commissioning journal records console diagnosis, successful passphrase slot tests, recovery USB boots and controlled reboot/authorized SSH recovery. Same-disk Timeshift evidence and deferred independent backup/restore are unchanged; no new physical access or independent restore test performed. Proceed only to the [separate configuration rollback preparation procedure](main-01-audit-rollback-preparation.md) (root-only copies and scratch verification, not a live configuration change). Actual collection/rule changes require rollback evidence and scoped approval.
+**Step 9 result:** Technical readiness passed within its scope. Owner directed reuse of prior commissioning recovery evidence rather than repetition; the commissioning journal records console diagnosis, successful passphrase slot tests, recovery USB boots and controlled reboot/authorized SSH recovery. Same-disk Timeshift evidence and deferred independent backup/restore are unchanged; no new physical access or independent restore test performed. Proceed only to the [separate configuration rollback preparation procedure](linux-workstation-audit-rollback-preparation.md) (root-only copies and scratch verification, not a live configuration change). Actual collection/rule changes require rollback evidence and scoped approval.

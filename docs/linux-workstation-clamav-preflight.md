@@ -1,10 +1,12 @@
-# MAIN-01 — ClamAV endpoint protection and Wazuh integration
+# Linux workstation — ClamAV endpoint protection and Wazuh integration
 
-**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry passed; restricted scanner runtime ready, local detection prepared, startup enablement and receipt pending. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+> **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
+
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry passed; restricted scanner runtime ready, local detection prepared, startup enablement and receipt pending. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](linux-workstation-hardening-labs.md) · [Audit baseline](linux-workstation-audit-baseline.md).
 
 ## Decision and boundaries
 
-Use ClamAV (GPLv2 engine) as a complementary signature-based malware scanner on the authorized Linux Mint 22.3/Ubuntu 24.04-based workstation; use the existing centrally managed Wazuh 4.14.11 agent/Atlas v1 for alerts. Wazuh audit configuration-change detection is now evidenced for three actual events, not a substitute for malware detection. ClamAV does not replace general behavioral detection, file integrity or network IDS. No second EDR agent, custom decoder, network socket, broad scan, full filesystem or shared storage scan, automatic removal/quarantine, active response, root-wide blocking or reboot at this stage. No live malware. FOSS/KISS; use supported signed distro packages, not third-party install scripts. Candidate package versions/provenance and maintenance status must be reviewed from MAIN-01, no assumption from public package pages. ClamAV upstream recommends at least 3 GiB RAM and 5 GiB disk free for its scanner alone; require measured headroom for existing Docker, Ollama, desktop and Wazuh workloads as well. No change to package holds, unrelated packages, SSH, Tailscale, firewall, boot or Atlas services. No independent physical backup media; preserve local rollback limitations, require separate owner approval and verify package/service reversal before applying an install plan.
+Use ClamAV (GPLv2 engine) as a complementary signature-based malware scanner on the authorized Linux Mint 22.3/Ubuntu 24.04-based workstation; use the existing centrally managed Wazuh 4.14.11 agent/legacy server for alerts. Wazuh audit configuration-change detection is now evidenced for three actual events, not a substitute for malware detection. ClamAV does not replace general behavioral detection, file integrity or network IDS. No second EDR agent, custom decoder, network socket, broad scan, full filesystem or shared storage scan, automatic removal/quarantine, active response, root-wide blocking or reboot at this stage. No live malware. FOSS/KISS; use supported signed distro packages, not third-party install scripts. Candidate package versions/provenance and maintenance status must be reviewed from Linux workstation, no assumption from public package pages. ClamAV upstream recommends at least 3 GiB RAM and 5 GiB disk free for its scanner alone; require measured headroom for existing Docker, Ollama, desktop and Wazuh workloads as well. No change to package holds, unrelated packages, SSH, Tailscale, firewall, boot or legacy server services. No independent physical backup media; preserve local rollback limitations, require separate owner approval and verify package/service reversal before applying an install plan.
 
 Wazuh **4.14** documents ClamAV via syslog and prebuilt rules (including expected detection rule 52502); not the 5.x integration workflow. Verify existing local/received collection and actual syslog route; avoid duplicate inputs. Check manager's built-in decoder/rule with a scoped synthetic logtest if needed, then use actual benign fixture correlation, not changes to default group. Use Unix-domain socket with minimal necessary permissions; do not expose port 3310. Never treat a running clamd process as on-access protection; `clamonacc` would be a separate later decision, notification-only initially and narrow designated directory. Do not enable interception/prevention automatically.
 
@@ -13,7 +15,7 @@ Wazuh **4.14** documents ClamAV via syslog and prebuilt rules (including expecte
 Verify cached distro package candidates and dependency simulation (no removal; no package installs/updates; do not bypass holds), resource headroom, service status and rsyslog, residual paths and listeners, exact or potentially overlapping existing source entries in local XML, optional kernel fanotify support. A local XML match is not proof of effective collection or complete centralized policy. Current local apt cache is not proof of current security patch availability; verify refresh and re-simulation separately if necessary. Do not proceed on incompatible source, package conflict, removal/upgrade of unrelated services, failed health or insufficient headroom. No configuration output exposing secrets; candidate package origin URLs can be reviewed locally before sharing if sensitive.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     echo "=== CLAMAV PACKAGE CANDIDATES ==="
     apt-cache policy clamav clamav-daemon clamav-freshclam clamdscan
     echo "=== PACKAGE INSTALL SIMULATION (NO CHANGES) ==="
@@ -77,7 +79,7 @@ PY
         echo "Kernel configuration not readable; defer capability determination."
     fi
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -91,7 +93,7 @@ fi
 | CV-04 central detection | Existing syslog route verified; standard decoder/rule and exact positive fixture/path/agent/time received as manager alert; negative control reviewed, no automatic response, no default-group edits; if source missing, design one narrowly scoped collection change with fresh validated backup | Planned |
 | CV-05 operational coverage | Determine update freshness, log rotation, scoped on-demand scanning and resource/false-positive implications, later evaluate narrow notification-only on-access under a separate approved change | Planned |
 
-Use only recognized harmless EICAR material in unique private non-synchronized temporary location, remove test artifact and verify cleanup. Never fetch actual malicious samples or upload private files. No formal audit claim or completed lab until scoped acceptance and cleanup evidence satisfied. Record change/evidence in private DARKSTAR-GRC and operational implementation in MAIN-01; keep public procedures sanitized.
+Use only recognized harmless EICAR material in unique private non-synchronized temporary location, remove test artifact and verify cleanup. Never fetch actual malicious samples or upload private files. No formal audit claim or completed lab until scoped acceptance and cleanup evidence satisfied. Record change/evidence in private DARKSTAR-GRC and operational implementation in Linux workstation; keep public procedures sanitized.
 
 ## Upstream references
 
@@ -111,7 +113,7 @@ Cached candidates for clamav, clamav-daemon, clamav-freshclam and clamdscan all 
 Separate the download from installation. Recheck no existing package records except not-installed, paths absent, dpkg audit clean, no 3310 listener, core service health, exact resolver output (six specific new packages at observed version, no removals). Owner types STAGE. Root-only newly created staging directory stores package inventory, manual/hold lists, reviewed simulation, and fresh Wazuh local config copy (not used to restore package DB). APT download-only retrieves exact archives without installing or invoking package maintainer scripts; verify each cached package name/version/architecture and SHA256 against trusted local APT metadata, copy to root-only stage, record manifest; extract vendor control scripts, daemon/updater payload and inspect selected systemd units, maintainer start hooks and debconf defaults without executing them. Refuse unexpected package state, mismatch, missing archive or service degradation. Compare package inventory, manual/hold lists and Wazuh configuration before/after. APT cache and protected scratch files are disk writes; no service/configuration package change. Result is staging and inspection only, not a signature DB or engine test, actual package install or proof of operational defaults. Vendor defaults/install hooks must be reviewed before separately approved installation. If staging fails retain evidence and review, do not purge package cache or execute vendor scripts. Later rollback: confirm exact six package delta; simulate removal/purge of only additions and verify no unrelated impact, preserve evidence, review service/socket/account/data remnants; never overwrite dpkg database, autoremove unrelated packages or claim independent recovery. Same-disk preparation does not address disk failure. No changes to Wazuh, network, boot or package holds.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s <<'BASH'
 set -euo pipefail
 umask 077
@@ -149,7 +151,7 @@ fi
 printf 'Type STAGE to save before-state and download these packages only: '
 read -r approval </dev/tty
 [[ "$approval" == STAGE ]] || { echo "Cancelled."; exit 0; }
-stage=$(mktemp -d /root/darkstar-main-01-clamav-preinstall.XXXXXXXX)
+stage=$(mktemp -d /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.XXXXXXXX)
 printf 'Staging directory: %s\n' "$stage"
 stat -c 'Permissions=%a owner=%U:%G' "$stage"
 mkdir "$stage/debs" "$stage/control" "$stage/payload"
@@ -233,11 +235,11 @@ printf 'Retain for install/rollback review: %s\n' "$stage"
 echo "No ClamAV packages installed, no service started by this procedure."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
-Shell syntax of outer and inner script checked outside MAIN-01. Archive availability, hashes, default review, before-state comparison and package installation not yet observed. [Ubuntu Noble apt-get(8)](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html).
+Shell syntax of outer and inner script checked outside Linux workstation. Archive availability, hashes, default review, before-state comparison and package installation not yet observed. [Ubuntu Noble apt-get(8)](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html).
 
 **CV-02A observed result:** Owner approved STAGE. Root-owned 0700 protected before-state retained. Exact pinned six-package plan, 15.9 MB downloaded in download-only mode (estimated added installed footprint 49.6 MB, not yet installed). Six archive SHA256 values matched local trusted APT metadata. Extracted vendor controls and selected payload inspected without executing package scripts. Package set/manual/hold flags and Wazuh config unchanged; seven services active. No packages installed or services started by the procedure. Local staging is not an independent restore. EVD-0028 / CHG-REC-022.
 
@@ -249,7 +251,7 @@ Recheck exact before-state and local package archives: protected stage, manifest
 
 ```bash
 STAGE='<verified root-only package staging directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
 set -euo pipefail
 umask 077
@@ -258,7 +260,7 @@ version='1.5.5+dfsg-0ubuntu0.24.04.1'
 packages=(clamav clamav-base clamav-daemon clamav-freshclam clamdscan libclamav12)
 units=(clamav-clamonacc.service clamav-daemon.service clamav-daemon.socket)
 spec=()
-[[ "$stage" == /root/darkstar-main-01-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 snapshot_packages() {
     dpkg-query -W -f '${binary:Package}\t${Version}\t${db:Status-Abbrev}\n' | LC_ALL=C sort
@@ -383,7 +385,7 @@ echo "Package installation checks: PASS"
 echo "Scanner remains masked; configuration review and signature validation still required."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -399,7 +401,7 @@ Observe FreshClam state and main/daily/bytecode .cvd/.cld presence, timestamps, 
 
 ```bash
 STAGE='<verified root-only package staging directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
 set -euo pipefail
 umask 077
@@ -409,7 +411,7 @@ fresh=/etc/clamav/freshclam.conf
 dropdir=/etc/systemd/system/clamav-daemon.socket.d
 drop="$dropdir/10-darkstar-socket.conf"
 units=(clamav-clamonacc.service clamav-daemon.service clamav-daemon.socket)
-[[ "$stage" == /root/darkstar-main-01-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 [[ -f "$live" && ! -L "$live" && -f "$fresh" && ! -L "$fresh" ]]
 [[ ! -e "$dropdir" && ! -L "$dropdir" ]]
@@ -584,7 +586,7 @@ journalctl -u clamav-freshclam.service -n 20 --no-pager -o cat |
 echo "No scanner started; database acceptance and effective socket validation remain separate."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -594,11 +596,11 @@ fi
 
 ## CV-02D — restricted daemon/socket runtime readiness (initial attempt blocked before start)
 
-Retain on-access mask, no scanning or automatic response. Keep administrative RELOAD protocol disabled rather than broaden socket privileges in response to FreshClam notification warning. Verify effective ClamD positive SelfCheck interval no more than 3600 seconds; periodic database checks handle update discovery when direct NotifyClamd is not used (upstream freshclam.conf(5), clamd.conf(5)). Leave FreshClam unchanged for now, observe future real signature/engine reload separately; no redundant manual FreshClam. Daily build age gate ≤48 hours at activation (initial engineering threshold, not compliance requirement), expected verified main/daily/bytecode CVDs and ≥6 GiB available host RAM (trial guard for scanner and concurrent workloads). If normal signature rotation changes expected file form, stop for new verification. Exact protected candidate/drop-in, updater and agent config still match, three masks and no process/listeners, core/updater health, restrictive group membership checked. Owner types START; unmask only daemon/socket, systemd reload via unmask; inspect effective Listen Unix path, group, mode and exact drop-in; no unexpected daemon drop-in and intended ExecStart. Do not enable startup; disable only newly installed daemon/socket if package enabled them. Start socket first and require actual 660 with root or clamav owner and clamav group; bounded daemon start and read-only protocol PING readiness; report actual VERSION reply if available without enabling version or reload admin commands. Verify clamd process runs as clamav, effective socket unchanged, no default or ClamD TCP listener, on-access masked/nonrunning, unchanged updater/agent config, eight existing core/updater services active. On failed validation stop and re-mask scanner units only, retain configuration/DB/prep, no purge, no restart of unrelated services. Runtime readiness not detection; local positive/negative and central alerts separately gated, persistent enablement and later reload verification still pending. Shell/Python syntax and mock PING/VERSION response handling checked outside production; actual Unix socket test not available in execution sandbox, real acceptance requires MAIN-01's response. No independent backup or formal assurance.
+Retain on-access mask, no scanning or automatic response. Keep administrative RELOAD protocol disabled rather than broaden socket privileges in response to FreshClam notification warning. Verify effective ClamD positive SelfCheck interval no more than 3600 seconds; periodic database checks handle update discovery when direct NotifyClamd is not used (upstream freshclam.conf(5), clamd.conf(5)). Leave FreshClam unchanged for now, observe future real signature/engine reload separately; no redundant manual FreshClam. Daily build age gate ≤48 hours at activation (initial engineering threshold, not compliance requirement), expected verified main/daily/bytecode CVDs and ≥6 GiB available host RAM (trial guard for scanner and concurrent workloads). If normal signature rotation changes expected file form, stop for new verification. Exact protected candidate/drop-in, updater and agent config still match, three masks and no process/listeners, core/updater health, restrictive group membership checked. Owner types START; unmask only daemon/socket, systemd reload via unmask; inspect effective Listen Unix path, group, mode and exact drop-in; no unexpected daemon drop-in and intended ExecStart. Do not enable startup; disable only newly installed daemon/socket if package enabled them. Start socket first and require actual 660 with root or clamav owner and clamav group; bounded daemon start and read-only protocol PING readiness; report actual VERSION reply if available without enabling version or reload admin commands. Verify clamd process runs as clamav, effective socket unchanged, no default or ClamD TCP listener, on-access masked/nonrunning, unchanged updater/agent config, eight existing core/updater services active. On failed validation stop and re-mask scanner units only, retain configuration/DB/prep, no purge, no restart of unrelated services. Runtime readiness not detection; local positive/negative and central alerts separately gated, persistent enablement and later reload verification still pending. Shell/Python syntax and mock PING/VERSION response handling checked outside production; actual Unix socket test not available in execution sandbox, real acceptance requires Linux workstation's response. No independent backup or formal assurance.
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
 umask 077
@@ -609,7 +611,7 @@ live=/etc/clamav/clamd.conf
 drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 socket=/run/clamav/clamd.ctl
 units=(clamav-daemon.service clamav-daemon.socket)
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" "$live"
 cmp -s "$prep/candidate/10-darkstar-socket.conf" "$drop"
@@ -782,7 +784,7 @@ echo "Restricted scanner runtime readiness: PASS"
 echo "No test file scanned, no on-access service or startup enablement requested."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -796,11 +798,11 @@ Inspect the exact three observed paths, owner/mode/hash and bounded contents, in
 
 ```bash
 STAGE='<verified root-only package staging directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
 set -euo pipefail
 stage=$1
-[[ "$stage" == /root/darkstar-main-01-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 
 echo "=== CONFIRM PROTECTIVE STATE ==="
@@ -871,7 +873,7 @@ done
 echo "Read-only diagnostic complete; scanner remains masked."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ````
 
@@ -881,11 +883,11 @@ Reference: [Ubuntu Noble systemd.generator(7)](https://manpages.ubuntu.com/manpa
 
 ## CV-02D-2 — retry with exact verified package-generated drop-ins (passed, scoped)
 
-Same guarded runtime trial as CV-02D; replace only original overly narrow expected DropInPaths with exact reviewed socket pair and exact service extension, require SHA256 and root-owned 0644 regular files before and after unmask and again after any startup disable. Recompare installed generator, maintainer script and both vendor unit fragments to staged verified package files. Require exact effective fragment paths, one UNIX stream, mode 0660, group clamav, expected ExecStart, no additional drop-in; validate effective configuration immediately before start. Other unchanged prerequisites: saved config/agent/updater, masks, three verified CVDs, daily ≤48h trial freshness, positive SelfCheck ≤3600, disabled admin RELOAD, no VirusEvent, group, ≥6GiB MemAvailable and core/updater health. Explicit START, no startup enablement; bounded PING, actual socket mode/owner/group and process user, no TCP or on-access process. Any discrepancy stops and re-masks daemon/socket only, retains proven config/DB; on-access remains masked. No deletion, quarantine or scan yet. Shell syntax checked locally; real service/socket acceptance pending MAIN-01. Do not rerun original guard. No independent restore or formal assurance.
+Same guarded runtime trial as CV-02D; replace only original overly narrow expected DropInPaths with exact reviewed socket pair and exact service extension, require SHA256 and root-owned 0644 regular files before and after unmask and again after any startup disable. Recompare installed generator, maintainer script and both vendor unit fragments to staged verified package files. Require exact effective fragment paths, one UNIX stream, mode 0660, group clamav, expected ExecStart, no additional drop-in; validate effective configuration immediately before start. Other unchanged prerequisites: saved config/agent/updater, masks, three verified CVDs, daily ≤48h trial freshness, positive SelfCheck ≤3600, disabled admin RELOAD, no VirusEvent, group, ≥6GiB MemAvailable and core/updater health. Explicit START, no startup enablement; bounded PING, actual socket mode/owner/group and process user, no TCP or on-access process. Any discrepancy stops and re-masks daemon/socket only, retains proven config/DB; on-access remains masked. No deletion, quarantine or scan yet. Shell syntax checked locally; real service/socket acceptance pending Linux workstation. Do not rerun original guard. No independent restore or formal assurance.
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
 umask 077
@@ -898,7 +900,7 @@ generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 socket=/run/clamav/clamd.ctl
 units=(clamav-daemon.service clamav-daemon.socket)
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" "$live"
 cmp -s "$prep/candidate/10-darkstar-socket.conf" "$drop"
@@ -1103,7 +1105,7 @@ echo "Restricted scanner runtime readiness: PASS"
 echo "No test file scanned, no on-access service or startup enablement requested."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -1115,13 +1117,13 @@ Use industry-standard 68-byte EICAR test material only, not a genuine malicious 
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
 umask 077
 prep=$1
 stage=${prep%/*}
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
@@ -1251,7 +1253,7 @@ done
 echo "Local detection controls: PASS; local log routes and central alert receipt require output review."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -1264,15 +1266,15 @@ CV-03 first local test failed at the clean control (access denied, exit 2); both
 Default path scanning requires the daemon to see and read the path; PrivateTmp can isolate both /tmp and /var/tmp; AppArmor may independently deny access. Do not disable or loosen either control. Inspect the actual loaded service properties and process profile, bounded old-fixture denials (absence not conclusive), host/daemon directory identities. Use shared /tmp if available, else a unique top-level /home sibling directory only if its parent is shared; never put test data in an actual user profile, signature database, or socket directory. Stop if no suitable shared parent. No scan via untrusted paths or changes to the mount namespace. Validate the clean file's DAC readability and inode visibility before path-mode scan. Keep only scoped output in protected evidence, exact fixture cleanup, no auto-remediation. Replace the three placeholders below from the private evidence before execution. Positive scan only after negative passes; no configuration, package, startup or service changes. A successful retry proves local scanning of this chosen fixture, not arbitrary directory coverage. Correlate central alerts independently.
 
 ```bash
-PREP='/root/darkstar-main-01-clamav-preinstall.<stage>/config-preparation.<id>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+PREP='/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.<stage>/config-preparation.<id>'
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
 umask 077
 prep=$1
 stage=${prep%/*}
 old='/var/tmp/darkstar-clamav-test.<previous-id>/'
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
@@ -1398,7 +1400,7 @@ done
 echo "Local controls PASS; manager receipt requires separate correlation."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -1408,15 +1410,15 @@ References: [ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html
 
 CV-03A local controls passed: the prior denial was confirmed as AppArmor read denial under the enforcing clamd profile (not systemd private temporary isolation); all three inspected parents shared. Retry used /tmp without changing confinement. Clean rc0/OK, harmless EICAR rc1/Eicar-Test-Signature FOUND, both file hashes unchanged, exact cleanup passed, all ten core/scanner/updater services active. Dedicated ClamAV log and syslog contained matching detection; scoped journal query also returned matching records. Multiple output records are one fixture, not multiple detections. Central rule receipt, startup, future loaded DB update and sustained resource impact remain open.
 
-CV-04 is read-only on Atlas v1. Verify MAIN-01 agent 005 status/synchronization and correlate the exact private fixture path, signature and test start (replace placeholders) against bounded current manager alerts.json. Confirm native rule 52502 with alert level >=3 and ClamAV decoder/program identity; report actual timestamp/location and duplicate record count rather than claim unique threats. No clean FOUND match expected. If no qualifying alert, inspect only the same bounded archive if available; an archive match is receipt, not a rule alert, and no match is not exhaustive. No manager or agent config, restarts, direct syslog addition or archive enablement; review actual route and rules before new collection. Wazuh 4.14 documents the native ClamAV syslog decoder and sample rule 52502 level 8; journald acceptance must be demonstrated from actual records, not assumed. [Version-specific documentation](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html).
+CV-04 is read-only on legacy server. Verify Linux workstation agent 005 status/synchronization and correlate the exact private fixture path, signature and test start (replace placeholders) against bounded current manager alerts.json. Confirm native rule 52502 with alert level >=3 and ClamAV decoder/program identity; report actual timestamp/location and duplicate record count rather than claim unique threats. No clean FOUND match expected. If no qualifying alert, inspect only the same bounded archive if available; an archive match is receipt, not a rule alert, and no match is not exhaustive. No manager or agent config, restarts, direct syslog addition or archive enablement; review actual route and rules before new collection. Wazuh 4.14 documents the native ClamAV syslog decoder and sample rule 52502 level 8; journald acceptance must be demonstrated from actual records, not assumed. [Version-specific documentation](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html).
 
 ```bash
 POSITIVE='/tmp/darkstar-clamav-test.<fixture-id>/eicar-test.txt'
 NEGATIVE='/tmp/darkstar-clamav-test.<fixture-id>/clean-control.txt'
 START_UTC='<test-start-UTC>'
 
-if [ "$(hostname -s)" = "coc-srv-01" ]; then
-    echo "=== MAIN-01 AGENT STATUS ==="
+if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
+    echo "=== Linux workstation AGENT STATUS ==="
     sudo /var/ossec/bin/agent_control -i 005 |
         grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
     sudo /var/ossec/bin/agent_groups -S -i 005
@@ -1502,7 +1504,7 @@ def scan(filename, alerts):
 
 hits, negative_hits = scan("/var/ossec/logs/alerts/alerts.json", True)
 if hits and not negative_hits:
-    print("RESULT: native ClamAV alert receipt confirmed for MAIN-01.")
+    print("RESULT: native ClamAV alert receipt confirmed for Linux workstation.")
     print("Multiple matching records, if present, represent one fixture test.")
 else:
     archived, archive_negative = scan("/var/ossec/logs/archives/archives.json", False)
@@ -1510,7 +1512,7 @@ else:
     print("RESULT: central alert acceptance not confirmed; review scoped results.")
 PY
 else
-    echo "STOP: this block belongs on Atlas v1 (coc-srv-01)."
+    echo "STOP: this block belongs on legacy server (LEGACY_SERVER_HOSTNAME)."
 fi
 ```
 
@@ -1518,13 +1520,13 @@ Shell/Python syntax and synthetic positive/duplicate/wrong-agent/incorrect-rule/
 
 ## CV-04 observed and CV-05 — restricted scanner startup configuration (prepared)
 
-CV-04 passed scoped: MAIN-01 agent 005 active/synchronized, two records for the one EICAR fixture matched exact raw path/signature/time and native ClamAV rule 52502 level 8, decoder/program clamd, location journald. Zero clean FOUND records, no partial/malformed fixture lines, bounded tail not reached. Decoded path was not an exact match in either record; raw log correlation confirmed, structured path extraction not validated. Existing journal source delivers native alerts; no redundant syslog/dedicated file source, custom decoder or response needed for this result. Dashboard/indexer receipt and generalized scanning coverage not checked.
+CV-04 passed scoped: Linux workstation agent 005 active/synchronized, two records for the one EICAR fixture matched exact raw path/signature/time and native ClamAV rule 52502 level 8, decoder/program clamd, location journald. Zero clean FOUND records, no partial/malformed fixture lines, bounded tail not reached. Decoded path was not an exact match in either record; raw log correlation confirmed, structured path extraction not validated. Existing journal source delivers native alerts; no redundant syslog/dedicated file source, custom decoder or response needed for this result. Dashboard/indexer receipt and generalized scanning coverage not checked.
 
 CV-05: Both runtime scanner units active but disabled; verify approved configuration bytes, three exact drop-in hashes/effective properties, verified package generator/vendor units, install directives (Also limited to the same two units), restricted Unix socket/no TCP, masked on-access, clamd user and enforcing AppArmor. FreshClam must already be active/enabled; stop rather than assume if not. Snapshot core and scanner invocation IDs/PIDs/active timestamps. Owner ENABLE permits only daemon/socket startup links (no --now). systemctl enable implicitly reloads manager configuration/generators but does not start the units; verify effective settings and links, updater and mask unchanged, same service invocations, bounded PING, resource snapshot. Failure reverses startup enablement only without stop/restart. No actual reboot or startup outcome claim, no changes to updater/agent/firewall/AppArmor/on-access, no scan or automated action. Future first boot and loaded signature update remain separate. [systemctl(1), version 255](https://www.freedesktop.org/software/systemd/man/255/systemctl.html#enable%20UNIT%E2%80%A6).
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
 export LC_ALL=C
@@ -1537,7 +1539,7 @@ drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 
 verify_config() {
@@ -1666,7 +1668,7 @@ echo "Startup configuration PASS; actual boot still requires separate validation
 echo "No services restarted, no on-access activation, no reboot."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -1680,7 +1682,7 @@ Supersedes the CV-05 startup command. Enable only the verified ClamD daemon, soc
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -Eeuo pipefail
 trap 'echo "STOP: check failed at line $LINENO" >&2' ERR
@@ -1694,7 +1696,7 @@ drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 
 verify_config() {
@@ -1826,7 +1828,7 @@ echo "Startup configuration PASS; actual boot still requires separate validation
 echo "No services restarted, no on-access activation, no reboot."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
@@ -1839,7 +1841,7 @@ CV-05A owner ENABLE passed: matched reviewed scanner configuration/drop-ins befo
 Design decision: start with the actual user's XDG Downloads directory only, not a whole disk, home, container/VM volume, cloud/lab state, or network/removable mount. No automatic quarantine/deletion, no new packages, no duplicated collectors, no on-access enablement. Use a bounded read-only inventory of counts/sizes (no filenames or file contents), canonical path validation and nested-mount check; physical traversal without symlink following, timeout with explicit incomplete result; examine daemon-user directory DAC, local client supported descriptor/stream modes and engine limits. Inspect existing scheduler units/timers for overlap and bounded natural updater/engine status lines (no direct reload or forced update). Scope and privilege choice, specific schedule, limits, positive/negative fixture test and manager correlation before timer creation. Descriptor passing through a local socket may allow the invoking user to open files but still requires a separate confined test and path attribution validation. CPU/I/O limits applied only to a client would not automatically constrain the daemon; single-stream/bounded workload and measured impact required. [Official ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html), [Ubuntu Noble clamdscan(1)](https://manpages.ubuntu.com/manpages/noble/man1/clamdscan.1.html), [systemd.timer(5)](https://www.freedesktop.org/software/systemd/man/255/systemd.timer.html). Actual target and daily schedule not yet accepted.
 
 ```bash
-if [ "$(hostname -s)" = "darkstar-main-01" ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ] && [ "$(id -un)" = LOCAL_USER ]; then
     bash <<'BASH'
 set -u
 export LC_ALL=C
@@ -1936,7 +1938,7 @@ done
 echo "Preflight only: no file contents scanned, no timer or configuration created."
 BASH
 else
-    echo "STOP: this block belongs in Scott's MAIN-01 session."
+    echo "STOP: this block belongs in Scott's Linux workstation session."
 fi
 ```
 
@@ -1950,7 +1952,7 @@ Design decision: retain existing engine limits for initial scheduled scope, expl
 
 ```bash
 PREP='<verified root-only configuration preparation directory>'
-if [ "$(hostname -s)" = "darkstar-main-01" ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -Eeuo pipefail
 trap 'echo "STOP: check failed at line $LINENO" >&2' ERR
@@ -1958,7 +1960,7 @@ umask 077
 export LC_ALL=C
 prep=$1
 stage=${prep%/*}
-[[ "$prep" == /root/darkstar-main-01-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
@@ -1996,7 +1998,7 @@ as_user sh -c 'grep -E "^(Uid|Gid|Groups|CapEff|NoNewPrivs):" /proc/self/status'
 echo "Only private client process gets the ClamAV socket group."
 
 echo "=== SIZE LIMIT COVERAGE (METADATA ONLY) ==="
-target=/home/scott/Downloads
+target=/home/LOCAL_USER/Downloads
 [[ -d "$target" && "$(realpath -e "$target")" == "$target" ]]
 python3 - "$target" <<'PY'
 import re, sys
@@ -2019,13 +2021,13 @@ printf 'Type TEST to scan only two private synthetic fixtures using descriptor p
 read -r approval </dev/tty
 [[ "$approval" == TEST ]] || { echo "Cancelled."; exit 0; }
 evidence=$(mktemp -d "$prep/fdpass-evidence.XXXXXXXX")
-dir=$(as_user mktemp -d /home/scott/.darkstar-clamav-fd-test.XXXXXXXX)
+dir=$(as_user mktemp -d /home/LOCAL_USER/.darkstar-clamav-fd-test.XXXXXXXX)
 negative="$dir/clean-control.txt"
 positive="$dir/eicar-test.txt"
 cleanup() {
     rc=$?
     trap - EXIT
-    if [[ "$dir" == /home/scott/.darkstar-clamav-fd-test.* && -d "$dir" && ! -L "$dir" && "$(stat -c '%u' "$dir")" == "$uid" ]] &&
+    if [[ "$dir" == /home/LOCAL_USER/.darkstar-clamav-fd-test.* && -d "$dir" && ! -L "$dir" && "$(stat -c '%u' "$dir")" == "$uid" ]] &&
        as_user rm -f -- "$negative" "$positive" && as_user rmdir -- "$dir"; then
         echo "Private test fixtures and directory removed."
     else
@@ -2095,22 +2097,22 @@ done
 echo "Local descriptor controls PASS; central attribution and scheduled policy require review."
 BASH
 else
-    echo "STOP: this block belongs on MAIN-01."
+    echo "STOP: this block belongs on Linux workstation."
 fi
 ```
 
-Shell/Python syntax checked outside MAIN-01; privilege and real daemon behaviour require host evidence.
+Shell/Python syntax checked outside Linux workstation; privilege and real daemon behaviour require host evidence.
 
 ## CV-06A observed and CV-06B — read-only central attribution, reload and oversize triage (prepared)
 
 CV-06A owner TEST passed: process-only UID/GID 1000, supplementary group 133 (ClamAV), CapEff zero, NoNewPrivs=1; persistent account groups unchanged. No target/nested mounts; eligibility inventory 12 files, one <=25 MiB (4.41 MiB), 11 above limit (5275.98 MiB), one >2 GiB. No actual Downloads files scanned. Private 0700 user fixture directory, 0600 files, ordinary daemon DAC denial, descriptor-passing clean rc0 OK and EICAR rc1 FOUND, both hashes unchanged, exact cleanup passed; two local clamd journal records contained actual positive fixture path and signature (no descriptor-only matches reported). All ten services active, approved config/socket/on-access mask/AppArmor unchanged. ClamD SelfCheck at 02:51:16 detected database modification and began reading databases after FreshClam v28217 update; completion or exact loaded version not established by that output. Native manager alert for this exact descriptor fixture pending. Coverage is limited; 11 current files are ineligible at existing top-level size limit, not clean.
 
-Do not treat the limited Downloads scan as comprehensive coverage. Retain engine limits pending classification of oversized files: extension-derived aggregate categories only (not actual type or integrity proof), no names or contents, canonical target/no nested mounts and non-following physical traversal. Later evaluate publisher checksum/signature for trusted installation/VM images where available, and a separate justified bounded scan for other types. One file currently qualifies by top-level size; future influx may change. On MAIN-01 inspect bounded ClamD natural SelfCheck/reload messages and on-disk sigtool info; reload initiation is not completion, and even completed reload plus disk version is not a direct loaded-version query. No enabling administrative protocol, forced update/reload or configuration edits. On Atlas v1 report installed manager version (separate upgrade work may change it); match exact fixture/time/agent 005/native ClamAV rule 52502 (level >=3)/clamd decoder or program, count duplicate records as one test, no clean FOUND expected. Report raw and decoded path independently; if no record, optional existing archive read only; bounded current files not exhaustive, especially after upgrade/rotation. No new collector, timer, scan, restart or on-access. [Wazuh native rule reference](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html) · [ClamD SelfCheck and concurrent database reload](https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html).
+Do not treat the limited Downloads scan as comprehensive coverage. Retain engine limits pending classification of oversized files: extension-derived aggregate categories only (not actual type or integrity proof), no names or contents, canonical target/no nested mounts and non-following physical traversal. Later evaluate publisher checksum/signature for trusted installation/VM images where available, and a separate justified bounded scan for other types. One file currently qualifies by top-level size; future influx may change. On Linux workstation inspect bounded ClamD natural SelfCheck/reload messages and on-disk sigtool info; reload initiation is not completion, and even completed reload plus disk version is not a direct loaded-version query. No enabling administrative protocol, forced update/reload or configuration edits. On legacy server report installed manager version (separate upgrade work may change it); match exact fixture/time/agent 005/native ClamAV rule 52502 (level >=3)/clamd decoder or program, count duplicate records as one test, no clean FOUND expected. Report raw and decoded path independently; if no record, optional existing archive read only; bounded current files not exhaustive, especially after upgrade/rotation. No new collector, timer, scan, restart or on-access. [Wazuh native rule reference](https://documentation.wazuh.com/4.14/user-manual/capabilities/malware-detection/clam-av-logs-collection.html) · [ClamD SelfCheck and concurrent database reload](https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html).
 
-MAIN-01:
+Linux workstation:
 
 ```bash
-if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     echo "=== NATURAL DATABASE RELOAD ==="
     sudo tail -c 524288 /var/log/clamav/clamav.log |
         grep -Ei 'SelfCheck|Reading databases|database.*reload|reload.*database|activating.*database|reload.*fail' |
@@ -2167,15 +2169,15 @@ for category, (n, size) in sorted(counts.items()):
 print("Extension categories only; no file contents or names disclosed.")
 PY
 else
-    echo "STOP: run on MAIN-01 as Scott."
+    echo "STOP: run on Linux workstation as Scott."
 fi
 ```
 
-Atlas v1 (replace fixture ID and start from private evidence):
+legacy server (replace fixture ID and start from private evidence):
 
 ```bash
-if [ "$(hostname -s)" = coc-srv-01 ]; then
-    echo "=== MAIN-01 AGENT STATUS ==="
+if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
+    echo "=== Linux workstation AGENT STATUS ==="
     dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
     sudo /var/ossec/bin/agent_control -i 005 |
         grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
@@ -2187,8 +2189,8 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 import json, re
 
-positive = "/home/scott/.darkstar-clamav-fd-test.<fixture-id>/eicar-test.txt"
-negative = "/home/scott/.darkstar-clamav-fd-test.<fixture-id>/clean-control.txt"
+positive = "/home/LOCAL_USER/.darkstar-clamav-fd-test.<fixture-id>/eicar-test.txt"
+negative = "/home/LOCAL_USER/.darkstar-clamav-fd-test.<fixture-id>/clean-control.txt"
 start = datetime.fromisoformat("<fixture-start-utc>")
 limit = 32 * 1024 * 1024
 
@@ -2256,7 +2258,7 @@ else:
     print("RESULT: manager alert acceptance not confirmed; archive receipt is not an alert.")
 PY
 else
-    echo "STOP: run on Atlas v1."
+    echo "STOP: run on legacy server."
 fi
 ```
 
@@ -2264,16 +2266,16 @@ Shell/Python syntax checked outside production; actual outcomes pending.
 
 ## CV-06B — results (scoped)
 
-CV-06B passed (scoped; 2026-12-20). FreshClam daily.cld v28217 downloaded at 01:57:11 Toronto time; ClamD SelfCheck noted modification at 02:51:16, logged successful database reload (3628218 signatures) and activation at 02:51:20, then subsequent hourly SelfChecks OK through 05:51. On-disk daily.cld v28217 verification OK (build 06:27 UTC); exact loaded version was not queried (VERSION disabled). Atlas v1 manager and agent v4.14.11, agent active/synchronized. Two native rule 52502 level 8 clamd/journald alert records at 07:51:17.208 UTC match the exact raw private descriptor-test path, EICAR signature and time (one test, decoded path did not match); zero partial, clean FOUND or malformed fixture records, no bounded-tail truncation. Existing collector sufficient for tested route; no custom detection or duplicate collector. Above 25 MiB: 9 installer/package candidates (1935.69 MiB), 1 archive (391.85 MiB), 1 disk/VM image (2948.44 MiB), extension classification only. These are unscanned, not clean; the 2+ GiB image is outside documented ClamAV single-file design limits. No Downloads file scanned; no new changes.
+CV-06B passed (scoped; 2026-12-20). FreshClam daily.cld v28217 downloaded at 01:57:11 Toronto time; ClamD SelfCheck noted modification at 02:51:16, logged successful database reload (3628218 signatures) and activation at 02:51:20, then subsequent hourly SelfChecks OK through 05:51. On-disk daily.cld v28217 verification OK (build 06:27 UTC); exact loaded version was not queried (VERSION disabled). legacy server manager and agent v4.14.11, agent active/synchronized. Two native rule 52502 level 8 clamd/journald alert records at 07:51:17.208 UTC match the exact raw private descriptor-test path, EICAR signature and time (one test, decoded path did not match); zero partial, clean FOUND or malformed fixture records, no bounded-tail truncation. Existing collector sufficient for tested route; no custom detection or duplicate collector. Above 25 MiB: 9 installer/package candidates (1935.69 MiB), 1 archive (391.85 MiB), 1 disk/VM image (2948.44 MiB), extension classification only. These are unscanned, not clean; the 2+ GiB image is outside documented ClamAV single-file design limits. No Downloads file scanned; no new changes.
 
 ## CV-07 — bounded read-only scan-limit sizing (prepared)
 
 CV-07 (prepared) — bounded read-only scan-limit sizing: report aggregate largest size and counts by extension category, top-level eligibility and installer counts at 25/100/256/512/1024 MiB, >2 GiB count; check canonical Downloads scope, mount boundaries, regular-file metadata, traversal completeness, installed effective limits and memory/daemon snapshot. No names or content, no setting change or scan. Select the smallest useful top-level candidate after observing results; any raised MaxFileSize/MaxScanSize requires separately approved guarded daemon-only change and controlled resource/limit validation. Preserve on-access mask, restrictive socket, AppArmor and existing logging; no removal/quarantine or automated response, no independent restore or boot acceptance. MaxScanSize includes container/expanded content, so top-level eligibility is not comprehensive scan coverage; preserve time, recursion and inner file limits and document unsupported/limited results. Treat publisher checksums/signatures as a separate integrity control for large images. Do not install a second scanner or timer at this stage. Reference: https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html (validate installed version's documentation before changing settings).
 
-Run as the authorized workstation user from MAIN-01, not Atlas v1:
+Run as the authorized workstation user from Linux workstation, not legacy server:
 
 ```bash
-if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     echo "=== SIZE-LIMIT COVERAGE OPTIONS (METADATA ONLY) ==="
     if ! timeout 20s python3 - <<'PY'
 from pathlib import Path
@@ -2345,7 +2347,7 @@ PY
 
     echo "Read-only sizing; no file contents scanned or settings changed."
 else
-    echo "STOP: run on MAIN-01 as Scott."
+    echo "STOP: run on Linux workstation as Scott."
 fi
 ```
 
@@ -2360,12 +2362,12 @@ CV-07 observed (2026-12-20 06:19 Toronto time, owner terminal, metadata only): D
 CV-08 prepared (not applied): select 512 MiB MaxFileSize and 1024 MiB MaxScanSize (smallest tested top-level threshold covering all installers/archive; 12/13, not scan completeness). Cap MaxThreads at 2 and MaxQueue at 8 to reduce concurrent scan pressure on shared workstation; no absolute memory cap inferred. Enable AlertExceedsMax to make specific size/recursion-limit hits visible as Heuristics.Limits.Exceeded (report incomplete inspection, not confirmed malware; central classification to be verified, no auto-removal/response). Retain scan time, recursion, MaxFiles, StreamMaxLength, reload and all other settings. Protected before/candidate, effective clamconf comparison (not proof of loaded engine), exact diff and owner TUNE approval; require 12 GiB available RAM, restricted local socket, no TCP or on-access, enforcing AppArmor, unchanged existing approved ClamD/FreshClam/Wazuh config and health/startup, retain local rollback. Atomically replace only clamd.conf, restart only clamav-daemon, bounded PONG, new PID, check persisted settings, socket and profile, other service invocation IDs unchanged; on failure restore exact prior config and restart only ClamD, report failure/manual recovery if needed. No actual file scan, timer, reboot or independent recovery; separate synthetic detection/limit and resource tests before controlled real scan. One >2GiB image excluded; archive and installer eligibility does not prove full coverage; publisher authenticity and checksums separate. Source: https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html and https://docs.clamav.net/manual/Usage/Scanning.html. Installed-package effective configuration validated before approval.
 
 ```bash
-if [ "$(hostname -s)" = darkstar-main-01 ]; then
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ]; then
     sudo bash -s <<'BASH'
 set -Eeuo pipefail
 export LC_ALL=C
 umask 077
-prep=/root/darkstar-main-01-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm
+prep=/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.61aUgly1/config-preparation.6FNDSqwm
 stage=${prep%/*}
 live=/etc/clamav/clamd.conf
 svc=clamav-daemon.service
@@ -2550,7 +2552,7 @@ echo "Retain rollback directory: $trial"
 echo "Actual scan, resource validation, limit alerts and timer remain separate."
 BASH
 else
-    echo "STOP: run on MAIN-01."
+    echo "STOP: run on Linux workstation."
 fi
 ```
 
@@ -2565,8 +2567,8 @@ CV-08 owner TUNE passed (2026-12-20 about 06:24 local): candidate clamconf and e
 CV-09 prepared — three synthetic fixtures under a private user-owned 0700 temporary home directory, no existing user files: non-sparse 64 MiB random benign file, >25 MiB ZIP (compressed synthetic benign data and exact 68-byte standard EICAR fixture, known SHA-256 verified), 513 MiB sparse logical-size file (not a throughput benchmark). Process-only descriptor access as workstation user, ClamAV supplementary group, zero extra caps/no-new-privileges; account groups unchanged; ordinary daemon DAC denied. One scan at a time with 150s client timeout, sample daemon RSS / available memory every 250ms plus endpoints, 12 GiB headroom guard before and after each scan, stop further scans on unexpected outcome. Expected clean rc0 OK, archive rc1 Eicar-Test-Signature FOUND, oversized rc1 Heuristics.Limits.Exceeded.MaxFileSize FOUND (incomplete inspection, not confirmed malware). Separate exact raw local path/alert correlation, manager correlation later; compare clean/archive hashes and oversize metadata, exact synthetic cleanup, daemon PID/conf and core services stable. No removal/quarantine/active response, no full inspection or archive performance claim, no actual Downloads scan, config change, restart, boot or timer. Source: https://www.eicar.org/download-anti-malware-testfile/ ; https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html ; https://manpages.debian.org/testing/clamdscan/clamdscan.1.en.html .
 
 ```bash
-LIMITS='/root/darkstar-main-01-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm/scan-limits.1u2zV2yu'
-if [ "$(hostname -s)" = darkstar-main-01 ] && [ "$(id -un)" = scott ]; then
+LIMITS='/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.61aUgly1/config-preparation.6FNDSqwm/scan-limits.1u2zV2yu'
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     sudo bash -s -- "$LIMITS" <<'BASH'
 set -Eeuo pipefail
 export LC_ALL=C
@@ -2613,8 +2615,8 @@ read -r approval </dev/tty
 [[ "$approval" == TEST ]] || exit 0
 
 evidence=$(mktemp -d "$trial/synthetic-evidence.XXXXXXXX")
-dir=$("${client[@]}" mktemp -d /home/scott/.darkstar-clamav-limits-test.XXXXXXXX)
-[[ "$dir" == /home/scott/.darkstar-clamav-limits-test.* && -d "$dir" && ! -L "$dir" ]]
+dir=$("${client[@]}" mktemp -d /home/LOCAL_USER/.darkstar-clamav-limits-test.XXXXXXXX)
+[[ "$dir" == /home/LOCAL_USER/.darkstar-clamav-limits-test.* && -d "$dir" && ! -L "$dir" ]]
 cleanup() {
     rc=$?
     trap - EXIT
@@ -2732,7 +2734,7 @@ echo "CV-09 scoped synthetic controls PASS; limit is not malware."
 echo "No actual Downloads scanned; central receipt and real workload still pending."
 BASH
 else
-    echo "STOP: run on MAIN-01 as Scott."
+    echo "STOP: run on Linux workstation as Scott."
 fi
 ```
 
@@ -2744,11 +2746,11 @@ CV-09 owner TEST passed (2026-12-20 11:33:31 UTC, detection log 11:33:34 UTC/06:
 
 ## CV-10 — exact scoped manager correlation (prepared)
 
-CV-10 prepared — on Atlas v1 read-only manager version / agent005 active/sync and bounded alerts.json exact synthetic archive EICAR and oversized limit record correlation, matching agent, time window, exact raw fixture path and signature and clamd/journald route. Report native rule ID/level/description and structured URL match separately, count duplicate records as one fixture per category, no clean FOUND, partial/malformed/truncation stated; if alert acceptance incomplete, read existing archives only, archive receipt not alert. Do not change manager rules or disable upstream alert; classification of a limit warning separately assessed (not infection even if native malware rule describes it as virus). No real-file scan, collector changes, agent/manager restart, timer, on-access, reboot, or independent recovery. Reference https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html and installed native Wazuh rule evidence.
+CV-10 prepared — on legacy server read-only manager version / agent005 active/sync and bounded alerts.json exact synthetic archive EICAR and oversized limit record correlation, matching agent, time window, exact raw fixture path and signature and clamd/journald route. Report native rule ID/level/description and structured URL match separately, count duplicate records as one fixture per category, no clean FOUND, partial/malformed/truncation stated; if alert acceptance incomplete, read existing archives only, archive receipt not alert. Do not change manager rules or disable upstream alert; classification of a limit warning separately assessed (not infection even if native malware rule describes it as virus). No real-file scan, collector changes, agent/manager restart, timer, on-access, reboot, or independent recovery. Reference https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html and installed native Wazuh rule evidence.
 
 ```bash
-if [ "$(hostname -s)" = coc-srv-01 ]; then
-    echo "=== MAIN-01 AGENT STATUS ==="
+if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
+    echo "=== Linux workstation AGENT STATUS ==="
     dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
     sudo /var/ossec/bin/agent_control -i 005 |
         grep -Ei '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
@@ -2761,7 +2763,7 @@ from datetime import datetime, timedelta
 from collections import Counter
 import json, re
 
-root = "/home/scott/.darkstar-clamav-limits-test.6wFLsaJv/"
+root = "/home/LOCAL_USER/.darkstar-clamav-limits-test.6wFLsaJv/"
 expected = {
     "eicar-archive.zip": "Eicar-Test-Signature",
     "over-limit.bin": "Heuristics.Limits.Exceeded.MaxFileSize",
@@ -2860,7 +2862,7 @@ else:
     print("Archive receipt alone is not a manager alert.")
 PY
 else
-    echo "STOP: run on Atlas v1."
+    echo "STOP: run on legacy server."
 fi
 ```
 
@@ -2868,14 +2870,14 @@ Bash/Python syntax checked outside production. Actual central receipt and classi
 
 ## CV-10 — results and classification gap
 
-CV-10 scoped central receipt passed; classification gap open (2026-12-20). Atlas v1 manager 4.14.11-1, MAIN-01 agent 005 active/synchronized v4.14.11. Two exact EICAR archive records 11:33:34.662/.663 UTC and two exact MaxFileSize limit records 11:33:34.670 UTC; all native rule 52502 level 8, description "ClamAV: Virus detected", decoder clamd, location journald; exact raw path/signature/time true, decoded_path false, partial=0, clean_FOUND=0, malformed=0, bounded_tail=False. Two records per exercise, not separate infections. Native broad malware classification treats the intentional limit warning as malware; preserve limit visibility and genuine detection. No manager rule or configuration changed, actual Downloads scanning/timer not yet tested.
+CV-10 scoped central receipt passed; classification gap open (2026-12-20). legacy server manager 4.14.11-1, Linux workstation agent 005 active/synchronized v4.14.11. Two exact EICAR archive records 11:33:34.662/.663 UTC and two exact MaxFileSize limit records 11:33:34.670 UTC; all native rule 52502 level 8, description "ClamAV: Virus detected", decoder clamd, location journald; exact raw path/signature/time true, decoded_path false, partial=0, clean_FOUND=0, malformed=0, bounded_tail=False. Two records per exercise, not separate infections. Native broad malware classification treats the intentional limit warning as malware; preserve limit visibility and genuine detection. No manager rule or configuration changed, actual Downloads scanning/timer not yet tested.
 
 ## CV-11 — manager ruleset preflight (prepared)
 
-CV-11 prepared — read-only Atlas v1 installed ruleset preflight: check manager version/active status and existing wazuh-analysisd -t; extract configured rule directories, includes/excludes and log_alert_level, manager active-response selectors (no credentials or whole config); inventory candidate XML rule IDs (comment-stripped textual inventory, not full loaded-ruleset proof), related vendor 52500/52502/52511 and related custom rules, provide unused candidate IDs not reserved until review. Proposed narrow child of 52502 with terminal signature matching Heuristics.Limits.Exceeded[.specific-limit] FOUND, explicit level 5 incomplete-inspection warning (if threshold allows), keep true malware rule 52502 level 8 and its escalation behavior, no broad suppression, no automatic action or vendor file overwrite. Verify groups, conflicting rules and active response, isolated positive/negative/correlation tests and exact rollback before separately approved apply; 4.14-specific rule syntax, track compatibility with planned Wazuh 5 migration. No manager restart/config change in this preflight. See https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/ruleset-xml-syntax/rules.html .
+CV-11 prepared — read-only legacy server installed ruleset preflight: check manager version/active status and existing wazuh-analysisd -t; extract configured rule directories, includes/excludes and log_alert_level, manager active-response selectors (no credentials or whole config); inventory candidate XML rule IDs (comment-stripped textual inventory, not full loaded-ruleset proof), related vendor 52500/52502/52511 and related custom rules, provide unused candidate IDs not reserved until review. Proposed narrow child of 52502 with terminal signature matching Heuristics.Limits.Exceeded[.specific-limit] FOUND, explicit level 5 incomplete-inspection warning (if threshold allows), keep true malware rule 52502 level 8 and its escalation behavior, no broad suppression, no automatic action or vendor file overwrite. Verify groups, conflicting rules and active response, isolated positive/negative/correlation tests and exact rollback before separately approved apply; 4.14-specific rule syntax, track compatibility with planned Wazuh 5 migration. No manager restart/config change in this preflight. See https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html , https://documentation.wazuh.com/4.14/user-manual/ruleset/ruleset-xml-syntax/rules.html .
 
 ```bash
-if [ "$(hostname -s)" = coc-srv-01 ]; then
+if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
     echo "=== MANAGER HEALTH AND RULESET PREFLIGHT ==="
     dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager
     systemctl is-active wazuh-manager
@@ -2976,7 +2978,7 @@ print("Duplicate ID entries:", sum(v > 1 for v in ids.values()))
 print("Read-only inventory; no rule edits or manager restart.")
 PY
 else
-    echo "STOP: run on Atlas v1."
+    echo "STOP: run on legacy server."
 fi
 ```
 
@@ -2991,7 +2993,7 @@ CV-11 scoped read-only preflight passed (2026-12-20 11:43:40 UTC): manager 4.14.
 CV-12 (prepared, not permanent deployment) — separate candidate darkstar_clamav_rules.xml ID100500 level5 child of native 52502, PCRE2 terminal signature exact Heuristics.Limits.Exceeded or dot suffix optionally extended detection info followed by FOUND; group clamd,scan_incomplete, no virus group intended; preserve all other native and custom rules. Before approval recheck exact manager version/current service, absent target and unused ID, existing analysisd -t. Root-protected candidate and synthetic regression script; owner TEST approval; baseline logtest uses 12 single fixture shapes plus three repeated/mixed sessions, compare native 52502 behavior and genuine repeated detection vs candidate, near-match and misleading filename negative guards and unrelated log; warning variants must 100500/5 with scan_incomplete not virus; repeated warnings remain warning, mixed warning prefix must not contaminate genuine correlation. Only then report pass. Use documented Logtest sandbox with temporary on-disk root:wazuh 0640 rule file created via atomic no-overwrite link, exact inode/content removal on EXIT, manager invocation must stay unchanged, candidate plus original ruleset analysisd -t checks, no restart or permanent live-rule activation intended. An unexpected manager restart or power loss while trial file exists can load candidate; report and review rather than claim unchanged; separate permanent activation approval and new live endpoint events required. If repeated malware escalation not reproduced in baseline logtest, report that limitation and do not claim 52511 proven. No active response, vendor edit, schedule or actual Downloads scan. References https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html and https://documentation.wazuh.com/4.14/user-manual/reference/tools/wazuh-logtest.html.
 
 ```bash
-if [ "$(hostname -s)" = coc-srv-01 ]; then
+if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
     sudo bash -s <<'BASH'
 set -Eeuo pipefail
 export LC_ALL=C
@@ -3013,7 +3015,7 @@ fi
 
 /var/ossec/bin/wazuh-analysisd -t
 
-stage=$(mktemp -d /root/darkstar-atlas-clamav-rule.XXXXXXXX)
+stage=$(mktemp -d /root/LOCAL_CLAMAV_RULE_STAGE.XXXXXXXX)
 echo "Protected candidate and test evidence: $stage"
 
 cat > "$stage/candidate.xml" <<'XML'
@@ -3033,7 +3035,7 @@ import json, re, subprocess, sys
 from pathlib import Path
 
 stage, mode = Path(sys.argv[1]), sys.argv[2]
-prefix = "Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: "
+prefix = "Dec 20 06:33:34 WORKSTATION_HOSTNAME clamd[1686851]: "
 p = "/synthetic/limit-check"
 virus = prefix + p + "/eicar.zip: Eicar-Test-Signature FOUND"
 limit = prefix + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND"
@@ -3050,7 +3052,7 @@ single = {
     "extended_limit": prefix + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize(0123456789abcdef0123456789abcdef:537919488) FOUND",
     "near_match": prefix + p + "/sample.bin: Heuristics.Limits.ExceededExample FOUND",
     "clean": prefix + p + "/clean.bin: OK",
-    "unrelated": "Dec 20 06:33:34 darkstar-main-01 synthetic[1]: " + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
+    "unrelated": "Dec 20 06:33:34 WORKSTATION_HOSTNAME synthetic[1]: " + p + "/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
 }
 warnings = {"size_limit", "limit_timestamp", "expanded_limit", "legacy_limit", "extended_limit"}
 cases = {key: [line] for key, line in single.items()}
@@ -3179,7 +3181,7 @@ echo "CV-12 candidate tests passed; cleanup will remove the temporary rule."
 echo "Retain protected evidence: $stage"
 BASH
 else
-    echo "STOP: run on Atlas v1."
+    echo "STOP: run on legacy server."
 fi
 ```
 
@@ -3194,9 +3196,9 @@ CV-12 owner TEST passed (2026-12-20 11:48:57–11:49:31 UTC): 15 baseline and 15
 CV-13 prepared — permanent activation of exact tested candidate only: protected candidate SHA-256 pinned, retained 15-scenario baseline/candidate JSON checked, target absent/ID unused, manager v4.14.11 active, pre-existing rule and main config hashes captured, connected agent IDs including 005 captured, nonmanager service invocations and running container IDs saved. Owner DEPLOY approval; atomic no-overwrite creation of root:wazuh 0640 custom rule; validate analysisd before manager-only restart; bounded reconnection wait for all previously connected IDs; verify new manager invocation, exact old rules unchanged, candidate matches, two post-start Logtest assertions 100500:5:clamd and 52502:8:clamd, report sync/process/service state and flag nonmanager/container drift for review. On deployment failure remove only exact installed candidate (inode/hash), validate original rules and restart only manager if restart attempted; recover prior agent connectivity; report manual review if rollback fails. Brief manager disruption expected; no indexer/dashboard/firewall/Docker restart, no active response or vendor rule edit, no independent recovery claim. Live endpoint events and indexer/dashboard receipt separate; migration regression required. References https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html and https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html.
 
 ```bash
-STAGE='/root/darkstar-atlas-clamav-rule.8nCEdLk4'
+STAGE='/root/LOCAL_CLAMAV_RULE_STAGE.8nCEdLk4'
 
-if [ "$(hostname -s)" = coc-srv-01 ]; then
+if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
 set -Eeuo pipefail
 export LC_ALL=C
@@ -3208,7 +3210,7 @@ live=/var/ossec/etc/rules/darkstar_clamav_rules.xml
 svc=wazuh-manager.service
 other=(wazuh-indexer wazuh-dashboard ssh tailscaled docker suricata)
 
-[[ "$stage" == /root/darkstar-atlas-clamav-rule.* &&
+[[ "$stage" == /root/LOCAL_CLAMAV_RULE_STAGE.* &&
    -d "$stage" && ! -L "$stage" &&
    "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 [[ -f "$candidate" && ! -L "$candidate" && ! -e "$live" && ! -L "$live" ]]
@@ -3350,9 +3352,9 @@ newinv=$(systemctl show "$svc" -p InvocationID --value)
 wait_agents
 
 echo "=== RULE AND ALERT PATH CHECKS ==="
-printf '%s\n' 'Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: /synthetic/limit-check/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND' |
+printf '%s\n' 'Dec 20 06:33:34 WORKSTATION_HOSTNAME clamd[1686851]: /synthetic/limit-check/large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND' |
     timeout 90s /var/ossec/bin/wazuh-logtest -l journald -U 100500:5:clamd
-printf '%s\n' 'Dec 20 06:33:34 darkstar-main-01 clamd[1686851]: /synthetic/limit-check/eicar.zip: Eicar-Test-Signature FOUND' |
+printf '%s\n' 'Dec 20 06:33:34 WORKSTATION_HOSTNAME clamd[1686851]: /synthetic/limit-check/eicar.zip: Eicar-Test-Signature FOUND' |
     timeout 90s /var/ossec/bin/wazuh-logtest -l journald -U 52502:8:clamd
 
 cmp -s "$candidate" "$live"
@@ -3383,7 +3385,7 @@ echo "Retain deployment evidence: $deployment"
 echo "Fresh endpoint-to-manager alert validation remains separate."
 BASH
 else
-    echo "STOP: run on Atlas v1."
+    echo "STOP: run on legacy server."
 fi
 ```
 
