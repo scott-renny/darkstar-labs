@@ -7,7 +7,7 @@
 
 ## Objective and preconditions
 
-Record current observed platform, hardware trust, health, listeners, firewall status, container status and audit subsystem before proposing any changes. Compare with the owning workstation's [acceptance matrix](https://github.com/scott-renny/WORKSTATION_HOSTNAME/blob/main/docs/testing/test-plan.md) and [commissioning journal](https://github.com/scott-renny/WORKSTATION_HOSTNAME/blob/main/docs/build/commissioning-journal.md). Previous results are historical, not current assurance. Formal live GRC audits remain on their existing schedule; this is engineering discovery.
+Record current observed platform, hardware trust, health, listeners, firewall status, container status and audit subsystem before proposing any changes. Compare with the owning workstation's private acceptance matrix and commissioning journal; these operational records are not linked in this sanitized public copy. Previous results are historical, not current assurance. Formal live GRC audits remain on their existing schedule; this is engineering discovery.
 
 - Owner administers the approved workstation through an already authorized SSH connection. Verify the prompt/host is the intended Linux workstation before continuing; no alternate access or new firewall opening.
 - Use authorized sudo only. These commands read status; normal authentication and audit log events may be generated. No installs, network policy updates, package metadata refresh, service restart, snapshot, reboot, scanning or configuration write.
