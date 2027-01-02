@@ -6,7 +6,7 @@
 
 ## Scope and prerequisites
 
-Phase 1 Step 9 technical checks returned healthy core services, available shared filesystem headroom, candidate file metadata, mutable auditing with no lost/backlogged events, and passing SSH/logcollector configuration tests. At owner direction reuse earlier console, LUKS slot-specific passphrase, recovery USB and controlled reboot evidence from the [commissioning journal](https://github.com/scott-renny/WORKSTATION_HOSTNAME/blob/main/docs/build/commissioning-journal.md). Independent recovery remains deferred; a same-disk Timeshift snapshot and local file copies do not survive loss of the host disk. No reboot, access/firewall/kernel/encryption change, service restart, policy edit or package action authorized.
+Phase 1 Step 9 technical checks returned healthy core services, available shared filesystem headroom, candidate file metadata, mutable auditing with no lost/backlogged events, and passing SSH/logcollector configuration tests. At owner direction reuse earlier console, LUKS slot-specific passphrase, recovery USB and controlled reboot evidence from the private commissioning journal (not linked in this sanitized public copy). Independent recovery remains deferred; a same-disk Timeshift snapshot and local file copies do not survive loss of the host disk. No reboot, access/firewall/kernel/encryption change, service restart, policy edit or package action authorized.
 
 Use only the existing authorized Linux workstation SSH session on Windows endpoint; retain legacy server separately. **This exercise writes small root-only copies and scratch files under a unique /root directory, not live configuration.** Copy only the four candidate files with GNU cp -a ([upstream documentation](https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html)). Compare bytes and selected metadata (file type/mode, numeric UID/GID, mtime) twice, from original to backup and from backup to scratch. Do not expose content, file hashes, or credentials. Keep the root-only directory and path privately during change work. Scratch restoration does not verify live configuration activation, ACL/xattr preservation, service recovery or independent DR. Stop on wrong host, missing/nonregular/symlink file, failed copy/metadata check, sudo, SSH or capacity issue. No cleanup or live overwrite on failure until review. Bounded operation, no recursive production scan. Never commit real configurations or copy them outside protected storage.
 
@@ -16,7 +16,7 @@ if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
 set -euo pipefail
 umask 077
 
-base=$(mktemp -d /root/WORKSTATION_HOSTNAME-prechange.XXXXXXXX)
+base=$(mktemp -d /root/LOCAL_WORKSTATION_PRECHANGE.XXXXXXXX)
 printf 'Rollback directory: %s\n' "$base"
 stat -c 'Directory permissions=%a owner=%U:%G' -- "$base"
 [[ "$(stat -c '%a:%u' -- "$base")" == "700:0" ]]
