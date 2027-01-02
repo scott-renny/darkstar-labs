@@ -82,9 +82,9 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 
 ## December 18 orchestration direction
 
-[planned automation host platform assessment](docs/automation-platform.md): Kestra Core OSS selected for new and modernized workflows. The private planned automation host repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. Project Daedalus and n8n are retired by owner decision effective December 18, 2026; physical decommissioning is not verified. Preserve historical evidence. planned shared-services host is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. Windows endpoint records the completed scoped maintenance. BISHOP is in owner-led development, in the owner's darkstar-bishop-ai repository; no deployed integration.
+[automation platform assessment](https://github.com/scott-renny/darkstar-labs): Kestra Core OSS selected for new and modernized workflows. The private planned automation host repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. Project Daedalus and n8n are retired by owner decision effective December 18, 2026; physical decommissioning is not verified. Preserve historical evidence. planned shared-services host is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. Windows endpoint records the completed scoped maintenance. BISHOP is in owner-led development, in the owner's darkstar-bishop-ai repository; no deployed integration.
 
-[planned shared-services host consolidated hosting scope](docs/host-01-scope.md) defines the planned shared service and centralized SOC/security host; deployment remains pending.
+[consolidated hosting scope](https://github.com/scott-renny/darkstar-labs) defines the planned shared service and centralized SOC/security host; deployment remains pending.
 
 ## Resident automation labs
 
@@ -96,7 +96,7 @@ A requirements-driven recovery design has been documented privately in DARKSTAR-
 
 ## primary Linux workstation security hardening (December 19)
 
-The [integrated primary Linux workstation security validation plan](docs/main-01-hardening-labs.md) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [Phase 1 read-only discovery procedure](docs/main-01-security-discovery.md) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.
+The [integrated workstation security validation plan](https://github.com/scott-renny/darkstar-labs) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [read-only discovery procedure](https://github.com/scott-renny/darkstar-labs) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.
 
 ## Atlas operational maintenance — December 20
 
