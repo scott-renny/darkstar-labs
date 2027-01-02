@@ -1,12 +1,12 @@
 # Planned lab catalogue
 
-The entries below define reference exercises, not deployment status. See the [completion register](lab-completion-register.md) for current scoped acceptance, evidence and outstanding requirements. Select bounded deliverables by need and available resources; a deliverable may cover multiple catalogue entries. Historical COC outcomes are referenced in [inheritance register](coc-transition.md). New exercises reflect MAIN-01 KVM/Docker, Floci, existing toolkits, cloud learning and approved future systems. No new purchases or live cloud spend are authorized.
+The entries below define reference exercises, not deployment status. See the [completion register](lab-completion-register.md) for current scoped acceptance, evidence and outstanding requirements. Select bounded deliverables by need and available resources; a deliverable may cover multiple catalogue entries. Historical COC outcomes are referenced in [inheritance register](coc-transition.md). New exercises reflect primary Linux workstation KVM/Docker, Floci, existing toolkits, cloud learning and approved future systems. No new purchases or live cloud spend are authorized.
 
 Before each lab define objective, prerequisites, authorized scope, resource ceiling, isolation, expected positive and negative tests, rollback and evidence. Use synthetic data and disposable guests; default libvirt NAT is not an isolated adversary range. Never expose vulnerable services to household networks or the internet. ARES offensive exercises remain deferred. Verify licenses and current capabilities before selecting tools. Record lab results and sanitized evidence in DARKSTAR-LABS; system repositories link here and retain operational records.
 
 ## Infrastructure and platform
 
-Execution boundary: MAIN-01 disposable KVM guests; LT-01 benign diagnostics and isolated testing; Atlas read-only checks. Preserve LT-01 school readiness; no destructive host tests or reprovisioning.
+Execution boundary: primary Linux workstation disposable KVM guests; Windows endpoint benign diagnostics and isolated testing; legacy server read-only checks. Preserve Windows endpoint school readiness; no destructive host tests or reprovisioning.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -17,13 +17,13 @@ Execution boundary: MAIN-01 disposable KVM guests; LT-01 benign diagnostics and 
 | INF-05 | Private HTTPS and certificate trust | Scoped test record, expected vs actual result, limitations and cleanup |
 | INF-06 | Nextcloud disposable restore and antivirus failure recovery | Scoped test record, expected vs actual result, limitations and cleanup |
 | INF-07 | Service monitoring and capacity baseline | Scoped test record, expected vs actual result, limitations and cleanup |
-| INF-08 | Windows diagnostics and root cause analysis (LT-01) | Reproduce a benign fault in a disposable environment; correlate Event Viewer, Reliability Monitor and Sysinternals evidence; verify resolution |
-| INF-09 | WSL2 engineering and interoperability (LT-01) | Validate distribution setup, filesystem permissions, networking, resource limits and recovery; WSL is not a malware sandbox |
-| INF-10 | Windows Sandbox and isolated application testing (LT-01) | Verify edition and feature support; test benign application with restricted networking and clipboard; verify disposal; use disposable VM if unsupported |
+| INF-08 | Windows diagnostics and root cause analysis (Windows endpoint) | Reproduce a benign fault in a disposable environment; correlate Event Viewer, Reliability Monitor and Sysinternals evidence; verify resolution |
+| INF-09 | WSL2 engineering and interoperability (Windows endpoint) | Validate distribution setup, filesystem permissions, networking, resource limits and recovery; WSL is not a malware sandbox |
+| INF-10 | Windows Sandbox and isolated application testing (Windows endpoint) | Verify edition and feature support; test benign application with restricted networking and clipboard; verify disposal; use disposable VM if unsupported |
 
-## Networking — DARKSTAR-NET
+## Networking
 
-Execution boundary: MAIN-01 isolated virtual networks; LT-01 authorized SSH, DNS and connectivity diagnostics under NET-02/03/04/06; physical changes conditional.
+Execution boundary: primary Linux workstation isolated virtual networks; Windows endpoint authorized SSH, DNS and connectivity diagnostics under NET-02/03/04/06; physical changes conditional.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -42,7 +42,7 @@ Execution boundary: Synthetic logs and benign guest-local telemetry only; ARES f
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
 | SOC-01 | Wazuh agent health and synthetic alert triage | Scoped test record, expected vs actual result, limitations and cleanup |
-| SOC-02 | Sysmon, PowerShell logging and Windows event analysis (LT-01; synthetic events) | Scoped test record, expected vs actual result, limitations and cleanup |
+| SOC-02 | Sysmon, PowerShell logging and Windows event analysis (Windows endpoint; synthetic events) | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-03 | Zeek and Suricata offline PCAP analysis | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-04 | Prometheus and Grafana health metrics | Scoped test record, expected vs actual result, limitations and cleanup |
 | SOC-05 | Graylog pipeline and retention evaluation | Scoped test record, expected vs actual result, limitations and cleanup |
@@ -53,7 +53,7 @@ Execution boundary: Synthetic logs and benign guest-local telemetry only; ARES f
 
 ## Identity and adversary validation — ARES
 
-Execution boundary: Dedicated ARES and adversary exercises deferred until training and Network+; isolated independent Proxmox hosts. The [DS-11 defensive rebuild on MAIN-01](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) is a separate learning project; no authorization to execute deferred ARES references or count them complete.
+Execution boundary: Dedicated ARES and adversary exercises deferred until training and Network+; isolated independent Proxmox hosts. The [DS-11 defensive rebuild on primary Linux workstation](redesigned-labs.md#ds-11--enterprise-identity-engineering-coc-phase-10) is a separate learning project; no authorization to execute deferred ARES references or count them complete.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -84,11 +84,11 @@ Execution boundary: USB-02 and disposable images; no live evidence collection wi
 
 ## Cloud engineering — DARKSTAR-CLOUDS
 
-DARKSTAR-LABS owns the cloud lab definitions, procedures, validation and sanitized evidence. The earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](cloud/LAB-CURRICULUM.md), [lab specifications and tracker](cloud/LAB-PLANS.md) and [CLD-01 procedure](cloud/labs/CLD-01/README.md), transferred from CLOUDS with source provenance on December 18. Operational implementation and commissioning records remain in CLOUDS. AWS, Azure, GCP and OCI only; MAIN-01 and LT-01. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
+DARKSTAR-LABS owns the cloud lab definitions, procedures, validation and sanitized evidence. The earlier ten-entry cloud catalogue is superseded by the [18-module curriculum](cloud/LAB-CURRICULUM.md), [lab specifications and tracker](cloud/LAB-PLANS.md) and [CLD-01 procedure](cloud/labs/CLD-01/README.md), transferred from CLOUDS with source provenance on December 18. Operational implementation and commissioning records remain in CLOUDS. AWS, Azure, GCP and OCI only; primary Linux workstation and Windows endpoint. Terraform learning, OpenTofu production preference. Live cloud requires explicit approval. CLD-01 is prepared, not executed. Historical catalogue remains in Git history; use the new IDs going forward.
 
 ## Automation and software engineering
 
-Execution boundary: MAIN-01 Git, Docker, VS Code; AUTO-01 conditional.
+Execution boundary: primary Linux workstation Git, Docker, VS Code; dedicated automation platform conditional.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -100,11 +100,11 @@ Execution boundary: MAIN-01 Git, Docker, VS Code; AUTO-01 conditional.
 | AUTO-06 | Database schema migration and restore | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-07 | Health-check and alert automation | Scoped test record, expected vs actual result, limitations and cleanup |
 | AUTO-08 | Reproducible lab provisioning and cleanup | Scoped test record, expected vs actual result, limitations and cleanup |
-| AUTO-09 | Dependency and software supply-chain review, container SBOM and vulnerability scanning (MAIN-01/LT-01) | Scoped test record, expected vs actual result, limitations and cleanup |
+| AUTO-09 | Dependency and software supply-chain review, container SBOM and vulnerability scanning (primary Linux workstation/Windows endpoint) | Scoped test record, expected vs actual result, limitations and cleanup |
 
 ## AI engineering — BISHOP
 
-Execution boundary: MAIN-01 local development; model/runtime availability verified before tests.
+Execution boundary: primary Linux workstation local development; model/runtime availability verified before tests.
 
 | ID | Planned lab | Acceptance evidence |
 |---|---|---|
@@ -148,17 +148,17 @@ Execution boundary: Design/simulation now; hardware work conditional on acquisit
 | MAKE-07 | Edge computer vision evaluation | Scoped test record, expected vs actual result, limitations and cleanup |
 | MAKE-08 | Physical asset tracking prototype | Scoped test record, expected vs actual result, limitations and cleanup |
 
-## LT-01 cross-cutting coverage
+## Windows endpoint cross-cutting coverage
 
-Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privilege assurance; map evidence to GRC-02. Use INF-02 and GRC-05/06/08 for Windows recovery rehearsal subject to DRP approval; do not duplicate reusable Windows provisioning being migrated from retired Project Hermes to LT-01. Use INF-04 for Docker Desktop validation where applicable. Keep telemetry synthetic and forensic evidence disposable; no live malware on LT-01.
+Use DS-09 for Defender, firewall, BitLocker, TPM, Secure Boot and least-privilege assurance; map evidence to GRC-02. Use INF-02 and GRC-05/06/08 for Windows recovery rehearsal subject to DRP approval; do not duplicate reusable Windows provisioning being migrated from retired Project Hermes to Windows endpoint. Use INF-04 for Docker Desktop validation where applicable. Keep telemetry synthetic and forensic evidence disposable; no live malware on Windows endpoint.
 
 ## Source and scope notes
 
-COC phases 1–10 inform infrastructure, networking, telemetry, recovery and identity labs. Original planned phases 11–25 inform detection, visualization, intelligence, response, SOAR, endpoint management, DFIR, purple team, integration, network and cloud work. Dedicated VPS VPN, attack maps and additional platforms are optional research, not deployment requirements. Shared homelab services and centralized SOC/security belong to [HOST-01 acceptance](host-01-scope.md), not an adversary target. Velociraptor, MISP, TheHive and similar tools require a distinct need and license review before adoption.
+COC phases 1–10 inform infrastructure, networking, telemetry, recovery and identity labs. Original planned phases 11–25 inform detection, visualization, intelligence, response, SOAR, endpoint management, DFIR, purple team, integration, network and cloud work. Dedicated VPS VPN, attack maps and additional platforms are optional research, not deployment requirements. Shared homelab services and centralized SOC/security belong to [shared-services platform acceptance](host-01-scope.md), not an adversary target. Velociraptor, MISP, TheHive and similar tools require a distinct need and license review before adoption.
 
 ## Implementation-focused redesigns
 
-See [redesigned COC labs](redesigned-labs.md) for system-specific implementation and validation, including MAIN-01 YubiKey authentication. These cross-cutting projects may satisfy multiple catalogue entries; do not count overlapping work twice.
+See [redesigned COC labs](redesigned-labs.md) for system-specific implementation and validation, including primary Linux workstation YubiKey authentication. These cross-cutting projects may satisfy multiple catalogue entries; do not count overlapping work twice.
 
 ## Execution priority
 
@@ -170,12 +170,12 @@ See [AI-assisted SOC](ai-assisted-soc.md) for the existing-ID mapping and accept
 
 ## December 18 scoped endpoint and orchestration update
 
-The [LT-01 baseline](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records observed tooling, Docker and controlled Sysmon/Wazuh monitoring validation. Reuse relevant INF and SOC evidence; no automatic lab completion or new IDs. A separate WSL Linux distribution is not necessary for the endpoint's current role; INF-09 remains an optional learning exercise, not a commissioning blocker. [Kestra Core OSS assessment](automation-platform.md) is the selected AUTO-01 platform after commissioning; no deployed workflows. AI SOC and BISHOP integration remain separately gated.
+The Windows endpoint baseline records observed tooling, Docker and controlled Sysmon/Wazuh monitoring validation. Reuse relevant INF and SOC evidence; no automatic lab completion or new IDs. A separate WSL Linux distribution is not necessary for the endpoint's current role; INF-09 remains an optional learning exercise, not a commissioning blocker. [Kestra Core OSS assessment](automation-platform.md) is the selected dedicated automation platform after commissioning; no deployed workflows. AI SOC and BISHOP integration remain separately gated.
 
 ## Resident automation labs
 
-[21 AUTO-01 resident sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for AUTO-01; Ubuntu Server 26.04.1 LTS is selected for HOST-01.
+[21 resident automation sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on the dedicated automation platform after commissioning. BISHOP is the owner-developed DARKSTAR AI. The Linux base for the automation platform is selected; the shared-services platform's final operating system remains subject to commissioning review.
 
-## MAIN-01 security hardening integration (December 19)
+## primary Linux workstation security hardening integration (December 19)
 
-Use the [integrated MAIN-01 security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
+Use the [integrated primary Linux workstation security validation plan](main-01-hardening-labs.md) and [Phase 1 discovery procedure](main-01-security-discovery.md) before the first read-only status capture. Overlapping catalogue IDs are cross-referenced; subsequent exercises remain gated by actual observations, approval, recovery and scope. No new reference labs or completion claims; formal live GRC audits remain deferred.
