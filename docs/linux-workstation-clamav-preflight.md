@@ -2,11 +2,11 @@
 
 > **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
 
-**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry passed; restricted scanner runtime ready, local detection prepared, startup enablement and receipt pending. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](main-01-hardening-labs.md) · [Audit baseline](main-01-audit-baseline.md).
+**Prepared:** 2026-12-19. **Status:** read-only compatibility preflight passed at observed scope; protected archive staging passed; controlled masked installation passed; restricted scanner/socket/logging settings saved and three databases verified; initial activation blocked and masks restored; exact package-generated drop-in provenance verified, guarded retry passed; restricted scanner runtime ready, local detection prepared, startup enablement and receipt pending. Existing Phase 5 lab references DS-09, SOC-01/06/07, DFIR-05, AUTO-09, GRC-03; no new counted lab. [Integrated validation plan](linux-workstation-hardening-labs.md) · [Audit baseline](linux-workstation-audit-baseline.md).
 
 ## Decision and boundaries
 
-Use ClamAV (GPLv2 engine) as a complementary signature-based malware scanner on the authorized Linux Mint 22.3/Ubuntu 24.04-based workstation; use the existing centrally managed Wazuh 4.14.11 agent/legacy server for alerts. Wazuh audit configuration-change detection is now evidenced for three actual events, not a substitute for malware detection. ClamAV does not replace general behavioral detection, file integrity or network IDS. No second EDR agent, custom decoder, network socket, broad scan, full filesystem or shared storage scan, automatic removal/quarantine, active response, root-wide blocking or reboot at this stage. No live malware. FOSS/KISS; use supported signed distro packages, not third-party install scripts. Candidate package versions/provenance and maintenance status must be reviewed from Linux workstation, no assumption from public package pages. ClamAV upstream recommends at least 3 GiB RAM and 5 GiB disk free for its scanner alone; require measured headroom for existing Docker, Ollama, desktop and Wazuh workloads as well. No change to package holds, unrelated packages, SSH, Tailscale, firewall, boot or Atlas services. No independent physical backup media; preserve local rollback limitations, require separate owner approval and verify package/service reversal before applying an install plan.
+Use ClamAV (GPLv2 engine) as a complementary signature-based malware scanner on the authorized Linux Mint 22.3/Ubuntu 24.04-based workstation; use the existing centrally managed Wazuh 4.14.11 agent/legacy server for alerts. Wazuh audit configuration-change detection is now evidenced for three actual events, not a substitute for malware detection. ClamAV does not replace general behavioral detection, file integrity or network IDS. No second EDR agent, custom decoder, network socket, broad scan, full filesystem or shared storage scan, automatic removal/quarantine, active response, root-wide blocking or reboot at this stage. No live malware. FOSS/KISS; use supported signed distro packages, not third-party install scripts. Candidate package versions/provenance and maintenance status must be reviewed from Linux workstation, no assumption from public package pages. ClamAV upstream recommends at least 3 GiB RAM and 5 GiB disk free for its scanner alone; require measured headroom for existing Docker, Ollama, desktop and Wazuh workloads as well. No change to package holds, unrelated packages, SSH, Tailscale, firewall, boot or legacy server services. No independent physical backup media; preserve local rollback limitations, require separate owner approval and verify package/service reversal before applying an install plan.
 
 Wazuh **4.14** documents ClamAV via syslog and prebuilt rules (including expected detection rule 52502); not the 5.x integration workflow. Verify existing local/received collection and actual syslog route; avoid duplicate inputs. Check manager's built-in decoder/rule with a scoped synthetic logtest if needed, then use actual benign fixture correlation, not changes to default group. Use Unix-domain socket with minimal necessary permissions; do not expose port 3310. Never treat a running clamd process as on-access protection; `clamonacc` would be a separate later decision, notification-only initially and narrow designated directory. Do not enable interception/prevention automatically.
 
@@ -3015,7 +3015,7 @@ fi
 
 /var/ossec/bin/wazuh-analysisd -t
 
-stage=$(mktemp -d /root/darkstar-atlas-clamav-rule.XXXXXXXX)
+stage=$(mktemp -d /root/LOCAL_CLAMAV_RULE_STAGE.XXXXXXXX)
 echo "Protected candidate and test evidence: $stage"
 
 cat > "$stage/candidate.xml" <<'XML'
@@ -3196,7 +3196,7 @@ CV-12 owner TEST passed (2026-12-20 11:48:57–11:49:31 UTC): 15 baseline and 15
 CV-13 prepared — permanent activation of exact tested candidate only: protected candidate SHA-256 pinned, retained 15-scenario baseline/candidate JSON checked, target absent/ID unused, manager v4.14.11 active, pre-existing rule and main config hashes captured, connected agent IDs including 005 captured, nonmanager service invocations and running container IDs saved. Owner DEPLOY approval; atomic no-overwrite creation of root:wazuh 0640 custom rule; validate analysisd before manager-only restart; bounded reconnection wait for all previously connected IDs; verify new manager invocation, exact old rules unchanged, candidate matches, two post-start Logtest assertions 100500:5:clamd and 52502:8:clamd, report sync/process/service state and flag nonmanager/container drift for review. On deployment failure remove only exact installed candidate (inode/hash), validate original rules and restart only manager if restart attempted; recover prior agent connectivity; report manual review if rollback fails. Brief manager disruption expected; no indexer/dashboard/firewall/Docker restart, no active response or vendor rule edit, no independent recovery claim. Live endpoint events and indexer/dashboard receipt separate; migration regression required. References https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html and https://documentation.wazuh.com/4.14/user-manual/reference/tools/agent-control.html.
 
 ```bash
-STAGE='/root/darkstar-atlas-clamav-rule.8nCEdLk4'
+STAGE='/root/LOCAL_CLAMAV_RULE_STAGE.8nCEdLk4'
 
 if [ "$(hostname -s)" = LEGACY_SERVER_HOSTNAME ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
@@ -3210,7 +3210,7 @@ live=/var/ossec/etc/rules/darkstar_clamav_rules.xml
 svc=wazuh-manager.service
 other=(wazuh-indexer wazuh-dashboard ssh tailscaled docker suricata)
 
-[[ "$stage" == /root/darkstar-atlas-clamav-rule.* &&
+[[ "$stage" == /root/LOCAL_CLAMAV_RULE_STAGE.* &&
    -d "$stage" && ! -L "$stage" &&
    "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 [[ -f "$candidate" && ! -L "$candidate" && ! -e "$live" && ! -L "$live" ]]
