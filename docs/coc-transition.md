@@ -17,9 +17,9 @@ Use [existing reference catalogue](lab-catalogue.md), [redesigned implementation
 | 06 | NET-WATCH | Complete | Preserve historical implementation; NOSTROMO bounded feasibility and validation only if useful | DS-07; NET-07 |
 | 07 | Telemetry backbone | Complete | Reuse Wazuh evidence; local event replay and capacity comparison; no duplicate monitoring stack | DS-08; INF-07; SOC-01/04/05 |
 | 08 | Endpoint engineering | Complete | Reuse current endpoint evidence; guest-based Windows/Linux diagnosis and role-specific controls | DS-01/09; INF-08/09/10; SOC-02 |
-| 8.5 | Linux Mint workstation migration | Blocked | MAIN-01 commissioned within recorded scope; reconcile outstanding legacy data/retirement separately | DS-02/09; INF-01/02 |
-| 09 | Nextcloud | Complete | Disposable service/data restoration; live HOST-01 migration gated independently | DS-10; INF-04/06; AUTO-06 |
-| 10 | Identity services | In progress | First practical build: isolated MAIN-01 Windows AD identity engineering; Kali validation separately gated | DS-11; INF-03; NET-02/05; SOC-02/06; ARES-01–09 (deferred) |
+| 8.5 | Linux Mint workstation migration | Blocked | primary Linux workstation commissioned within recorded scope; reconcile outstanding legacy data/retirement separately | DS-02/09; INF-01/02 |
+| 09 | Nextcloud | Complete | Disposable service/data restoration; live planned shared-services platform migration gated independently | DS-10; INF-04/06; AUTO-06 |
+| 10 | Identity services | In progress | First practical build: isolated primary Linux workstation Windows AD identity engineering; Kali validation separately gated | DS-11; INF-03; NET-02/05; SOC-02/06; ARES-01–09 (deferred) |
 | 11 | Detection engineering | Planned | Versioned synthetic detection fixtures, regression and false-positive analysis | SOC-02/03/06; AUTO-02 |
 | 12 | Attack map | Planned | Optional synthetic event visualization; no separate live attack map deployment | SOC-08 |
 | 13 | Threat intelligence | Planned | Enrichment using curated public or synthetic indicators; MISP only if justified | SOC-07; AUTO-05 |
@@ -34,7 +34,7 @@ Use [existing reference catalogue](lab-catalogue.md), [redesigned implementation
 | 22 | Omada network upgrade | Planned | Replace hardware-first plan with virtual segmentation; hardware conditional on demonstrated need | NET-05; DS-05 |
 | 23 | Cloud laboratory | Planned | Existing 18-module curriculum; emulator and local IaC first; live cloud separately approved | CLD-01–18 |
 | 24 | VPS VPN infrastructure | Planned | Compare existing remote-access architecture and offline tunnel design only if useful; no VPS purchase or exposure | NET-06; DS-04 |
-| 25 | Media services platform | Planned | Reuse DARKSTAR-MEDIA engineering, bounded app and restore tests; HOST-01 deployment separate | DS-03; INF-04; AUTO-06/09 |
+| 25 | Media services platform | Planned | Reuse DARKSTAR-MEDIA engineering, bounded app and restore tests; planned shared-services platform deployment separate | DS-03; INF-04; AUTO-06/09 |
 
 ## Campaign crosswalk
 
