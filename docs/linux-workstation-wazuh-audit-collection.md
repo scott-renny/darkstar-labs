@@ -22,7 +22,7 @@ saved="$base/before/var/ossec/etc/ossec.conf"
 collector=/var/ossec/bin/wazuh-logcollector
 
 metadata() { stat -c '%f:%u:%g:%y' -- "$1"; }
-[[ "$base" == /root/WORKSTATION_HOSTNAME-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 [[ -f "$live" && ! -L "$live" && -f "$saved" && ! -L "$saved" ]]
 cmp -s -- "$saved" "$live" || { echo "STOP: live file differs from backup"; exit 1; }
@@ -556,4 +556,4 @@ Synthetic correlation preflight: Bash syntax, exact event match, and exclusion o
 
 **WC-04B result:** Local successful audit test event correlated to an exact manager alert, including stamp, decoded serial, fixture, source, and mapped key. Manager rule 80781 level 3. Timestamp difference about 1.28 s between endpoint audit and manager alert records (clock-dependent, not performance SLA). Agent active and synchronized. Local negative input produced no keyed test event; no separate central negative-event search or indexer/dashboard visibility test. This proves scoped endpoint-to-manager alert generation, not full audit coverage, sustained resilience or formal conformity. Proceed with the separate [risk-based audit baseline runtime trial](linux-workstation-audit-baseline.md).
 
-**Lifecycle note (December 21–22):** this is historical Wazuh 4.14 evidence and its commands/IDs/rollback paths are not current instructions. Wazuh 5 deployment and fresh telemetry passed scoped acceptance. [Current central evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/LEGACY_SERVER_SSH_ALIAS-wazuh5-2026-12-21.md).
+**Lifecycle note (December 21–22):** this is historical Wazuh 4.14 evidence and its commands/IDs/rollback paths are not current instructions. Wazuh 5 deployment and fresh telemetry passed scoped acceptance. Current central Wazuh 5 evidence is retained in the private governance record..
