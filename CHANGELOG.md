@@ -20,7 +20,7 @@
 
 ## 2026-12-27 — Primary workstation passive IDS engineering evidence
 
-- Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Record](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/operations/suricata-ids-acceptance-2026-12-27.md).
+- Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Sanitized engineering journal](https://scott-renny.github.io/journal/).
 
 
 ## 2026-12-26 — Atlas IDS engineering evidence
