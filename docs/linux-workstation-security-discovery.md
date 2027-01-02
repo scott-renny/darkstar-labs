@@ -3,7 +3,7 @@
 > **Public sanitization notice:** This is a sanitized engineering record. Internal hostnames, SSH aliases and personal home-directory paths have been replaced with placeholders such as `WORKSTATION_HOSTNAME`, `LEGACY_SERVER_HOSTNAME`, `LEGACY_SERVER_SSH_ALIAS` and `LOCAL_USER`. Command examples containing these placeholders are illustrative and are **not executable as published**. Do not run them unchanged; use the private operational record and verify the target, scope, rollback and approval before any live action.
 
 **Prepared:** 2026-12-19 · **Status:** Steps 1–9 observed and reviewed (scoped); change-specific local rollback rehearsal passed (scoped). Independent recovery remains deferred.  
-**Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](main-01-hardening-labs.md).
+**Existing lab references:** DS-02, DS-09, INF-01, INF-02, INF-07, NET-04, NET-06, SOC-01, GRC-01/03/09. This is an observation supporting those exercises; it does not complete their individual acceptance. See the [integrated plan](linux-workstation-hardening-labs.md).
 
 ## Objective and preconditions
 
@@ -359,7 +359,7 @@ fi
 
 ```bash
 if [ "$(hostname -s)" = "LEGACY_SERVER_HOSTNAME" ]; then
-    echo "=== ATLAS V1 WAZUH PACKAGE VERSIONS ==="
+    echo "=== LEGACY SERVER WAZUH PACKAGE VERSIONS ==="
     dpkg-query -W -f='${Package}\t${Version}\n' wazuh-manager wazuh-indexer wazuh-dashboard
 
     echo "=== CENTRAL SERVICE STATUS ==="
@@ -461,7 +461,7 @@ fi
 
 ## Step 9 — Workstation change-specific rollback and recovery readiness (observed)
 
-**Existing references:** DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. Return to the existing Linux workstation session on Windows endpoint; leave legacy server available separately. Do not run the block on Atlas. Inspect current core service health, disk/inode headroom, metadata of candidate audit and agent config files, auditd stop/reload properties and kernel audit state, SSH syntax and existing Wazuh logcollector configuration validation, and selected backup-tool package records. The logcollector `-t` is a configuration test per [Wazuh 4.14 daemon documentation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html); capture only exit status and review errors locally. Auditctl `-s` reports status without loading rules; see [Ubuntu Noble auditctl manual](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html). No files copied, snapshots mounted/created, policies loaded, services restarted or backup tools installed; normal sudo/log activity may occur. Package presence does not establish an actual recoverable backup, and current filesystem capacity is not retention assurance.
+**Existing references:** DS-02/06/09, INF-01/02/07, SOC-01, GRC-04/08/09. Return to the existing Linux workstation session on Windows endpoint; leave legacy server available separately. Do not run the block on legacy server. Inspect current core service health, disk/inode headroom, metadata of candidate audit and agent config files, auditd stop/reload properties and kernel audit state, SSH syntax and existing Wazuh logcollector configuration validation, and selected backup-tool package records. The logcollector `-t` is a configuration test per [Wazuh 4.14 daemon documentation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-logcollector.html); capture only exit status and review errors locally. Auditctl `-s` reports status without loading rules; see [Ubuntu Noble auditctl manual](https://manpages.ubuntu.com/manpages/noble/en/man8/auditctl.8.html). No files copied, snapshots mounted/created, policies loaded, services restarted or backup tools installed; normal sudo/log activity may occur. Package presence does not establish an actual recoverable backup, and current filesystem capacity is not retention assurance.
 
 ```bash
 if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
@@ -518,4 +518,4 @@ fi
 
 **Acceptance:** Read-only baseline information captured or blocker recorded, no changes. This is NOT a completed rollback or DR test. Before any approved live change, specify narrow scope, root-only before-state copy, demonstrate scratch restore with integrity/metadata checks, document precise reversal and stop conditions; rehearse disruptive changes in isolation. Keep remote access controls, SSH, firewall, network, encryption, kernel boot, reboot and high-impact changes gated by physical and independent recovery prerequisites. Low-risk local audit/log collection work may only proceed after change-specific rollback is tested and owner explicitly approves scope and residual recovery limitations. Independent backup/restore acceptance stays separate under the private DRP.
 
-**Step 9 result:** Technical readiness passed within its scope. Owner directed reuse of prior commissioning recovery evidence rather than repetition; the commissioning journal records console diagnosis, successful passphrase slot tests, recovery USB boots and controlled reboot/authorized SSH recovery. Same-disk Timeshift evidence and deferred independent backup/restore are unchanged; no new physical access or independent restore test performed. Proceed only to the [separate configuration rollback preparation procedure](main-01-audit-rollback-preparation.md) (root-only copies and scratch verification, not a live configuration change). Actual collection/rule changes require rollback evidence and scoped approval.
+**Step 9 result:** Technical readiness passed within its scope. Owner directed reuse of prior commissioning recovery evidence rather than repetition; the commissioning journal records console diagnosis, successful passphrase slot tests, recovery USB boots and controlled reboot/authorized SSH recovery. Same-disk Timeshift evidence and deferred independent backup/restore are unchanged; no new physical access or independent restore test performed. Proceed only to the [separate configuration rollback preparation procedure](linux-workstation-audit-rollback-preparation.md) (root-only copies and scratch verification, not a live configuration change). Actual collection/rule changes require rollback evidence and scoped approval.
