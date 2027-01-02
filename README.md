@@ -45,9 +45,9 @@ Historical register snapshot, not a fresh audit. Partial evidence is not lab com
 
 - [Cross-system security maintenance closeout — 2026-12-28](docs/security-maintenance-closeout-2026-12-28.md) — scoped technical acceptance; broader assurance, retention and recovery remain open.
 
-- [DARKSTAR-LT-01](https://github.com/scott-renny/darkstar-lt-01): Windows endpoint engineering and maintenance; December 18 scoped software, development, core endpoint protection, repository audit and end-to-end Wazuh monitoring validation passed; MAIN-01 authorized SSH revalidated December 19; formal assurance, off-site validation and recovery open.
-- [DARKSTAR-MAIN-01](https://github.com/scott-renny/darkstar-main-01): Linux engineering workstation and local cloud lab; December 19 SSH resilience and Wazuh telemetry validated within scope. Controlled full reboot and scoped engineering toolkit commissioning passed (Terraform, Ansible, PowerShell, Conftest and local Ollama inference); extended acceptance, hardening and recovery open.
-- [Atlas v1](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wired-network-and-storage-recovery-2026-12-19.md): December 19 USB Ethernet primary/Wi-Fi fallback, storage incident recovery, 213 GiB reclaimed and passive Suricata capture verified; the legacy host remains in service pending migration and independent recovery.
+- Windows endpoint: Windows endpoint engineering and maintenance; December 18 scoped software, development, core endpoint protection, repository audit and end-to-end Wazuh monitoring validation passed; primary Linux workstation authorized SSH revalidated December 19; formal assurance, off-site validation and recovery open.
+- primary Linux workstation: Linux engineering workstation and local cloud lab; December 19 SSH resilience and Wazuh telemetry validated within scope. Controlled full reboot and scoped engineering toolkit commissioning passed (Terraform, Ansible, PowerShell, Conftest and local Ollama inference); extended acceptance, hardening and recovery open.
+- legacy server: December 19 USB Ethernet primary/Wi-Fi fallback, storage incident recovery, 213 GiB reclaimed and passive Suricata capture verified; the legacy host remains in service pending migration and independent recovery.
 - [DARKSTAR-CLOUDS](https://github.com/scott-renny/darkstar-clouds): live AWS engineering projects and Floci local lab work and learning.
 - [DARKSTAR-ARES](https://github.com/scott-renny/darkstar-ares): isolated cybersecurity lab, deferred until training and Network+.
 - [DARKSTAR-USB-01](https://github.com/scott-renny/darkstar-usb-01): IT diagnostics and recovery toolkit; scoped acceptance.
@@ -70,7 +70,7 @@ The program foundation is established; inherited COC procedures are still being 
 
 ## Household media engineering
 
-[DARKSTAR-MEDIA](https://github.com/scott-renny/darkstar-media) documents the household media service domain (formerly Project Hestia), portable infrastructure and active custom viewing application development. HOST-01 migration remains planned.
+[DARKSTAR-MEDIA](https://github.com/scott-renny/darkstar-media) documents the household media service domain (formerly Project Hestia), portable infrastructure and active custom viewing application development. planned shared-services host migration remains planned.
 
 ## Engineering workstreams
 
@@ -78,25 +78,25 @@ Use the [12 prioritized engineering workstreams](docs/engineering-workstreams.md
 
 ## AI-assisted security operations — planned
 
-[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. A separate AI-assisted SOC capability reporting to BISHOP (in development) is intended for the whole environment; HOST-01 is the intended centralized SOC and security host; exact AI SOC product and sizing remain undecided. No new lab IDs, hardware or implementation claim.
+[Integration plan](docs/ai-assisted-soc.md) combines existing security operations, automation and AI exercises. Synthetic manual triage first; local inference only if useful and license-approved. A separate AI-assisted SOC capability reporting to BISHOP (in development) is intended for the whole environment; planned shared-services host is the intended centralized SOC and security host; exact AI SOC product and sizing remain undecided. No new lab IDs, hardware or implementation claim.
 
 ## December 18 orchestration direction
 
-[AUTO-01 platform assessment](docs/automation-platform.md): Kestra Core OSS selected for new and modernized workflows. The private DARKSTAR-AUTO-01 repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. Project Daedalus and n8n are retired by owner decision effective December 18, 2026; physical decommissioning is not verified. Preserve historical evidence. HOST-01 is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. [LT-01 validation](https://github.com/scott-renny/darkstar-lt-01/blob/main/docs/baseline.md) records the completed scoped maintenance. BISHOP is in owner-led development, in the owner's darkstar-bishop-ai repository; no deployed integration.
+[planned automation host platform assessment](docs/automation-platform.md): Kestra Core OSS selected for new and modernized workflows. The private planned automation host repository has been established with a documented foundation, synthetic pilot definitions and tested offline health classification; hardware not acquired, Kestra not deployed. Project Daedalus and n8n are retired by owner decision effective December 18, 2026; physical decommissioning is not verified. Preserve historical evidence. planned shared-services host is planned for consolidated shared homelab services including the centralized SOC and security stack. No parallel production platform, extra hardware or subscription. Windows endpoint records the completed scoped maintenance. BISHOP is in owner-led development, in the owner's darkstar-bishop-ai repository; no deployed integration.
 
-[HOST-01 consolidated hosting scope](docs/host-01-scope.md) defines the planned shared service and centralized SOC/security host; deployment remains pending.
+[planned shared-services host consolidated hosting scope](docs/host-01-scope.md) defines the planned shared service and centralized SOC/security host; deployment remains pending.
 
 ## Resident automation labs
 
-[21 AUTO-01 resident sub-labs](docs/resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for AUTO-01; Ubuntu Server 26.04.1 LTS is selected for HOST-01.
+[21 planned automation host resident sub-labs](docs/resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on planned automation host after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for planned automation host; Ubuntu Server 26.04.1 LTS is selected for planned shared-services host.
 
 ## Disaster recovery design baseline
 
-A requirements-driven recovery design has been documented privately in DARKSTAR-GRC. Local independent protection precedes service migration; Atlas hardware reuse for a future recovery role is planned only after accepted HOST-01 cutover and legacy-role retirement. [Synthetic recovery pilot](docs/recovery-pilot.md) maps existing exercises to testable acceptance. No storage purchase, deployment, recovery measurement or lab completion is claimed.
+A requirements-driven recovery design has been documented privately in DARKSTAR-GRC. Local independent protection precedes service migration; Atlas hardware reuse for a future recovery role is planned only after accepted planned shared-services host cutover and legacy-role retirement. [Synthetic recovery pilot](docs/recovery-pilot.md) maps existing exercises to testable acceptance. No storage purchase, deployment, recovery measurement or lab completion is claimed.
 
-## MAIN-01 security hardening (December 19)
+## primary Linux workstation security hardening (December 19)
 
-The [integrated MAIN-01 security validation plan](docs/main-01-hardening-labs.md) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [Phase 1 read-only discovery procedure](docs/main-01-security-discovery.md) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.
+The [integrated primary Linux workstation security validation plan](docs/main-01-hardening-labs.md) maps the approved workstation hardening work to existing infrastructure, endpoint, networking, SOC, DFIR, supply-chain, AI and GRC exercise references. The [Phase 1 read-only discovery procedure](docs/main-01-security-discovery.md) is prepared for owner-controlled execution. No additional lab IDs, execution, change, completion or formal audit is claimed.
 
 ## Atlas operational maintenance — December 20
 
@@ -104,7 +104,7 @@ The [integrated MAIN-01 security validation plan](docs/main-01-hardening-labs.md
 
 ## December 21–22 — Wazuh 5 production acceptance
 
-The owner completed a clean, coordinated Wazuh 5.0.0 deployment on Atlas v1, MAIN-01 and LT-01, with final acceptance on December 22 UTC (December 21 local). All three agents delivered fresh telemetry, the central cluster was healthy, and scoped antivirus and network-sensor ingestion tests passed. All 21 inspected retention assignments were verified after reconciliation. The historical Wazuh 4/Filebeat stack and identified migration artifacts were retired; earlier custom detection definitions are reference material, not deployed Wazuh 5 detection content.
+The owner completed a clean, coordinated Wazuh 5.0.0 deployment on legacy server, primary Linux workstation and Windows endpoint, with final acceptance on December 22 UTC (December 21 local). All three agents delivered fresh telemetry, the central cluster was healthy, and scoped antivirus and network-sensor ingestion tests passed. All 21 inspected retention assignments were verified after reconciliation. The historical Wazuh 4/Filebeat stack and identified migration artifacts were retired; earlier custom detection definitions are reference material, not deployed Wazuh 5 detection content.
 
 Atlas remains production infrastructure until its successor is accepted. Ongoing work includes independently recoverable backups, coordinated signed package updates, observed retention rollover/expiry, and further version-specific detection validation. [Sanitized acceptance evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh5-2026-12-21.md) · [Technical journal](https://scott-renny.github.io/journal/wazuh5-production-acceptance.html).
 
@@ -114,10 +114,10 @@ Completed owner-executed scoped production maintenance: targeted software/contai
 
 ## December 24 — Atlas interim capacity optimization
 
-December 24 interim storage optimization: 1,042.916 GiB (1.019 TiB) comparable net logical media reduction after counted additions; external volume utilization 92% → 63% (rounded df, ~300 GiB → 1.4 TiB available). Six of eight series and all 450 original oversized movie candidates accounted for; 37 episode mappings pending. Zero failed systemd units at checkpoint. Independent recovery, playback and final capacity reconciliation remain open. [Engineering evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-storage-optimization-2026-12-24.md). Operational work does not add a reference lab or close the media benchmarking objective. HOST-01 capacity will be reassessed before purchase.
+December 24 interim storage optimization: 1,042.916 GiB (1.019 TiB) comparable net logical media reduction after counted additions; external volume utilization 92% → 63% (rounded df, ~300 GiB → 1.4 TiB available). Six of eight series and all 450 original oversized movie candidates accounted for; 37 episode mappings pending. Zero failed systemd units at checkpoint. Independent recovery, playback and final capacity reconciliation remain open. [Engineering evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-storage-optimization-2026-12-24.md). Operational work does not add a reference lab or close the media benchmarking objective. planned shared-services host capacity will be reassessed before purchase.
 
 ## December 26 — Atlas IDS migration and detection validation
 
-[Sanitized Atlas acceptance](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md): Suricata 8.0.9 passive IDS, 93.28% observed central event-volume reduction (equal 15-minute durations, not traffic-normalized), controlled 0 negative/3 positive local and central alerts, verified log rotation and scoped maintenance recovery. Original production rules restored, no policy changes. Further evidence supports existing SOC-01/SOC-06 objectives; no new reference lab is counted. Offline PCAP exercises, independent recovery, scheduled maintenance observation, MAIN-01 closeout and IPS/roaming endpoint assessment remain open. [Journal](https://scott-renny.github.io/journal/atlas-suricata8-production-acceptance.html).
+[Sanitized Atlas acceptance](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md): Suricata 8.0.9 passive IDS, 93.28% observed central event-volume reduction (equal 15-minute durations, not traffic-normalized), controlled 0 negative/3 positive local and central alerts, verified log rotation and scoped maintenance recovery. Original production rules restored, no policy changes. Further evidence supports existing SOC-01/SOC-06 objectives; no new reference lab is counted. Offline PCAP exercises, independent recovery, scheduled maintenance observation, primary Linux workstation closeout and IPS/roaming endpoint assessment remain open. [Journal](https://scott-renny.github.io/journal/atlas-suricata8-production-acceptance.html).
 
 - [December 28 Wazuh capacity and retention assessment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh-capacity-audit-2026-12-28.md) — read-only operational checkpoint; no new lab completion or formal control acceptance.
