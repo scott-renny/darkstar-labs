@@ -2,7 +2,7 @@
 
 **Ownership reconciliation — 2026-12-18:** Authoritative curriculum and lab procedures now live in DARKSTAR-LABS. Operational implementation and commissioning records remain in DARKSTAR-CLOUDS. [Original source at pinned commit](https://github.com/scott-renny/darkstar-clouds/blob/bd055946cbe294466d4b044a1a94200f25da14c1/multi-cloud/LAB-CURRICULUM.md). No new execution or acceptance is implied.
 
-Status: planned, 2026-12-16. Scope: AWS, Azure, GCP and OCI only. Use the existing centralized Floci lab from MAIN-01 and LT-01. See [commissioning evidence](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/floci/README.md). No new hardware or billable cloud resources required for planning. Live deployments require explicit approval.
+Status: planned, 2026-12-16. Scope: AWS, Azure, GCP and OCI only. Use the existing centralized Floci lab from primary Linux workstation and Windows endpoint. See [commissioning evidence](https://github.com/scott-renny/darkstar-clouds/blob/main/multi-cloud/floci/README.md). No new hardware or billable cloud resources required for planning. Live deployments require explicit approval.
 
 The [reference lab completion register](../lab-completion-register.md) maps existing AWS and emulator evidence to partial module progress as of December 22. The provider-specific matrix below remains the execution baseline; no full module passed through this reconciliation.
 
@@ -61,7 +61,7 @@ Terraform is the approved learning-tool exception to the FOSS infrastructure sta
 | 11 | Compliance, recovery, integrity and cost modeling | AWS SAA, AWS Security Specialty, ISO 27001, CloudOps |
 | 12 | AI API integration, local inference, evaluation and security | Azure AI Fundamentals, AWS AI Practitioner, Oracle Agentic AI Foundations |
 
-Sequence groups the existing CLD modules by prerequisites; module IDs remain unchanged. Certification names are learning targets, not claims of exam readiness or current exam availability. Check official exam objectives and retirement dates before scheduling exams. Class-aligned A+, Network+ and Azure AI work takes priority when classes resume. Existing AWS formal training pauses remain unchanged. All labs use MAIN-01 and LT-01, with four existing emulators only. Unsupported provider operations are documented, not silently substituted or counted as passed. No new installations or runtime tests are claimed.
+Sequence groups the existing CLD modules by prerequisites; module IDs remain unchanged. Certification names are learning targets, not claims of exam readiness or current exam availability. Check official exam objectives and retirement dates before scheduling exams. Class-aligned A+, Network+ and Azure AI work takes priority when classes resume. Existing AWS formal training pauses remain unchanged. All labs use primary Linux workstation and Windows endpoint, with four existing emulators only. Unsupported provider operations are documented, not silently substituted or counted as passed. No new installations or runtime tests are claimed.
 
 ## Workstream consolidation
 
@@ -69,4 +69,4 @@ Follow the [DARKSTAR-LABS engineering workstreams](../engineering-workstreams.md
 
 ## December 19 workstation tooling checkpoint
 
-[MAIN-01 commissioning](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19): Terraform 1.17.3, Ansible core 2.21.7 and Conftest 0.71.1 available; local Ansible ping and synthetic Conftest allow/deny tests passed. These are prerequisites for IaC, DevSecOps and governance work, not provider-specific lab acceptance. No IaC apply or live-cloud spend was authorized or performed. Existing module outcomes are unchanged.
+[primary Linux workstation commissioning](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/build/commissioning-journal.md#entry-009--engineering-toolkit-and-final-commissioning-health-checkpoint-2026-12-19): Terraform 1.17.3, Ansible core 2.21.7 and Conftest 0.71.1 available; local Ansible ping and synthetic Conftest allow/deny tests passed. These are prerequisites for IaC, DevSecOps and governance work, not provider-specific lab acceptance. No IaC apply or live-cloud spend was authorized or performed. Existing module outcomes are unchanged.
