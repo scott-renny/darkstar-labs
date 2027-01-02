@@ -151,7 +151,7 @@ fi
 printf 'Type STAGE to save before-state and download these packages only: '
 read -r approval </dev/tty
 [[ "$approval" == STAGE ]] || { echo "Cancelled."; exit 0; }
-stage=$(mktemp -d /root/WORKSTATION_HOSTNAME-clamav-preinstall.XXXXXXXX)
+stage=$(mktemp -d /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.XXXXXXXX)
 printf 'Staging directory: %s\n' "$stage"
 stat -c 'Permissions=%a owner=%U:%G' "$stage"
 mkdir "$stage/debs" "$stage/control" "$stage/payload"
@@ -260,7 +260,7 @@ version='1.5.5+dfsg-0ubuntu0.24.04.1'
 packages=(clamav clamav-base clamav-daemon clamav-freshclam clamdscan libclamav12)
 units=(clamav-clamonacc.service clamav-daemon.service clamav-daemon.socket)
 spec=()
-[[ "$stage" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 snapshot_packages() {
     dpkg-query -W -f '${binary:Package}\t${Version}\t${db:Status-Abbrev}\n' | LC_ALL=C sort
@@ -411,7 +411,7 @@ fresh=/etc/clamav/freshclam.conf
 dropdir=/etc/systemd/system/clamav-daemon.socket.d
 drop="$dropdir/10-darkstar-socket.conf"
 units=(clamav-clamonacc.service clamav-daemon.service clamav-daemon.socket)
-[[ "$stage" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 [[ -f "$live" && ! -L "$live" && -f "$fresh" && ! -L "$fresh" ]]
 [[ ! -e "$dropdir" && ! -L "$dropdir" ]]
@@ -611,7 +611,7 @@ live=/etc/clamav/clamd.conf
 drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 socket=/run/clamav/clamd.ctl
 units=(clamav-daemon.service clamav-daemon.socket)
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" "$live"
 cmp -s "$prep/candidate/10-darkstar-socket.conf" "$drop"
@@ -802,7 +802,7 @@ if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$STAGE" <<'BASH'
 set -euo pipefail
 stage=$1
-[[ "$stage" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.* && -d "$stage" && ! -L "$stage" ]]
+[[ "$stage" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.* && -d "$stage" && ! -L "$stage" ]]
 [[ "$(stat -c '%a:%u' "$stage")" == 700:0 ]]
 
 echo "=== CONFIRM PROTECTIVE STATE ==="
@@ -900,7 +900,7 @@ generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 socket=/run/clamav/clamd.ctl
 units=(clamav-daemon.service clamav-daemon.socket)
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" "$live"
 cmp -s "$prep/candidate/10-darkstar-socket.conf" "$drop"
@@ -1123,7 +1123,7 @@ set -euo pipefail
 umask 077
 prep=$1
 stage=${prep%/*}
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
@@ -1266,7 +1266,7 @@ CV-03 first local test failed at the clean control (access denied, exit 2); both
 Default path scanning requires the daemon to see and read the path; PrivateTmp can isolate both /tmp and /var/tmp; AppArmor may independently deny access. Do not disable or loosen either control. Inspect the actual loaded service properties and process profile, bounded old-fixture denials (absence not conclusive), host/daemon directory identities. Use shared /tmp if available, else a unique top-level /home sibling directory only if its parent is shared; never put test data in an actual user profile, signature database, or socket directory. Stop if no suitable shared parent. No scan via untrusted paths or changes to the mount namespace. Validate the clean file's DAC readability and inode visibility before path-mode scan. Keep only scoped output in protected evidence, exact fixture cleanup, no auto-remediation. Replace the three placeholders below from the private evidence before execution. Positive scan only after negative passes; no configuration, package, startup or service changes. A successful retry proves local scanning of this chosen fixture, not arbitrary directory coverage. Correlate central alerts independently.
 
 ```bash
-PREP='/root/WORKSTATION_HOSTNAME-clamav-preinstall.<stage>/config-preparation.<id>'
+PREP='/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.<stage>/config-preparation.<id>'
 if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ]; then
     sudo bash -s -- "$PREP" <<'BASH'
 set -euo pipefail
@@ -1274,7 +1274,7 @@ umask 077
 prep=$1
 stage=${prep%/*}
 old='/var/tmp/darkstar-clamav-test.<previous-id>/'
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/candidate/10-darkstar-socket.conf" /etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
@@ -1539,7 +1539,7 @@ drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 
 verify_config() {
@@ -1696,7 +1696,7 @@ drop=/etc/systemd/system/clamav-daemon.socket.d/10-darkstar-socket.conf
 generated=/run/systemd/generator/clamav-daemon.socket.d/listen.conf
 extension=/etc/systemd/system/clamav-daemon.service.d/extend.conf
 
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 
 verify_config() {
@@ -1841,7 +1841,7 @@ CV-05A owner ENABLE passed: matched reviewed scanner configuration/drop-ins befo
 Design decision: start with the actual user's XDG Downloads directory only, not a whole disk, home, container/VM volume, cloud/lab state, or network/removable mount. No automatic quarantine/deletion, no new packages, no duplicated collectors, no on-access enablement. Use a bounded read-only inventory of counts/sizes (no filenames or file contents), canonical path validation and nested-mount check; physical traversal without symlink following, timeout with explicit incomplete result; examine daemon-user directory DAC, local client supported descriptor/stream modes and engine limits. Inspect existing scheduler units/timers for overlap and bounded natural updater/engine status lines (no direct reload or forced update). Scope and privilege choice, specific schedule, limits, positive/negative fixture test and manager correlation before timer creation. Descriptor passing through a local socket may allow the invoking user to open files but still requires a separate confined test and path attribution validation. CPU/I/O limits applied only to a client would not automatically constrain the daemon; single-stream/bounded workload and measured impact required. [Official ClamAV scanning](https://docs.clamav.net/manual/Usage/Scanning.html), [Ubuntu Noble clamdscan(1)](https://manpages.ubuntu.com/manpages/noble/man1/clamdscan.1.html), [systemd.timer(5)](https://www.freedesktop.org/software/systemd/man/255/systemd.timer.html). Actual target and daily schedule not yet accepted.
 
 ```bash
-if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = "WORKSTATION_HOSTNAME" ] && [ "$(id -un)" = LOCAL_USER ]; then
     bash <<'BASH'
 set -u
 export LC_ALL=C
@@ -1960,7 +1960,7 @@ umask 077
 export LC_ALL=C
 prep=$1
 stage=${prep%/*}
-[[ "$prep" == /root/WORKSTATION_HOSTNAME-clamav-preinstall.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
+[[ "$prep" == /root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.*/config-preparation.* && -d "$prep" && ! -L "$prep" ]]
 [[ "$(stat -c '%a:%u' "$prep")" == 700:0 ]]
 cmp -s "$prep/candidate/clamd.conf" /etc/clamav/clamd.conf
 cmp -s "$prep/before/freshclam.conf" /etc/clamav/freshclam.conf
@@ -2112,7 +2112,7 @@ Do not treat the limited Downloads scan as comprehensive coverage. Retain engine
 Linux workstation:
 
 ```bash
-if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     echo "=== NATURAL DATABASE RELOAD ==="
     sudo tail -c 524288 /var/log/clamav/clamav.log |
         grep -Ei 'SelfCheck|Reading databases|database.*reload|reload.*database|activating.*database|reload.*fail' |
@@ -2275,7 +2275,7 @@ CV-07 (prepared) — bounded read-only scan-limit sizing: report aggregate large
 Run as the authorized workstation user from Linux workstation, not legacy server:
 
 ```bash
-if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = scott ]; then
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     echo "=== SIZE-LIMIT COVERAGE OPTIONS (METADATA ONLY) ==="
     if ! timeout 20s python3 - <<'PY'
 from pathlib import Path
@@ -2367,7 +2367,7 @@ if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ]; then
 set -Eeuo pipefail
 export LC_ALL=C
 umask 077
-prep=/root/WORKSTATION_HOSTNAME-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm
+prep=/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.61aUgly1/config-preparation.6FNDSqwm
 stage=${prep%/*}
 live=/etc/clamav/clamd.conf
 svc=clamav-daemon.service
@@ -2567,8 +2567,8 @@ CV-08 owner TUNE passed (2026-12-20 about 06:24 local): candidate clamconf and e
 CV-09 prepared — three synthetic fixtures under a private user-owned 0700 temporary home directory, no existing user files: non-sparse 64 MiB random benign file, >25 MiB ZIP (compressed synthetic benign data and exact 68-byte standard EICAR fixture, known SHA-256 verified), 513 MiB sparse logical-size file (not a throughput benchmark). Process-only descriptor access as workstation user, ClamAV supplementary group, zero extra caps/no-new-privileges; account groups unchanged; ordinary daemon DAC denied. One scan at a time with 150s client timeout, sample daemon RSS / available memory every 250ms plus endpoints, 12 GiB headroom guard before and after each scan, stop further scans on unexpected outcome. Expected clean rc0 OK, archive rc1 Eicar-Test-Signature FOUND, oversized rc1 Heuristics.Limits.Exceeded.MaxFileSize FOUND (incomplete inspection, not confirmed malware). Separate exact raw local path/alert correlation, manager correlation later; compare clean/archive hashes and oversize metadata, exact synthetic cleanup, daemon PID/conf and core services stable. No removal/quarantine/active response, no full inspection or archive performance claim, no actual Downloads scan, config change, restart, boot or timer. Source: https://www.eicar.org/download-anti-malware-testfile/ ; https://manpages.debian.org/trixie/clamav-daemon/clamd.conf.5.en.html ; https://manpages.debian.org/testing/clamdscan/clamdscan.1.en.html .
 
 ```bash
-LIMITS='/root/WORKSTATION_HOSTNAME-clamav-preinstall.61aUgly1/config-preparation.6FNDSqwm/scan-limits.1u2zV2yu'
-if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = scott ]; then
+LIMITS='/root/LOCAL_WORKSTATION_CLAMAV_PREINSTALL.61aUgly1/config-preparation.6FNDSqwm/scan-limits.1u2zV2yu'
+if [ "$(hostname -s)" = WORKSTATION_HOSTNAME ] && [ "$(id -un)" = LOCAL_USER ]; then
     sudo bash -s -- "$LIMITS" <<'BASH'
 set -Eeuo pipefail
 export LC_ALL=C
