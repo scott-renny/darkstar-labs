@@ -2,7 +2,7 @@
 
 **Ownership reconciliation — 2026-12-18:** Authoritative curriculum and lab procedures now live in DARKSTAR-LABS. Operational implementation and commissioning records remain in DARKSTAR-CLOUDS. [Original source at pinned commit](https://github.com/scott-renny/darkstar-clouds/blob/bd055946cbe294466d4b044a1a94200f25da14c1/multi-cloud/labs/CLD-01/README.md). No new execution or acceptance is implied.
 
-Status: ready for workstation execution; not yet tested. Prerequisite: existing Floci commissioning. Run on MAIN-01 and LT-01; on LT-01 establish the existing SSH tunnel in a separate terminal. No live cloud credentials or resources.
+Status: ready for workstation execution; not yet tested. Prerequisite: existing Floci commissioning. Run on primary Linux workstation and Windows endpoint; on Windows endpoint establish the existing SSH tunnel in a separate terminal. No live cloud credentials or resources.
 
 ## 1. Read-only inventory
 
@@ -24,7 +24,7 @@ Record versions of installed tools, missing tools and OS. Do not install duplica
 
 ## 2. Connectivity and capability inventory
 
-On MAIN-01 inspect running container names, image digests and published bindings using docker ps and docker inspect (select only non-sensitive fields). Confirm loopback-only bindings. On both clients check TCP connectivity to loopback ports 4500, 4566, 4577, 4588, 4599. TCP connectivity is not API acceptance. Review installed emulator documentation and operation inventories, recording advertised versus verified capabilities. Do not publish private addresses, environment dumps or credentials.
+On primary Linux workstation inspect running container names, image digests and published bindings using docker ps and docker inspect (select only non-sensitive fields). Confirm loopback-only bindings. On both clients check TCP connectivity to loopback ports 4500, 4566, 4577, 4588, 4599. TCP connectivity is not API acceptance. Review installed emulator documentation and operation inventories, recording advertised versus verified capabilities. Do not publish private addresses, environment dumps or credentials.
 
 ## 3. Terraform fundamentals (no cloud provider)
 

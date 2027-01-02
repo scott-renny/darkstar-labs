@@ -2,7 +2,7 @@
 
 **Ownership reconciliation — 2026-12-18:** Authoritative curriculum and lab procedures now live in DARKSTAR-LABS. Operational implementation and commissioning records remain in DARKSTAR-CLOUDS. [Original source at pinned commit](https://github.com/scott-renny/darkstar-clouds/blob/bd055946cbe294466d4b044a1a94200f25da14c1/multi-cloud/LAB-PLANS.md). No new execution or acceptance is implied.
 
-All entries below are planned, not executed. CLD-01 has [execution instructions](labs/CLD-01/README.md). Apply each specification to AWS, Azure, GCP and OCI where supported. MAIN-01 and LT-01 are the only lab clients. Before provider plan/apply, enforce the CLD-01 endpoint and egress gate. Use synthetic data, independent state, Terraform where supported, and verified cleanup. Record provider/version, exact operation, expected and actual result, evidence and limitations. Unsupported operations are blocked, not passed. Certification mappings are thematic pending official objective review.
+All entries below are planned, not executed. CLD-01 has [execution instructions](labs/CLD-01/README.md). Apply each specification to AWS, Azure, GCP and OCI where supported. primary Linux workstation and Windows endpoint are the only lab clients. Before provider plan/apply, enforce the CLD-01 endpoint and egress gate. Use synthetic data, independent state, Terraform where supported, and verified cleanup. Record provider/version, exact operation, expected and actual result, evidence and limitations. Unsupported operations are blocked, not passed. Certification mappings are thematic pending official objective review.
 
 | Module | AWS | Azure | GCP | OCI |
 |---|---|---|---|---|

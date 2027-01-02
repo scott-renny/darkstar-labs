@@ -8,7 +8,7 @@
 
 ## 2026-12-31 — COC practical lab plan migration
 
-- Mapped 27 historical phase entries and 12 campaigns to existing DARKSTAR lab references; prioritize DS-11 isolated enterprise identity engineering on MAIN-01 with Kali/adversary work separately gated. Added practical project sequence and artifact acceptance guidance. No execution, production changes or revised completion counts.
+- Mapped 27 historical phase entries and 12 campaigns to existing DARKSTAR lab references; prioritize DS-11 isolated enterprise identity engineering on the primary Linux workstation with Kali/adversary work separately gated. Added practical project sequence and artifact acceptance guidance. No execution, production changes or revised completion counts.
 
 ## 2026-12-28 — Central capacity assurance checkpoint
 
@@ -18,9 +18,9 @@
 
 - Linked host-owned acceptance records and private governance follow-up; no new lab completion or formal control acceptance. [Record](docs/security-maintenance-closeout-2026-12-28.md).
 
-## 2026-12-27 — MAIN-01 passive IDS engineering evidence
+## 2026-12-27 — Primary workstation passive IDS engineering evidence
 
-- Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Record](https://github.com/scott-renny/darkstar-main-01/blob/main/docs/operations/suricata-ids-acceptance-2026-12-27.md).
+- Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Sanitized engineering journal](https://scott-renny.github.io/journal/).
 
 
 ## 2026-12-26 — Atlas IDS engineering evidence
@@ -30,7 +30,7 @@
 
 ## 2026-12-24 — Storage optimization checkpoint
 
-- Linked interim capacity evidence, confirmed logical reduction and open recovery/playback/final measurement gates; no new reference lab counted. HOST-01 storage candidate subject to sizing review.
+- Linked interim capacity evidence, confirmed logical reduction and open recovery/playback/final measurement gates; no new reference lab counted. shared-services storage candidate subject to sizing review.
 
 ## 2026-12-22 — Reference lab evidence reconciliation
 
@@ -62,20 +62,20 @@
 - Established [DARKSTAR-NOSTROMO](https://github.com/scott-renny/darkstar-nostromo) as the separate successor to NET-WATCH.
 - Preserved historical Phase 6 evidence; updated future lab references and modernization gates.
 
-## 2026-12-18 — LT-01 and automation direction
+## 2026-12-18 — Windows endpoint and automation direction
 
-- Scoped LT-01 maintenance, development tooling, Wazuh migration, FIM and controlled private-overlay alert delivery documented; genuine off-site and formal assurance remain open.
-- Kestra Core OSS recommended for new AUTO-01 workflows; private repository foundation established with tested offline health logic and manual synthetic flow definitions; hardware not acquired, runtime not deployed. n8n remains in use pending controlled retirement; report of current workflow issues is owner-provided; historical Daedalus evidence retained. HOST-01 clarified as consolidated shared homelab and centralized SOC/security host.
+- Scoped Windows endpoint maintenance, development tooling, Wazuh migration, FIM and controlled private-overlay alert delivery documented; genuine off-site and formal assurance remain open.
+- Kestra Core OSS recommended for new automation platform workflows; private repository foundation established with tested offline health logic and manual synthetic flow definitions; hardware not acquired, runtime not deployed. n8n remains in use pending controlled retirement; report of current workflow issues is owner-provided; historical Daedalus evidence retained. shared-services platform clarified as consolidated household services and centralized SOC/security.
 - AI SOC planned across DARKSTAR, advisory reporting to BISHOP (in development); platform and host undecided. No added lab IDs, deployment or spending.
 
 ## 2026-12-18 — Confirmed architecture and lab ownership
 
-- Supersedes earlier platform direction: Daedalus and n8n retired by owner decision; physical shutdown unverified. Kestra Core OSS selected on Debian 13 Stable AUTO-01; Ubuntu Server 26.04.1 LTS selected for HOST-01, including planned centralized AI SOC. All lab definitions and sanitized evidence belong in DARKSTAR-LABS; 21 resident sub-labs supplement 95 reference IDs without increasing the reference count.
+- Supersedes earlier platform direction: Daedalus and n8n retired by owner decision; physical shutdown unverified. Kestra Core OSS selected for the planned automation platform; the shared-services platform's final operating system and hardware remain subject to commissioning review, including its intended centralized security operations. All lab definitions and sanitized evidence belong in DARKSTAR-LABS; 21 resident sub-labs supplement 95 reference IDs without increasing the reference count.
 
 ## 2026-12-18 — Cloud curriculum ownership reconciliation
 
 - Transferred the 18-module curriculum, planned specification/tracker and prepared CLD-01 procedure from DARKSTAR-CLOUDS with pinned source references. CLOUDS remains the implementation and operational commissioning owner. No new lab IDs, runtime execution or cloud spend; 95 reference IDs across 12 workstreams remain unchanged.
-- Clarified the retired Hermes Windows framework successor and the selected Kestra platform; retained HOST-01 as the planned consolidated services and centralized SOC host.
+- Clarified the retired Hermes Windows framework successor and the selected Kestra platform; retained the shared-services platform as the planned consolidated services and centralized SOC platform.
 
 ## 2026-12-18 — Recovery design planning
 
@@ -87,6 +87,6 @@
 - Linked wired networking, controlled filesystem recovery, restored legacy services and passive IDS evidence to the capability register. No new lab deployment or formal assurance claimed.
 - Recorded owner direction to retire and modernize legacy COC dashboards while preserving historical records.
 
-## 2026-12-19 — MAIN-01 hardening laboratory support
+## 2026-12-19 — Workstation hardening laboratory support
 
 - Prepared the integrated security validation plan and a gated, read-only Phase 1 discovery runbook for existing overlapping reference exercises. Added links from the catalogue, redesigns and workstreams. No runtime activity, new lab IDs, change to 95 reference labs/12 workstreams or formal assurance.
