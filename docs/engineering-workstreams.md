@@ -19,7 +19,7 @@ Approved consolidation direction, 2026-12-16. The existing [lab catalogue](lab-c
 
 Cross-cutting governance: GRC-01–03/09 and CLD-15/17 apply to relevant workstreams; do not create duplicate projects. Formal live GRC audits remain deferred until after Christmas. Preserve existing media, NOSTROMO and other application projects in their owning repositories; this is a lab consolidation, not a replacement project inventory.
 
-## Catalogue count and LT-01 scope
+## Catalogue count and Windows endpoint scope
 
 95 reference labs: 77 non-cloud entries plus 18 cloud modules, across the existing 12 workstreams. Redesigned DS projects and cloud capstones are overlapping integration targets, not additional reference labs. Windows endpoint diagnostics, WSL2 and isolated application testing are INF-08–10; other Windows exercises reuse existing IDs. Preserve school readiness and existing customization.
 
