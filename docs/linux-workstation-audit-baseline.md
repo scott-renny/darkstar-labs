@@ -33,7 +33,7 @@ base=$1
 
 echo "=== AUDIT BASELINE GUARDS ==="
 [[ "$(uname -m)" == x86_64 ]]
-[[ "$base" == /root/WORKSTATION_HOSTNAME-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 for path in /etc/audit/auditd.conf /etc/audit/rules.d/audit.rules /etc/audit/audit.rules; do
     cmp -s -- "$path" "$base/before/${path#/}" || { echo "STOP: audit config differs from backup: $path"; exit 1; }
@@ -182,7 +182,7 @@ generated=/etc/audit/audit.rules
 saved_generated="$base/before/etc/audit/audit.rules"
 
 echo "=== VERIFY APPROVED RUNTIME POLICY ==="
-[[ "$base" == /root/WORKSTATION_HOSTNAME-prechange.* && -d "$base" && ! -L "$base" ]]
+[[ "$base" == /root/LOCAL_WORKSTATION_PRECHANGE.* && -d "$base" && ! -L "$base" ]]
 [[ "$(stat -c '%a:%u' -- "$base")" == 700:0 ]]
 [[ "$candidate" == "$base"/audit-runtime-policy.* && -f "$candidate" && ! -L "$candidate" ]]
 [[ "$(stat -c '%a:%u' -- "$candidate")" == 600:0 ]]
