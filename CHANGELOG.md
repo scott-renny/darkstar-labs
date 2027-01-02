@@ -12,7 +12,7 @@
 
 ## 2026-12-28 — Central capacity assurance checkpoint
 
-- Linked [read-only Wazuh capacity and retention assessment](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-wazuh-capacity-audit-2026-12-28.md); separate signature review and recovery remain open. No new lab count.
+- Linked [read-only Wazuh capacity and retention assessment](https://scott-renny.github.io/journal/); separate signature review and recovery remain open. No new lab count.
 
 ## 2026-12-28 — Cross-system security maintenance closeout
 
@@ -23,9 +23,9 @@
 - Linked scoped deployment, controlled local/central detection and startup/maintenance evidence to existing learning objectives, without changing lab counts or formal assurance. [Sanitized engineering journal](https://scott-renny.github.io/journal/).
 
 
-## 2026-12-26 — Atlas IDS engineering evidence
+## 2026-12-26 — legacy server IDS engineering evidence
 
-- Added scoped Suricata 8 production acceptance and controlled detection evidence to existing SOC learning objectives; no new lab count or formal control closure. [Evidence](https://github.com/scott-renny/project-atlas/blob/main/docs/evidence/atlas-v1-suricata8-2026-12-26.md).
+- Added scoped Suricata 8 production acceptance and controlled detection evidence to existing SOC learning objectives; no new lab count or formal control closure. [Evidence](https://scott-renny.github.io/journal/legacy-server-suricata8-production-acceptance.html).
 
 
 ## 2026-12-24 — Storage optimization checkpoint
@@ -37,7 +37,7 @@
 - Added the authoritative 95-ID [completion register](docs/lab-completion-register.md). Nine scoped learning objectives closed from existing evidence, 34 partial, 18 deferred and 34 planned/unassessed; no new execution or formal control assurance claimed.
 - USB toolkit work deferred at owner direction; existing USB repositories unchanged. Cloud provider-specific gates, ARES training gate and independent recovery remain open. Public dashboard uses the same counts.
 
-## 2026-12-22 — Atlas maintenance checkpoint
+## 2026-12-22 — legacy server maintenance checkpoint
 
 - Linked scoped production maintenance and retained recovery/migration gates; no new lab counted.
 
@@ -79,10 +79,10 @@
 
 ## 2026-12-18 — Recovery design planning
 
-- Linked the private GRC recovery design direction and conditional Atlas hardware reuse following accepted service-role retirement.
+- Linked the private GRC recovery design direction and conditional legacy server hardware reuse following accepted service-role retirement.
 - Added an integrated synthetic recovery pilot under existing GRC-04–08 and related reference IDs; no new lab or operational deployment.
 
-## 2026-12-19 — Atlas scoped acceptance
+## 2026-12-19 — legacy server scoped acceptance
 
 - Linked wired networking, controlled filesystem recovery, restored legacy services and passive IDS evidence to the capability register. No new lab deployment or formal assurance claimed.
 - Recorded owner direction to retire and modernize legacy COC dashboards while preserving historical records.
