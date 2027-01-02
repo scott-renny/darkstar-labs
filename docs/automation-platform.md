@@ -1,32 +1,44 @@
-# AUTO-01 orchestration platform assessment — December 18, 2026
+# Automation platform assessment
 
-**Status: Kestra Core OSS selected; deployment and practical acceptance pending.** The owner confirmed new automation workflows may start from scratch. Centralized patch management follows system commissioning. Daedalus and n8n are retired by owner decision; preserve records and data. Physical decommissioning is unverified. No runtime retirement or migration has been performed. The owner created the private DARKSTAR-AUTO-01 successor repository. Initial architecture, deployment candidate, manual synthetic flows and offline health utility are established; hardware has not been acquired and Kestra runtime validation is pending. Owner reports existing n8n workflows are not fully functioning. Retirement is decided; no service shutdown or repository archive verified.
+**Decision: Kestra Core OSS selected; deployment and practical acceptance pending.**
+
+A dedicated automation platform is planned, but hardware has not been acquired and the Kestra runtime is not deployed. The previous automation program and its n8n workflows were retired by owner decision. Physical shutdown and data disposition remain unverified. Preserve historical records and required data; do not treat historical milestones as proof of current reliability. No runtime migration has been performed.
 
 ## Selected platform and requirements
 
-FOSS is a hard gate. Prefer one orchestration platform, no extra hardware or subscription, versioned deterministic workflows, bounded retries, auditable outcomes, explicit human approval and recoverable state. AUTO-01 candidate hardware is the previously specified 16 GB/256 GB mini PC; not yet acquired, no benchmark. HOST-01 is the planned consolidated shared homelab host including centralized SOC/security services, not an alternative automation host.
+FOSS is a hard gate. Prefer one orchestration platform, avoid unnecessary hardware or subscriptions, and use versioned deterministic workflows, bounded retries, auditable outcomes, explicit human approval and recoverable state. Commissioning and workload sizing remain pending.
 
-Kestra Core OSS is the sole selected orchestration platform. Its core is Apache-2.0 licensed; verify the exact release and plugins before deployment. YAML workflows, execution history, retries and concurrency support the intended workload. Validate approval controls in the selected edition before use.
+Kestra Core OSS is the selected orchestration platform. Its core is Apache-2.0 licensed; verify the exact release and each plugin's license before deployment. YAML workflows, execution history, retries and concurrency support the intended workload. Validate approval controls in the selected edition before use.
 
-Historical decision record: Node-RED was evaluated but not selected because durable job state and approval logic would require additional design. Windmill was evaluated but not selected because its standard distribution did not satisfy the FOSS gate and maintaining a separate source build conflicts with KISS. Neither is planned for installation. No comparative performance test was conducted.
-
-Selected-platform references: [Kestra Core license](https://github.com/kestra-io/kestra/blob/develop/LICENSE), [edition matrix](https://kestra.io/pricing.html), [hardware requirements](https://kestra.io/docs/administrator-guide/requirements), [approvals](https://kestra.io/docs/workflow-components/approvals), [concurrency](https://kestra.io/docs/workflow-components/concurrency). Core licensing is zero additional license cost, not zero operating cost.
+Node-RED and Windmill were evaluated but not selected. The former would require additional durable-state and approval design; the latter did not meet the selected FOSS/KISS requirements without maintaining a separate source build. No comparative performance test was conducted. Core licensing has no additional license fee; that does not mean zero operating cost.
 
 ## Boundaries and initial priorities
 
-Kestra orchestrates; Ansible performs approved Linux maintenance, the reusable Windows framework from retired Project Hermes is being migrated to LT-01 and may supply approved Windows entrypoints only after migration acceptance, Terraform/OpenTofu provisioning remains separate, Wazuh is authoritative for detection, and the future AI SOC reports sanitized advisory summaries to BISHOP. BISHOP is in owner-led development; no operational integration has been established. Use endpoint-local Windows execution initially rather than opening inbound management solely for the orchestrator. No new lab IDs.
+Kestra orchestrates approved workflows; Ansible performs approved Linux maintenance; reviewed Windows lifecycle tooling remains owned by the Windows endpoint project; Terraform/OpenTofu provisioning remains separate; Wazuh remains authoritative for security telemetry. A future AI-assisted security-operations capability may provide sanitized advisory summaries for human review. No operational AI integration or autonomous response is established.
 
-Initial workflows: read-only inventory and service checks; update assessment; manual approval and canary maintenance with post-validation; backup verification and reporting; then selected security, education and career workflows based on actual need. Offline targets are pending, not successful.
+Use endpoint-local execution initially rather than opening inbound management solely for the orchestrator. No new lab IDs.
+
+Initial workflows, in order of need:
+
+1. Read-only inventory and service checks.
+2. Update assessment without automatic installation or reboot.
+3. Human-approved canary maintenance with post-validation and rollback.
+4. Backup verification and reporting.
+5. Selected security, education and career workflows only where they add measurable value.
+
+Offline targets are pending, not successful. Missing observations must never be represented as healthy.
 
 ## Acceptance before operation
 
-- Verify pinned Core edition, plugins and provenance; private authenticated HTTPS; trusted single administrator, no model admin access, no privileged container/rootful Docker socket. [Security hardening](https://kestra.io/docs/security-hardening).
-- Core lacks enterprise RBAC, SSO, managed secret store and platform audit capabilities. [OSS secret handling](https://kestra.io/docs/concepts/secret) is base64, not encryption. Protect config, secrets and logs; scoped endpoint identities and allowlisted entrypoints; independent structured change evidence. Disable optional telemetry.
-- One modest standalone service with PostgreSQL and persistent storage; not a cluster. Keep execution/log retention bounded and measure resources before acceptance. [Backup and restore](https://kestra.io/docs/administrator-guide/backup-and-restore): independent protected copies of database, storage and configuration; isolated restore and reconciled job state.
-- Pilot read-only inventory, Linux dry-run and approved canary, Windows local/opt-in maintenance, harmless failure and retry, denied/expired approval (no writes), offline target, interrupted job reconciliation (no duplicate change or reboot), and controlled alert/report delivery. Record run ID, revision, operator, target, outcome and post-validation.
-- Inventory existing n8n workflows and data; preserve historical evidence, verify protected recoverable export where required and resolve operational dependencies before physically decommissioning the retired service. Do not recreate every historical workflow or run redundant orchestrators.
+- Verify the pinned Core edition, plugins and provenance; use private authenticated HTTPS and a trusted administrator. No model administrator access, privileged container or Docker-socket access.
+- The OSS edition does not provide enterprise RBAC, SSO, a managed secret store or platform audit capabilities. Base64 secret handling is not encryption. Protect configuration, secrets and logs; use scoped endpoint identities and allowlisted entrypoints; disable optional telemetry where appropriate.
+- Begin with one modest standalone service and persistent storage, not a cluster. Bound execution and log retention, measure resource use, and test independent backups of database, storage and configuration with an isolated restore and reconciled job state.
+- Pilot read-only inventory, Linux dry-run and approved canary, endpoint-local Windows maintenance, harmless failure/retry, denied or expired approval (no writes), offline target handling, interrupted-job reconciliation (no duplicate change or reboot), and controlled alert/report delivery.
+- Record execution ID, revision, operator, target, outcome and post-validation.
+- Inventory retired workflow definitions and data; preserve historical evidence, verify protected recoverable exports where required, and resolve operational dependencies before physically decommissioning the retired service. Do not recreate every historical workflow or run redundant orchestrators.
 
-See [AI SOC integration](ai-assisted-soc.md), [workstreams](engineering-workstreams.md) and [Project Daedalus](https://github.com/scott-renny/project-daedalus). Separate GRC approval is required for deployment, live remediation, licensing exceptions and real telemetry. No new procurement, operational control acceptance or deployment is claimed. The private DARKSTAR-AUTO-01 successor repository exists; preserve Daedalus as retired historical evidence; verify physical decommissioning separately. Preserve independently valuable workflow data; discontinuing unused outputs is allowed with owner approval. No deployed replacement claimed.
+See [AI-assisted security operations](ai-assisted-soc.md), [engineering workstreams](engineering-workstreams.md) and [Project Daedalus](https://github.com/scott-renny/project-daedalus). Separate GRC approval is required for deployment, live remediation, licensing exceptions and real telemetry. No procurement, operational control acceptance or deployment is claimed.
+
 ## Resident automation labs
 
-[21 AUTO-01 resident sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on AUTO-01 after commissioning. BISHOP is the owner-developed DARKSTAR AI. Debian 13 Stable is selected for AUTO-01; Ubuntu Server 26.04.1 LTS is selected for HOST-01.
+The [21 resident automation sub-labs](resident-automation-labs.md) are maintained here, not in hardware repositories. They extend the existing reference catalogue without changing its 95 reference IDs. Live execution belongs on the dedicated automation platform after commissioning. The automation runtime and all integrated workflows remain subject to their own acceptance gates.
