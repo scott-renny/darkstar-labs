@@ -8,7 +8,7 @@
 - **DC-11** owns the original COC Phase 10 enterprise identity-security lab: Windows Server domain controller, Windows client, Kali testing workstation, Active Directory and DNS, identity administration, authorized exercises, telemetry, remediation and lab acceptance. DC-11 consumes ROMULUS as its virtualization foundation; it is not renamed ROMULUS.
 - **ARES** remains the later, broader multi-range cybersecurity engineering environment. It is not a prerequisite for DC-11 and does not own ROMULUS.
 - **DARKSTAR-LABS** remains the program catalogue and learning-objective register. It links to platform and lab repositories and retains reference-lab counts; it does not duplicate ROMULUS's detailed operational record.
-- **DARKSTAR-MAIN-01** owns host-specific implementation and operational records. Sensitive host evidence remains local or in appropriately restricted records.
+- The primary Linux engineering workstation project owns host-specific implementation and operational records. Sensitive host evidence remains local or in appropriately restricted records.
 
 ## Current ROMULUS acceptance position
 
@@ -36,6 +36,6 @@ No repository migration is complete until the destination exists, its contents a
 2. Migrate and audit ROMULUS platform documentation and sanitized evidence.
 3. Update DARKSTAR-LABS navigation and ownership references.
 4. Update the LinkedIn draft with the verified repository URL.
-5. Resume DC-11 preparation: reconcile the original Phase 10 specification, assess ROMULUS's outstanding acceptance gates, perform MAIN-01 capacity/licensing/network preflight, and provision the Windows Server and Windows client foundation before the separately gated Kali exercise.
+5. Resume DC-11 preparation: reconcile the original Phase 10 specification, assess ROMULUS's outstanding acceptance gates, perform primary workstation capacity/licensing/network preflight, and provision the Windows Server and Windows client foundation before the separately gated Kali exercise.
 
 No additional guest is authorized by this documentation change.
